@@ -123,9 +123,9 @@ a:hover {
   to { transform: rotate(360deg); }
 }
 
-@keyframes okPulseGlow {
-  0%, 100% { box-shadow: 0 0 0 4px rgba(76, 209, 55, 0.25); }
-  50% { box-shadow: 0 0 0 8px rgba(76, 209, 55, 0.4); }
+.tabular-nums {
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

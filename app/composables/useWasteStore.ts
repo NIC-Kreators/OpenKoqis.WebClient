@@ -829,7 +829,7 @@ export function useWasteStore() {
           id: `alt-overflow-${containerId}-${Date.now()}`,
           type: 'overflow',
           title: `Критическое переполнение ${target.name}`,
-          message: `Уровень заполнения ${fillPct}% (расстояние ${distCm} см). Необходим срочный вывоз!`,
+          message: `Уровень заполнения ${fillPct}% (расстояние ${distCm} см). Необходим срочный вывоз.`,
           containerId: target.id,
           containerName: target.name,
           address: target.address,

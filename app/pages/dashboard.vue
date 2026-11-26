@@ -323,13 +323,13 @@
                       <line x1="20" y1="9" x2="15" y2="9" />
                     </svg>
                     <span v-if="selectedBin.currentFillPct >= 60">
-                      В маршруте CVRP (заполнен {{ selectedBin.currentFillPct }}% ≥ 60%) ✓
+                      В маршруте CVRP (заполнен {{ selectedBin.currentFillPct }}% ≥ 60%)
                     </span>
                     <span v-else-if="isManualDetour(selectedBin.id)">
-                      ✓ Заезд запланирован (нажмите для отмены)
+                      Заезд запланирован (нажмите для отмены)
                     </span>
                     <span v-else>
-                      + Заехать на бак (добавить в маршрут CVRP)
+                      Добавить в маршрут CVRP (заезд)
                     </span>
                   </button>
                 </div>
@@ -362,14 +362,20 @@
                   class="inject-btn"
                   @click="simulateMqttPing(selectedBin.id, 28.0, 4.5)"
                 >
-                  ⚡ Симулировать переполнение (FL 97%)
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                  </svg>
+                  <span>Симуляция переполнения (97%)</span>
                 </button>
                 <button
                   type="button"
                   class="inject-btn"
                   @click="simulateMqttPing(selectedBin.id, 120.0, 4.5)"
                 >
-                  ⚡ Симулировать норму (FL 20%)
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Симуляция нормы (20%)</span>
                 </button>
               </div>
             </div>
@@ -576,7 +582,7 @@
                         :key="stop.container.id"
                         :value="stop.container.id"
                       >
-                        Остановка №{{ stop.stopOrder }}: {{ stop.container.name }} ({{ stop.container.currentFillPct }}%) {{ stop.completed && stop.container.currentFillPct <= 15 ? '— Вывезено ✓' : '' }}
+                        Остановка №{{ stop.stopOrder }}: {{ stop.container.name }} ({{ stop.container.currentFillPct }}%) {{ stop.completed && stop.container.currentFillPct <= 15 ? '— Вывезено' : '' }}
                       </option>
                     </optgroup>
                     <optgroup label="Все баки Алматы">
@@ -610,11 +616,15 @@
                   <div class="pill-info-block">
                     <span class="pill-bin-title">{{ stop.container.name }}</span>
                     <span class="pill-fill-val" :class="getStatusColorClass(stop.container.currentFillPct)">
-                      {{ (stop.completed && stop.container.currentFillPct <= 15 ? '✓ ' : '') + stop.container.currentFillPct + '%' }}
+                      {{ stop.container.currentFillPct }}%
                     </span>
                   </div>
                   <span v-if="stop.container.status === 'Cleaning'" class="pill-cleaning-tag">Cleaning</span>
-                  <span v-else-if="stop.completed && stop.container.currentFillPct <= 15" class="pill-check-icon">✓</span>
+                  <span v-else-if="stop.completed && stop.container.currentFillPct <= 15" class="pill-check-icon">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </span>
                 </button>
               </div>
             </div>
@@ -680,12 +690,12 @@
                   @click="handleDriverToggleStatus"
                 >
                   <div class="btn-icon-title-row">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <rect x="3" y="11" width="18" height="10" rx="2" />
                       <circle cx="12" cy="5" r="2" />
                       <path d="M12 7v4" />
                     </svg>
-                    <span>НАЧАТЬ ВЫВОЗ (→ Cleaning)</span>
+                    <span>Начать выгрузку (→ Cleaning)</span>
                   </div>
                   <span class="btn-subtext">Телеметрия сонара временно блокируется на время подъёма крышки</span>
                 </button>
@@ -696,12 +706,12 @@
                   @click="handleDriverConfirmPickup"
                 >
                   <div class="btn-icon-title-row">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M5 12l5 5 9-10" />
                     </svg>
-                    <span>ПОДТВЕРДИТЬ ФАКТ ВЫВОЗА (ОПУСТОШИТЬ)</span>
+                    <span>Подтвердить факт вывоза (опустошить)</span>
                   </div>
-                  <span class="btn-subtext">Сброс уровня заполнения до 5%, фиксация события Pickup в MongoDB</span>
+                  <span class="btn-subtext">Сброс уровня заполнения до 5%, фиксация события Pickup</span>
                 </button>
               </template>
 
@@ -713,11 +723,11 @@
                   @click="handleDriverToggleStatus"
                 >
                   <div class="btn-icon-title-row">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                       <path d="M3 3v5h5" />
                     </svg>
-                    <span>ЗАВЕРШИТЬ ВЫВОЗ (→ Working)</span>
+                    <span>Завершить выгрузку (→ Working)</span>
                   </div>
                   <span class="btn-subtext">Крышка закрыта, сброс уровня до 5%, возобновление мониторинга сонара</span>
                 </button>
@@ -728,10 +738,10 @@
                   @click="handleDriverConfirmPickup"
                 >
                   <div class="btn-icon-title-row">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M5 12l5 5 9-10" />
                     </svg>
-                    <span>ПОДТВЕРДИТЬ ФАКТ ВЫВОЗА (ОПУСТОШИТЬ)</span>
+                    <span>Подтвердить факт вывоза (опустошить)</span>
                   </div>
                   <span class="btn-subtext">Юридическая фиксация факта Pickup, отметка остановки в путевом листе</span>
                 </button>
@@ -745,7 +755,11 @@
                 class="next-stop-btn"
                 @click="goToNextStop"
               >
-                <span>Перейти к следующему баку маршрута →</span>
+                <span>Перейти к следующему контейнеру</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
               </button>
             </div>
 
@@ -774,7 +788,7 @@
               <p class="alerts-subtitle">Динамический мониторинг переполнений, зависаний и событий вывоза</p>
             </div>
             <div class="alerts-counter-pill" :class="alerts.length === 0 ? 'is-all-clear' : 'has-alerts'">
-              {{ alerts.length === 0 ? '✓ Все 12 контейнеров в норме' : `Активных алертов: ${alerts.length}` }}
+              {{ alerts.length === 0 ? 'Все 12 контейнеров в норме' : `Активных алертов: ${alerts.length}` }}
             </div>
           </div>
 
@@ -847,7 +861,10 @@
                       title="Опустошить контейнер и снять алерт"
                       @click="confirmPickup(alert.containerId)"
                     >
-                      ✓ Очистить бак (Снять алерт)
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      <span>Очистить контейнер</span>
                     </button>
                     <button
                       type="button"
@@ -904,7 +921,7 @@
                 <span class="console-val" :class="getStatusColorClass(bin.currentFillPct)">{{ bin.currentFillPct }}%</span>
                 <span class="console-val">+{{ bin.tempC }} °C</span>
                 <span class="console-val">{{ bin.sensor.batteryV }} В</span>
-                <span class="console-hampel is-accepted">✓ Принято (Clean)</span>
+                <span class="console-hampel is-accepted">Принято (Clean)</span>
               </div>
             </div>
           </div>
@@ -1035,14 +1052,14 @@ const handleDriverToggleStatus = () => {
   if (wasWorking) {
     setDriverNotice(`Статус изменён: ${bin.name} переведён в Cleaning (выгрузка начата). Входящая телеметрия сонара временно заблокирована на время открытой крышки.`, 'info')
   } else {
-    setDriverNotice(`Выгрузка завершена! ${bin.name} возвращён в Working, заполнение сброшено до 5.0%, вывоз подтверждён.`, 'success')
+    setDriverNotice(`Выгрузка завершена. Контейнер ${bin.name} возвращён в Working, заполнение сброшено до 5.0%, вывоз подтверждён.`, 'success')
   }
 }
 
 const handleDriverConfirmPickup = () => {
   const bin = driverSelectedBin.value
   confirmPickup(bin.id)
-  setDriverNotice(`Факт вывоза зафиксирован! Заполнение ${bin.name} снижено до 5.0% (${bin.currentDistCm} см). Остановка отмечена в путевом листе.`, 'success')
+  setDriverNotice(`Факт вывоза зафиксирован. Заполнение ${bin.name} снижено до 5.0% (${bin.currentDistCm} см). Остановка отмечена в путевом листе.`, 'success')
 }
 
 const handleToggleDetour = (containerId: string) => {
@@ -1054,7 +1071,7 @@ const handleToggleDetour = (containerId: string) => {
   }
   toggleManualDetour(containerId)
   if (isManualDetour(containerId)) {
-    setDriverNotice(`Спец. заезд на ${bin.name} добавлен в маршрут CVRP! Трасса перестроена от Депо «Тартып».`, 'success')
+    setDriverNotice(`Заезд на ${bin.name} добавлен в маршрут CVRP. Трасса пересчитана от депо «Тартып».`, 'success')
   } else {
     setDriverNotice(`Заезд на ${bin.name} исключён из маршрута CVRP. Трасса пересчитана.`, 'info')
   }
@@ -1299,39 +1316,41 @@ const injectRandomTelemetry = () => {
 .kpi-bar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
 .kpi-card {
   padding: 16px;
-  border-radius: 14px;
-  background: rgba(14, 17, 15, 0.8);
+  border-radius: 12px;
+  background: rgba(14, 17, 15, 0.88);
   border: 1px solid #1F2521;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  transition: transform 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 .kpi-card:hover {
-  transform: translateY(-2px);
+  background: rgba(22, 27, 24, 0.95);
+  border-color: #2F3631;
 }
 
-.kpi-card.is-critical {
-  border-color: rgba(201, 58, 43, 0.4);
+.kpi-card.is-critical .kpi-val {
+  color: #FF7675;
 }
-.kpi-card.is-warning {
-  border-color: rgba(242, 169, 59, 0.4);
+.kpi-card.is-warning .kpi-val {
+  color: #F2A93B;
 }
-.kpi-card.is-normal {
-  border-color: rgba(76, 209, 55, 0.4);
+.kpi-card.is-normal .kpi-val {
+  color: #4CD137;
 }
-.kpi-card.is-cleaning {
-  border-color: rgba(155, 89, 182, 0.4);
+.kpi-card.is-cleaning .kpi-val {
+  color: #A29BFE;
 }
 .kpi-card.is-alert {
   cursor: pointer;
-  border-color: #C93A2B;
-  background: rgba(201, 58, 43, 0.08);
+}
+.kpi-card.is-alert:hover {
+  border-color: rgba(201, 58, 43, 0.5);
 }
 
 .kpi-caption {
@@ -1340,9 +1359,11 @@ const injectRandomTelemetry = () => {
 }
 .kpi-val {
   font-family: 'Unbounded', system-ui, sans-serif;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 600;
   color: #F2F5F1;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
 }
 .kpi-sub {
   font-size: 12px;
@@ -1643,7 +1664,6 @@ const injectRandomTelemetry = () => {
   background: #103355;
   border-color: #54A0FF;
   color: #FFFFFF;
-  box-shadow: 0 0 10px rgba(84, 160, 255, 0.3);
 }
 .sm-btn.is-detour.is-auto-route {
   background: rgba(76, 209, 55, 0.12);
@@ -2083,7 +2103,6 @@ const injectRandomTelemetry = () => {
   background: rgba(76, 209, 55, 0.12);
   border-color: #4CD137;
   color: #F2F5F1;
-  box-shadow: 0 0 12px rgba(76, 209, 55, 0.2);
 }
 .driver-stop-pill.is-completed {
   border-color: #2F7A22;
@@ -2234,7 +2253,7 @@ const injectRandomTelemetry = () => {
 .target-fill-progress.is-warning { background: #F2A93B; }
 .target-fill-progress.is-normal { background: #4CD137; }
 .target-fill-progress.is-cleaning { background: #9B59B6; }
-.target-fill-progress.is-cleared { background: #4CD137; box-shadow: 0 0 10px #4CD137; }
+.target-fill-progress.is-cleared { background: #4CD137; }
 
 .cleared-banner {
   display: flex;
@@ -2257,21 +2276,21 @@ const injectRandomTelemetry = () => {
 }
 
 .driver-big-btn {
-  min-height: 76px;
+  min-height: 72px;
   padding: 14px 20px;
-  border-radius: 14px;
-  border: none;
+  border-radius: 12px;
+  border: 1px solid transparent;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  font: 700 16px var(--font-sans);
-  transition: transform 0.15s ease, filter 0.15s ease;
+  font: 600 15px var(--font-sans);
+  transition: background 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
 }
 .driver-big-btn:hover {
-  transform: translateY(-2px);
+  filter: brightness(1.06);
 }
 
 .btn-icon-title-row {
@@ -2281,35 +2300,33 @@ const injectRandomTelemetry = () => {
 }
 
 .is-cleaning-btn {
-  background: #9B59B6;
-  color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(155, 89, 182, 0.35);
+  background: #252830;
+  border-color: #9B59B6;
+  color: #D2B4DE;
 }
 .is-cleaning-btn:hover {
-  background: #8E44AD;
+  background: #2D313B;
 }
 
 .is-return-btn {
-  background: #1B2A1C;
-  border: 1.5px solid #4CD137;
-  color: #4CD137;
+  background: #152217;
+  border-color: #2F7A22;
+  color: #7FE06C;
 }
 .is-return-btn:hover {
-  background: #243B26;
+  background: #1B2E1E;
 }
 
 .is-working-btn {
-  background: #4CD137;
-  color: #08130A;
-  box-shadow: 0 4px 14px rgba(76, 209, 55, 0.3);
+  background: #10B981;
+  color: #06110B;
 }
 .is-working-btn:hover {
-  background: #3DB82A;
+  background: #059669;
 }
 
 .is-primary-action {
-  box-shadow: 0 0 20px rgba(76, 209, 55, 0.5);
-  animation: okPop 0.3s ease;
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .btn-subtext {
@@ -2439,15 +2456,14 @@ const injectRandomTelemetry = () => {
 }
 
 .empty-icon-circle {
-  width: 80px;
-  height: 80px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  background: rgba(76, 209, 55, 0.1);
-  border: 2px solid #4CD137;
+  background: rgba(76, 209, 55, 0.08);
+  border: 1px solid #4CD137;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 24px rgba(76, 209, 55, 0.2);
 }
 
 .empty-title {
@@ -2910,12 +2926,35 @@ const injectRandomTelemetry = () => {
 .theme-monitoring .sm-status-row {
   color: #4E5950;
 }
+.theme-monitoring .sm-btn.is-clean {
+  background: #F8F3FC;
+  border-color: #D7BDE2;
+  color: #6C3483;
+}
+.theme-monitoring .sm-btn.is-clean:hover {
+  background: #EFE4F5;
+  border-color: #AF7AC5;
+  color: #512E5F;
+}
+.theme-monitoring .sm-btn.is-return {
+  background: #EEF7EC;
+  border-color: #A2D49B;
+  color: #2F7A22;
+}
+.theme-monitoring .sm-btn.is-return:hover {
+  background: #DEEED8;
+  border-color: #2F7A22;
+  color: #1E5C16;
+}
 .theme-monitoring .sm-btn.is-pickup {
+  background: #FFFFFF;
   border-color: #DCE2DA;
-  color: #3E4840;
+  color: #2D372F;
 }
 .theme-monitoring .sm-btn.is-pickup:hover {
   background: #F4F6F2;
+  border-color: #B8C4B6;
+  color: #0E1410;
 }
 .theme-monitoring .sm-btn.is-detour {
   background: #EDF4FB;
@@ -3092,6 +3131,48 @@ const injectRandomTelemetry = () => {
   color: #2F7A22;
 }
 
+.theme-monitoring .is-cleaning-btn {
+  background: #F8F3FC;
+  border-color: #D2B4DE;
+  color: #6C3483;
+}
+.theme-monitoring .is-cleaning-btn:hover {
+  background: #EFE4F5;
+  border-color: #AF7AC5;
+  color: #512E5F;
+}
+.theme-monitoring .is-cleaning-btn .btn-subtext {
+  color: #7D3C98;
+}
+
+.theme-monitoring .is-working-btn {
+  background: #10B981;
+  border-color: #059669;
+  color: #FFFFFF;
+}
+.theme-monitoring .is-working-btn:hover {
+  background: #059669;
+  border-color: #047857;
+  color: #FFFFFF;
+}
+.theme-monitoring .is-working-btn .btn-subtext {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.theme-monitoring .is-return-btn {
+  background: #EEF7EC;
+  border-color: #A2D49B;
+  color: #2F7A22;
+}
+.theme-monitoring .is-return-btn:hover {
+  background: #DEEED8;
+  border-color: #2F7A22;
+  color: #1E5C16;
+}
+.theme-monitoring .is-return-btn .btn-subtext {
+  color: #235A1A;
+}
+
 /* Alerts Light */
 .theme-monitoring .alerts-title {
   color: #0E1410;
@@ -3144,8 +3225,7 @@ const injectRandomTelemetry = () => {
 }
 .theme-monitoring .empty-icon-circle {
   background: #EEF7EC;
-  border: 2px solid #2F7A22;
-  box-shadow: 0 0 20px rgba(47, 122, 34, 0.12);
+  border: 1px solid #2F7A22;
 }
 .theme-monitoring .empty-icon-circle svg {
   stroke: #2F7A22;
@@ -3160,13 +3240,11 @@ const injectRandomTelemetry = () => {
   background: #EEF7EC;
   border: 1px solid #2F7A22;
   color: #2F7A22;
-  box-shadow: 0 1px 4px rgba(47, 122, 34, 0.08);
 }
 .theme-monitoring .empty-sim-btn:hover {
   background: #2F7A22;
   border-color: #2F7A22;
   color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(47, 122, 34, 0.22);
 }
 .theme-monitoring .next-stop-btn {
   background: #EEF7EC;
