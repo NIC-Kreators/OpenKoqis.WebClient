@@ -4,11 +4,17 @@
     <header class="dash-header">
       <div class="header-left">
         <OpenKoqisLogo :dark="isDark" :size="24" />
-        <div class="system-badge">
+        <button
+          type="button"
+          class="system-badge"
+          :disabled="isLoading"
+          title="Обновить данные с сервера"
+          @click="loadDashboardData"
+        >
           <span class="pulse-dot" />
-          <span>MQTT Mosquitto: Онлайн (almaty/waste/bins/#)</span>
-        </div>
-        <div class="sanpin-badge">
+          <span>{{ isLoading ? 'Синхронизация…' : 'OpenKoqis API' }}</span>
+        </button>
+        <div v-if="summary" class="sanpin-badge">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
             <path d="M14 2v6h6" />
@@ -16,7 +22,7 @@
             <path d="M16 17H8" />
             <path d="M10 9H8" />
           </svg>
-          <span>СанПиН РК: Алматы +{{ currentTemp }}°C (Вывоз ежедневно)</span>
+          <span>{{ summary.sanpinRuleText }}</span>
         </div>
       </div>
 
@@ -45,33 +51,14 @@
           <span class="theme-btn-text">{{ isDark ? 'Тёмная' : 'Светлая' }}</span>
         </button>
 
-        <!-- Mockup Links -->
-        <div class="mockup-nav-links">
-          <NuxtLink to="/loading" class="header-nav-link">
-            Сплэш-экраны
-          </NuxtLink>
-        </div>
-
-        <!-- User Profile & Keycloak Role Switcher -->
+        <!-- Authenticated User Profile (from GET /api/v1/auth/me) -->
         <div class="user-profile-menu">
           <div class="user-avatar">
             {{ userInitials }}
           </div>
           <div class="user-meta">
-            <span class="user-name">{{ currentUser?.name || 'Пользователь' }}</span>
-            <span class="user-role-label">{{ currentUser?.roleName }}</span>
-          </div>
-          <div class="role-selector-wrapper">
-            <select
-              :value="currentUser?.role"
-              class="role-select"
-              @change="onRoleChange($event)"
-            >
-              <option value="dispatcher">Диспетчер (ЦУП Алматы)</option>
-              <option value="driver">Водитель (Тартып №01)</option>
-              <option value="analyst">Аналитик (ML)</option>
-              <option value="admin">Root Admin</option>
-            </select>
+            <span class="user-name">{{ currentUser?.fullName || currentUser?.login || 'Пользователь' }}</span>
+            <span class="user-role-label">{{ displayRoleName }}</span>
           </div>
           <button type="button" class="logout-btn" title="Выйти" @click="handleLogout">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -121,7 +108,7 @@
         <div class="kpi-card is-alert" @click="activeTab = 'alerts'">
           <span class="kpi-caption">Активные алерты</span>
           <span class="kpi-val text-alert">{{ alerts.length }}</span>
-          <span class="kpi-sub">Hampel / Cleaning / FL</span>
+          <span class="kpi-sub">Уведомления OpenKoqis API</span>
         </div>
       </section>
 
@@ -191,7 +178,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
           </svg>
-          <span>MQTT Телеметрия (ESP32)</span>
+          <span>Телеметрия датчиков</span>
         </button>
 
         <button
@@ -205,18 +192,19 @@
             <line x1="12" y1="20" x2="12" y2="4" />
             <line x1="6" y1="20" x2="6" y2="14" />
           </svg>
-          <span>ML Прогноз (Ridge-регрессия)</span>
+          <span>Прогноз заполнения</span>
         </button>
       </div>
 
       <!-- ================= TAB 1: CONTAINER MAP ================= -->
       <section v-if="activeTab === 'map'" class="tab-view-container">
         <div class="map-layout">
-          <!-- Left: Leaflet OpenStreetMap of Almaty -->
+          <!-- Left: Leaflet OpenStreetMap -->
           <div class="map-visual-pane">
             <ClientOnly>
               <AlmatyMap
                 :containers="containers"
+                :route="currentRoute"
                 :selected-bin="selectedBin"
                 :dark="isDark"
                 :manual-detour-bin-ids="manualDetourBinIds"
@@ -224,7 +212,7 @@
               />
               <template #fallback>
                 <div class="map-loading-fallback">
-                  <span>Загрузка карты OpenStreetMap (Алматы)…</span>
+                  <span>Загрузка карты OpenStreetMap…</span>
                 </div>
               </template>
             </ClientOnly>
@@ -240,44 +228,32 @@
                 </div>
                 <span
                   class="inspector-status-badge"
-                  :class="selectedBin.status === 'Cleaning' ? 'is-cleaning' : getStatusColorClass(selectedBin.currentFillPct)"
+                  :class="selectedBin.status === 'Cleaning' ? 'is-cleaning' : getStatusColorClass(selectedBin.fillLevelPct)"
                 >
-                  {{ selectedBin.status === 'Cleaning' ? 'Cleaning (Обслуживание)' : getStatusText(selectedBin.currentFillPct) }}
+                  {{ selectedBin.status === 'Cleaning' ? 'Cleaning (Обслуживание)' : getStatusText(selectedBin.fillLevelPct) }}
                 </span>
               </div>
 
-              <!-- Live Level Visualizer -->
+              <!-- Live Level Visualizer (fillLevelPct provided by API) -->
               <div class="inspector-level-box">
                 <div class="inspector-pct-row">
-                  <span class="inspector-pct-big">{{ selectedBin.currentFillPct }}%</span>
-                  <span class="inspector-dist-text">Расстояние до мусора: <strong>{{ selectedBin.currentDistCm }} см</strong></span>
+                  <span class="inspector-pct-big">{{ selectedBin.fillLevelPct }}%</span>
+                  <span class="inspector-dist-text">
+                    Температура: <strong>{{ selectedBin.tempC >= 0 ? `+${selectedBin.tempC}` : selectedBin.tempC }}°C</strong>
+                  </span>
                 </div>
                 <div class="inspector-track">
                   <div
                     class="inspector-fill-bar"
-                    :class="getStatusColorClass(selectedBin.currentFillPct)"
-                    :style="{ width: `${selectedBin.currentFillPct}%` }"
+                    :class="getStatusColorClass(selectedBin.fillLevelPct)"
+                    :style="{ width: `${selectedBin.fillLevelPct}%` }"
                   />
-                </div>
-              </div>
-
-              <!-- Physical Math & Sonar Computation Box -->
-              <div class="math-box">
-                <div class="math-title">Физический расчёт сонара JSN-SR04T:</div>
-                <div class="math-formula">
-                  c(T) = 331.3 + 0.606 × (+{{ selectedBin.tempC }}°C) = <strong>{{ (331.3 + 0.606 * selectedBin.tempC).toFixed(2) }} м/с</strong>
-                </div>
-                <div class="math-formula">
-                  FL = [H - (d - d₀)] / H = [{{ selectedBin.depthM }}м - ({{ (selectedBin.currentDistCm/100).toFixed(2) }}м - {{ selectedBin.blindZoneM }}м)] / {{ selectedBin.depthM }}м = <strong>{{ selectedBin.currentFillPct }}%</strong>
-                </div>
-                <div class="math-pings">
-                  Медианная фильтрация 5 импульсов (ESP32): [{{ selectedBin.lastReading.rawPings?.join(', ') }}] см → <strong>{{ selectedBin.currentDistCm }} см</strong>
                 </div>
               </div>
 
               <!-- State Machine Controls -->
               <div class="state-machine-box">
-                <div class="sm-title">Машина состояний контейнера (Workflow):</div>
+                <div class="sm-title">Управление контейнером:</div>
                 <div class="sm-status-row">
                   <span>Текущее состояние:</span>
                   <span class="sm-state-tag" :class="selectedBin.status === 'Cleaning' ? 'is-cleaning' : 'is-working'">
@@ -312,24 +288,24 @@
                     type="button"
                     class="sm-btn is-detour"
                     :class="{
-                      'is-auto-route': selectedBin.currentFillPct >= 60,
+                      'is-auto-route': selectedBin.fillLevelPct >= 60,
                       'is-manual-route': isManualDetour(selectedBin.id)
                     }"
-                    :title="selectedBin.currentFillPct >= 60 ? 'Контейнер уже включён в маршрут CVRP автоматически (≥ 60%)' : 'Нажмите чтобы добавить или исключить этот бак из маршрута CVRP'"
+                    :title="selectedBin.fillLevelPct >= 60 ? 'Контейнер уже включён в маршрут автоматически (≥ 60%)' : 'Добавить или исключить контейнер из маршрута'"
                     @click="handleToggleDetour(selectedBin.id)"
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <polyline points="4 17 10 11 14 15 20 9" />
                       <line x1="20" y1="9" x2="15" y2="9" />
                     </svg>
-                    <span v-if="selectedBin.currentFillPct >= 60">
-                      В маршруте CVRP (заполнен {{ selectedBin.currentFillPct }}% ≥ 60%)
+                    <span v-if="selectedBin.fillLevelPct >= 60">
+                      В маршруте (заполнен {{ selectedBin.fillLevelPct }}% ≥ 60%)
                     </span>
                     <span v-else-if="isManualDetour(selectedBin.id)">
                       Заезд запланирован (нажмите для отмены)
                     </span>
                     <span v-else>
-                      Добавить в маршрут CVRP (заезд)
+                      Добавить в маршрут (заезд)
                     </span>
                   </button>
                 </div>
@@ -354,48 +330,24 @@
                   <span class="iot-val">{{ selectedBin.sensor.modemType }}</span>
                 </div>
               </div>
-
-              <!-- Test Telemetry Injection -->
-              <div class="test-inject-row">
-                <button
-                  type="button"
-                  class="inject-btn"
-                  @click="simulateMqttPing(selectedBin.id, 28.0, 4.5)"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-                  </svg>
-                  <span>Симуляция переполнения (97%)</span>
-                </button>
-                <button
-                  type="button"
-                  class="inject-btn"
-                  @click="simulateMqttPing(selectedBin.id, 120.0, 4.5)"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>Симуляция нормы (20%)</span>
-                </button>
-              </div>
             </div>
 
             <div v-else class="inspector-placeholder">
-              <p>Выберите контейнер на карте Алматы для просмотра физических замеров, формул и управления статусом.</p>
+              <p>Выберите контейнер на карте для просмотра данных и управления статусом.</p>
             </div>
           </div>
         </div>
       </section>
 
       <!-- ================= TAB 2: TRUCKBRAIN & CVRP ROUTES ================= -->
-      <section v-else-if="activeTab === 'truckbrain'" class="tab-view-container">
+      <section v-else-if="activeTab === 'truckbrain' && currentRoute" class="tab-view-container">
         <div class="truckbrain-view">
           <div class="truckbrain-top-card">
             <div class="tb-header">
               <div class="tb-title-group">
-                <h2 class="tb-title">Маршруты TruckBrain (Google OR-Tools CVRP Solver — Алматы)</h2>
+                <h2 class="tb-title">Маршруты TruckBrain</h2>
                 <p class="tb-desc">
-                  Алгоритм PATH_CHEAPEST_ARC + GUIDED_LOCAL_SEARCH. Ограничения: вместимость 30 контейнеров, смена 8 ч, 2 мин/стоп, коэффициент извилистости улиц Алматы κ = 1.35.
+                  Оптимизированный маршрут, рассчитанный на сервере с учётом вместимости машины и правил СанПиН.
                 </p>
               </div>
               <div class="tb-badge-sanpin">
@@ -430,7 +382,6 @@
                 <div class="rm-text-col">
                   <span class="rm-label">Водитель мусоровоза:</span>
                   <span class="rm-val">{{ currentRoute.truck.assignedDriver }}</span>
-                  <span class="rm-sub-tag">ЦУП «Тартып»</span>
                 </div>
               </div>
 
@@ -444,7 +395,6 @@
                 <div class="rm-text-col">
                   <span class="rm-label">Остановок в рейсе:</span>
                   <span class="rm-val">{{ currentRoute.stops.length }} контейнеров</span>
-                  <span class="rm-sub-tag">Приоритет: FL ≥ 60%</span>
                 </div>
               </div>
 
@@ -457,9 +407,8 @@
                   </svg>
                 </div>
                 <div class="rm-text-col">
-                  <span class="rm-label">Длина трассы CVRP:</span>
+                  <span class="rm-label">Длина маршрута:</span>
                   <span class="rm-val">{{ currentRoute.distanceKm }} км</span>
-                  <span class="rm-sub-tag">κ = 1.35 (улицы Алматы)</span>
                 </div>
               </div>
 
@@ -471,9 +420,8 @@
                   </svg>
                 </div>
                 <div class="rm-text-col">
-                  <span class="rm-label">Расчет времени смены:</span>
+                  <span class="rm-label">Время смены:</span>
                   <span class="rm-val">{{ currentRoute.shiftDurationHours }} ч / 8.0 ч</span>
-                  <span class="rm-sub-tag">2 мин/бак + доезд</span>
                 </div>
               </div>
             </div>
@@ -481,7 +429,7 @@
 
           <!-- Stops Table -->
           <div class="stops-table-card">
-            <h3 class="card-section-title">Оптимизированный порядок остановок мусоровоза по Алматы</h3>
+            <h3 class="card-section-title">Оптимизированный порядок остановок</h3>
             <table class="stops-table">
               <thead>
                 <tr>
@@ -489,26 +437,28 @@
                   <th>Контейнер</th>
                   <th>Адрес</th>
                   <th>Район</th>
-                  <th>Заполнение (r + U)</th>
+                  <th>Заполнение</th>
                   <th>Расч. прибытие</th>
                   <th>Статус</th>
                   <th>Действие</th>
                 </tr>
               </thead>
               <tbody v-if="currentRoute.stops.length > 0">
-                <tr v-for="stop in currentRoute.stops" :key="stop.stopOrder">
+                <tr v-for="stop in currentRoute.stops" :key="stop.binId">
                   <td class="order-td">
                     <span class="order-circle">{{ stop.stopOrder }}</span>
                   </td>
-                  <td><strong>{{ stop.container.name }}</strong></td>
-                  <td>{{ stop.container.address }}</td>
-                  <td>{{ stop.container.district }}</td>
+                  <td><strong>{{ stop.binName }}</strong></td>
+                  <td>{{ stop.address }}</td>
+                  <td>{{ stop.district }}</td>
                   <td>
                     <div class="fill-cell">
-                      <span class="fill-pill" :class="getStatusColorClass(stop.container.currentFillPct)">
-                        {{ stop.container.currentFillPct }}%
+                      <span class="fill-pill" :class="getStatusColorClass(stop.fillLevelPct)">
+                        {{ stop.fillLevelPct }}%
                       </span>
-                      <span class="upper-bound-sub">U₉₀: {{ stop.container.upperBound90Pct }}%</span>
+                      <span v-if="stop.upperBound90Pct !== null" class="upper-bound-sub">
+                        U₉₀: {{ stop.upperBound90Pct }}%
+                      </span>
                     </div>
                   </td>
                   <td>{{ stop.estimatedArrival }}</td>
@@ -524,7 +474,7 @@
                     <button
                       type="button"
                       class="stop-action-btn"
-                      @click="confirmPickup(stop.container.id)"
+                      @click="confirmPickup(stop.binId)"
                     >
                       Очистить
                     </button>
@@ -539,7 +489,7 @@
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                         <polyline points="22 4 12 14.01 9 11.01" />
                       </svg>
-                      <span>Все мусорные контейнеры в норме (&lt; 60%). Выезд мусоровоза по маршруту CVRP не требуется.</span>
+                      <span>Все мусорные контейнеры в норме. Выезд по маршруту не требуется.</span>
                     </div>
                   </td>
                 </tr>
@@ -550,14 +500,13 @@
       </section>
 
       <!-- ================= TAB 3: DRIVER TABLET UI ================= -->
-      <section v-else-if="activeTab === 'driver'" class="tab-view-container">
+      <section v-else-if="activeTab === 'driver' && driverSelectedBin && currentRoute" class="tab-view-container">
         <div class="driver-tablet-view">
           <div class="driver-card">
-            <!-- Tablet Top Bar -->
             <div class="driver-card-header">
               <div class="driver-header-left">
-                <span class="driver-badge">Планшет водителя мусоровоза</span>
-                <span class="driver-city-tag">Алматы · Маршрут CVRP №1</span>
+                <span class="driver-badge">Планшет водителя</span>
+                <span class="driver-city-tag">Маршрут {{ currentRoute.id }}</span>
               </div>
               <div class="truck-meta-tag">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="2">
@@ -570,57 +519,55 @@
               </div>
             </div>
 
-            <!-- Route Stops Selector (Pills Strip + Dropdown) -->
             <div class="driver-selector-section">
               <div class="selector-top-row">
-                <span class="selector-label">Выберите мусорный бак для обслуживания:</span>
+                <span class="selector-label">Выберите контейнер для обслуживания:</span>
                 <div class="selector-dropdown-wrap">
                   <select v-model="driverSelectedBinId" class="driver-native-select">
-                    <optgroup label="Остановки текущего рейса (OR-Tools)">
+                    <optgroup label="Остановки текущего рейса">
                       <option
                         v-for="stop in currentRoute.stops"
-                        :key="stop.container.id"
-                        :value="stop.container.id"
+                        :key="stop.binId"
+                        :value="stop.binId"
                       >
-                        Остановка №{{ stop.stopOrder }}: {{ stop.container.name }} ({{ stop.container.currentFillPct }}%) {{ stop.completed && stop.container.currentFillPct <= 15 ? '— Вывезено' : '' }}
+                        Остановка №{{ stop.stopOrder }}: {{ stop.binName }} ({{ stop.fillLevelPct }}%) {{ stop.completed ? '— Вывезено' : '' }}
                       </option>
                     </optgroup>
-                    <optgroup label="Все баки Алматы">
+                    <optgroup label="Все контейнеры">
                       <option
                         v-for="bin in containers"
                         :key="bin.id"
                         :value="bin.id"
                       >
-                        {{ bin.name }} — {{ bin.address }} ({{ bin.currentFillPct }}%)
+                        {{ bin.name }} — {{ bin.address }} ({{ bin.fillLevelPct }}%)
                       </option>
                     </optgroup>
                   </select>
                 </div>
               </div>
 
-              <!-- Quick Horizontal Touch Bar for Stops -->
               <div class="stops-scroll-strip">
                 <button
                   v-for="stop in currentRoute.stops"
-                  :key="stop.container.id"
+                  :key="stop.binId"
                   type="button"
                   class="driver-stop-pill"
                   :class="{
-                    'is-selected': driverSelectedBinId === stop.container.id,
-                    'is-completed': stop.completed && stop.container.currentFillPct <= 15,
-                    'is-cleaning': stop.container.status === 'Cleaning'
+                    'is-selected': driverSelectedBinId === stop.binId,
+                    'is-completed': stop.completed,
+                    'is-cleaning': getBinById(stop.binId)?.status === 'Cleaning'
                   }"
-                  @click="driverSelectedBinId = stop.container.id"
+                  @click="driverSelectedBinId = stop.binId"
                 >
                   <span class="pill-order-badge">№{{ stop.stopOrder }}</span>
                   <div class="pill-info-block">
-                    <span class="pill-bin-title">{{ stop.container.name }}</span>
-                    <span class="pill-fill-val" :class="getStatusColorClass(stop.container.currentFillPct)">
-                      {{ stop.container.currentFillPct }}%
+                    <span class="pill-bin-title">{{ stop.binName }}</span>
+                    <span class="pill-fill-val" :class="getStatusColorClass(stop.fillLevelPct)">
+                      {{ stop.fillLevelPct }}%
                     </span>
                   </div>
-                  <span v-if="stop.container.status === 'Cleaning'" class="pill-cleaning-tag">Cleaning</span>
-                  <span v-else-if="stop.completed && stop.container.currentFillPct <= 15" class="pill-check-icon">
+                  <span v-if="getBinById(stop.binId)?.status === 'Cleaning'" class="pill-cleaning-tag">Cleaning</span>
+                  <span v-else-if="stop.completed" class="pill-check-icon">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
@@ -629,7 +576,6 @@
               </div>
             </div>
 
-            <!-- Active Target Bin Details Card -->
             <div class="target-bin-box">
               <div class="target-header-row">
                 <span class="target-sub">
@@ -639,22 +585,22 @@
                   class="target-status-badge"
                   :class="driverSelectedBin.status === 'Cleaning' ? 'is-cleaning' : 'is-working'"
                 >
-                  {{ driverSelectedBin.status === 'Cleaning' ? 'Статус: Cleaning (Выгрузка)' : 'Статус: Working (В работе)' }}
+                  {{ driverSelectedBin.status === 'Cleaning' ? 'Статус: Cleaning (Выгрузка)' : `Статус: ${driverSelectedBin.status}` }}
                 </span>
               </div>
 
               <h2 class="target-title">{{ driverSelectedBin.name }}</h2>
               <p class="target-address">{{ driverSelectedBin.address }} · {{ driverSelectedBin.district }}</p>
 
-              <!-- Level indicator and progress bar -->
               <div class="target-fill-display">
                 <div class="target-pct-row">
-                  <div class="target-pct-number" :class="getStatusColorClass(driverSelectedBin.currentFillPct)">
-                    {{ driverSelectedBin.currentFillPct }}%
+                  <div class="target-pct-number" :class="getStatusColorClass(driverSelectedBin.fillLevelPct)">
+                    {{ driverSelectedBin.fillLevelPct }}%
                   </div>
                   <div class="target-dist-data">
-                    <span>Расстояние сонара: <strong>{{ driverSelectedBin.currentDistCm }} см</strong></span>
-                    <span class="target-temp-data">Температура бака: +{{ driverSelectedBin.tempC }}°C</span>
+                    <span class="target-temp-data">
+                      Температура бака: {{ driverSelectedBin.tempC >= 0 ? `+${driverSelectedBin.tempC}` : driverSelectedBin.tempC }}°C
+                    </span>
                   </div>
                 </div>
 
@@ -662,27 +608,24 @@
                   <div
                     class="target-fill-progress"
                     :class="[
-                      driverSelectedBin.status === 'Cleaning' ? 'is-cleaning' : getStatusColorClass(driverSelectedBin.currentFillPct),
-                      driverSelectedBin.currentFillPct <= 15 ? 'is-cleared' : ''
+                      driverSelectedBin.status === 'Cleaning' ? 'is-cleaning' : getStatusColorClass(driverSelectedBin.fillLevelPct),
+                      driverSelectedBin.fillLevelPct <= 15 ? 'is-cleared' : ''
                     ]"
-                    :style="{ width: `${driverSelectedBin.currentFillPct}%` }"
+                    :style="{ width: `${driverSelectedBin.fillLevelPct}%` }"
                   />
                 </div>
               </div>
 
-              <!-- Success Cleared Banner -->
-              <div v-if="driverSelectedBin.currentFillPct <= 15" class="cleared-banner">
+              <div v-if="driverSelectedBin.fillLevelPct <= 15" class="cleared-banner">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="2.5">
                   <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                   <polyline points="22 4 12 14.01 9 11.01" />
                 </svg>
-                <span>Бак успешно опустошён (5.0%). Факт вывоза подтверждён и передан на сервер.</span>
+                <span>Бак опустошён. Факт вывоза подтверждён и передан на сервер.</span>
               </div>
             </div>
 
-            <!-- Dynamic Buttons (changing based on Working vs Cleaning, matching main screen) -->
             <div class="driver-actions-grid">
-              <!-- STATE: WORKING -->
               <template v-if="driverSelectedBin.status === 'Working'">
                 <button
                   type="button"
@@ -697,7 +640,7 @@
                     </svg>
                     <span>Начать выгрузку (→ Cleaning)</span>
                   </div>
-                  <span class="btn-subtext">Телеметрия сонара временно блокируется на время подъёма крышки</span>
+                  <span class="btn-subtext">Перевести контейнер в статус обслуживания на сервере</span>
                 </button>
 
                 <button
@@ -711,11 +654,10 @@
                     </svg>
                     <span>Подтвердить факт вывоза (опустошить)</span>
                   </div>
-                  <span class="btn-subtext">Сброс уровня заполнения до 5%, фиксация события Pickup</span>
+                  <span class="btn-subtext">Зафиксировать событие вывоза через API</span>
                 </button>
               </template>
 
-              <!-- STATE: CLEANING -->
               <template v-else>
                 <button
                   type="button"
@@ -729,7 +671,7 @@
                     </svg>
                     <span>Завершить выгрузку (→ Working)</span>
                   </div>
-                  <span class="btn-subtext">Крышка закрыта, сброс уровня до 5%, возобновление мониторинга сонара</span>
+                  <span class="btn-subtext">Вернуть контейнер в рабочий режим</span>
                 </button>
 
                 <button
@@ -743,12 +685,11 @@
                     </svg>
                     <span>Подтвердить факт вывоза (опустошить)</span>
                   </div>
-                  <span class="btn-subtext">Юридическая фиксация факта Pickup, отметка остановки в путевом листе</span>
+                  <span class="btn-subtext">Фиксация факта вывоза и отметка остановки в путевом листе</span>
                 </button>
               </template>
             </div>
 
-            <!-- Next Stop Advance Button if cleared -->
             <div v-if="hasNextPendingStop" class="next-stop-advance-wrap">
               <button
                 type="button"
@@ -763,17 +704,8 @@
               </button>
             </div>
 
-            <!-- Action Notice Toast / Alert -->
             <div v-if="driverNotice" class="driver-toast-notice" :class="`is-${driverNotice.type}`">
               <span>{{ driverNotice.text }}</span>
-            </div>
-
-            <!-- Auto-detection info -->
-            <div class="auto-detect-card">
-              <div class="ad-title">Автоматическая защита от человеческого фактора:</div>
-              <p class="ad-text">
-                Если водитель забыл нажать кнопку, а бак был опустошен (уровень упал на ≥ 40 п.п. до ≤ 20%), система <strong>OpenKoqis</strong> автоматически зарегистрирует событие <em>«Unmarked Emptying»</em> и уведомит диспетчера.
-              </p>
             </div>
           </div>
         </div>
@@ -784,15 +716,14 @@
         <div class="alerts-view">
           <div class="alerts-header-row">
             <div>
-              <h2 class="alerts-title">Центр алертов и аномалий системы OpenKoqis (Алматы)</h2>
-              <p class="alerts-subtitle">Динамический мониторинг переполнений, зависаний и событий вывоза</p>
+              <h2 class="alerts-title">Центр алертов OpenKoqis</h2>
+              <p class="alerts-subtitle">Уведомления о переполнении, задымлении и аномалиях с сервера OpenKoqis.Api</p>
             </div>
             <div class="alerts-counter-pill" :class="alerts.length === 0 ? 'is-all-clear' : 'has-alerts'">
-              {{ alerts.length === 0 ? 'Все 12 контейнеров в норме' : `Активных алертов: ${alerts.length}` }}
+              {{ alerts.length === 0 ? 'Все контейнеры в норме' : `Активных алертов: ${alerts.length}` }}
             </div>
           </div>
 
-          <!-- Empty State when 0 alerts (All bins are clean) -->
           <div v-if="alerts.length === 0" class="alerts-empty-state">
             <div class="empty-icon-circle">
               <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -800,9 +731,9 @@
                 <polyline points="22 4 12 14.01 9 11.01" />
               </svg>
             </div>
-            <h3 class="empty-title">Все мусорные контейнеры в норме</h3>
+            <h3 class="empty-title">Все контейнеры в норме</h3>
             <p class="empty-desc">
-              Активных переполнений, зависаний в статусе Cleaning или сбоев датчиков не зафиксировано. Все контейнеры опустошены либо их заполнение ниже 85%.
+              Активных переполнений, зависаний в статусе Cleaning или сбоев датчиков не зафиксировано.
             </p>
             <div class="empty-actions">
               <button
@@ -815,26 +746,25 @@
                   <line x1="8" y1="2" x2="8" y2="18" />
                   <line x1="16" y1="6" x2="16" y2="22" />
                 </svg>
-                <span>Перейти к карте Алматы</span>
+                <span>Перейти к карте</span>
               </button>
             </div>
           </div>
 
-          <!-- Alert Cards List -->
           <div v-else class="alerts-list">
             <div
               v-for="alert in alerts"
               :key="alert.id"
               class="alert-card"
-              :class="`is-${alert.severity}`"
+              :class="`is-${alert.severity.toLowerCase()}`"
             >
               <div class="alert-icon-wrap">
-                <svg v-if="alert.severity === 'critical'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C93A2B" stroke-width="2">
+                <svg v-if="alert.severity === 'Critical'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C93A2B" stroke-width="2">
                   <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
                   <line x1="12" y1="8" x2="12" y2="12" />
                   <line x1="12" y1="16" x2="12.01" y2="16" />
                 </svg>
-                <svg v-else-if="alert.severity === 'warning'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2A93B" stroke-width="2">
+                <svg v-else-if="alert.severity === 'Warning'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2A93B" stroke-width="2">
                   <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                   <line x1="12" y1="9" x2="12" y2="13" />
                   <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -853,13 +783,13 @@
                 </div>
                 <p class="alert-body">{{ alert.message }}</p>
                 <div class="alert-footer">
-                  <span class="alert-bin-tag">{{ alert.containerName }} ({{ alert.address }})</span>
+                  <span class="alert-bin-tag">{{ alert.binName }} ({{ alert.address }})</span>
                   <div class="alert-btns-group">
                     <button
                       type="button"
                       class="alert-clean-btn"
                       title="Опустошить контейнер и снять алерт"
-                      @click="confirmPickup(alert.containerId)"
+                      @click="confirmPickup(alert.binId)"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12" />
@@ -869,8 +799,8 @@
                     <button
                       type="button"
                       class="alert-ack-btn"
-                      title="Квитировать и удалить алерт"
-                      @click="dismissAlert(alert.id)"
+                      title="Квитировать алерт"
+                      @click="resolveAlert(alert.id)"
                     >
                       Квитировать
                     </button>
@@ -882,32 +812,33 @@
         </div>
       </section>
 
-      <!-- ================= TAB 5: MQTT TELEMETRY STREAM ================= -->
+      <!-- ================= TAB 5: SENSOR TELEMETRY (API READ-ONLY) ================= -->
       <section v-else-if="activeTab === 'telemetry'" class="tab-view-container">
         <div class="telemetry-view">
           <div class="telemetry-top">
             <div>
-              <h2 class="telemetry-title">MQTT Телеметрия (Брокер Mosquitto TLS :8883)</h2>
-              <p class="telemetry-topic">Топик: <code>almaty/waste/bins/{id}/telemetry</code> · QoS 1</p>
+              <h2 class="telemetry-title">Телеметрия контейнеров</h2>
+              <p class="telemetry-topic">Последние отфильтрованные показания, полученные от OpenKoqis.Api</p>
             </div>
             <button
               type="button"
               class="action-btn-primary"
-              @click="injectRandomTelemetry"
+              :disabled="isLoading"
+              @click="loadDashboardData"
             >
-              Сгенерировать пакет ESP32
+              Обновить данные
             </button>
           </div>
 
           <div class="telemetry-console">
             <div class="console-header">
               <span>Время (UTC)</span>
-              <span>Контейнер / Топик</span>
-              <span>Расстояние (см)</span>
+              <span>Контейнер</span>
               <span>Заполнение (%)</span>
               <span>Температура (°C)</span>
               <span>Батарея</span>
-              <span>Hampel Filter</span>
+              <span>Дым</span>
+              <span>Статус</span>
             </div>
             <div class="console-body">
               <div
@@ -915,56 +846,67 @@
                 :key="bin.id"
                 class="console-row"
               >
-                <span class="console-time">{{ bin.lastReading.ts.slice(11, 19) }}</span>
-                <span class="console-bin"><code>almaty/waste/bins/{{ bin.name }}</code></span>
-                <span class="console-val">{{ bin.currentDistCm }} см</span>
-                <span class="console-val" :class="getStatusColorClass(bin.currentFillPct)">{{ bin.currentFillPct }}%</span>
-                <span class="console-val">+{{ bin.tempC }} °C</span>
+                <span class="console-time">{{ bin.lastTelemetry.ts.slice(11, 19) }}</span>
+                <span class="console-bin"><code>{{ bin.name }}</code></span>
+                <span class="console-val" :class="getStatusColorClass(bin.fillLevelPct)">{{ bin.fillLevelPct }}%</span>
+                <span class="console-val">{{ bin.tempC >= 0 ? `+${bin.tempC}` : bin.tempC }} °C</span>
                 <span class="console-val">{{ bin.sensor.batteryV }} В</span>
-                <span class="console-hampel is-accepted">Принято (Clean)</span>
+                <span class="console-val">{{ bin.isSmokeDetected ? 'Обнаружен' : 'Нет' }}</span>
+                <span class="console-hampel is-accepted">{{ bin.status }}</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ================= TAB 6: ML FORECASTING ================= -->
-      <section v-else-if="activeTab === 'ml'" class="tab-view-container">
+      <!-- ================= TAB 6: ML FORECASTING (API-DRIVEN) ================= -->
+      <section v-else-if="activeTab === 'ml' && forecastOverview" class="tab-view-container">
         <div class="ml-view">
           <div class="ml-header-card">
-            <h2 class="ml-title">Модель прогнозирования суточного прироста (Ridge-регрессия — Алматы)</h2>
+            <h2 class="ml-title">Прогноз заполнения ({{ forecastOverview.modelName }})</h2>
             <p class="ml-desc">
-              Экспериментальные параметры: $MAE = 6.00$ п.п., $R^2 = 0.78$. Взаимодействие признаков: $type \times weekday$.
-              Верхняя 90%-ная доверительная граница: $U_{i,d} = \hat{A}_{i,d} + 11.9$ п.п.
+              Метрики модели: MAE = {{ forecastOverview.maePctPoints }} п.п., R² = {{ forecastOverview.r2Score }}.
+              Порог включения в маршрут: {{ forecastOverview.routeThresholdPct }}%.
             </p>
           </div>
 
-          <div class="ml-grid">
-            <div class="ml-card">
-              <h3 class="card-section-title">Входные признаки модели (Feature Matrix)</h3>
-              <ul class="ml-features-list">
-                <li>Лаги суточного прироста: 1, 2, 3, 7, 14 дней</li>
-                <li>Скользящие средние (Rolling Means): 7 дней и 28 дней</li>
-                <li>Стандартное отклонение прироста: 7 дней (волатильность)</li>
-                <li>Среднее значение за тот же день недели за 2 недели</li>
-                <li>Циклическое синус-косинус кодирование дня недели</li>
-                <li>Флаги государственных праздников и выходных дней РК</li>
-                <li>Тип контейнера (residential, commercial, public)</li>
-              </ul>
-            </div>
-
-            <div class="ml-card">
-              <h3 class="card-section-title">Интеграция с OR-Tools CVRP</h3>
-              <p class="ml-p">
-                Условие включения бака в утренний маршрут (07:00):
-              </p>
-              <div class="ml-formula-badge">
-                r_{i,d} + U_{i,d} ≥ τ (где τ = 75%)
-              </div>
-              <p class="ml-p">
-                Применение границы $U_{i,d}$ исключает переполнение контейнеров даже при всплесках накопления, а жесткое требование СанПиН РК гарантирует регулярность обслуживания спальных районов и окраин Алматы.
-              </p>
-            </div>
+          <div class="stops-table-card">
+            <h3 class="card-section-title">Прогноз по контейнерам на следующие сутки</h3>
+            <table class="stops-table">
+              <thead>
+                <tr>
+                  <th>Контейнер</th>
+                  <th>Адрес</th>
+                  <th>Район</th>
+                  <th>Текущее</th>
+                  <th>Прогноз (завтра)</th>
+                  <th>Верхняя граница (U₉₀)</th>
+                  <th>Рекомендация</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in forecastOverview.bins" :key="item.binId">
+                  <td><strong>{{ item.binName }}</strong></td>
+                  <td>{{ item.address }}</td>
+                  <td>{{ item.district }}</td>
+                  <td>
+                    <span class="fill-pill" :class="getStatusColorClass(item.currentFillPct)">
+                      {{ item.currentFillPct }}%
+                    </span>
+                  </td>
+                  <td>{{ item.predictedFillTomorrowPct }}%</td>
+                  <td>{{ item.upperBound90Pct }}%</td>
+                  <td>
+                    <span
+                      class="stop-status-pill"
+                      :class="item.recommendedForTomorrowRoute ? 'is-pending' : 'is-done'"
+                    >
+                      {{ item.recommendedForTomorrowRoute ? 'Включить в маршрут' : 'Норма' }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -973,25 +915,78 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuth, type UserRole } from '~/composables/useAuth'
+import { useAuth } from '~/composables/useAuth'
 import { useWasteStore } from '~/composables/useWasteStore'
 import type { Container } from '~/types/waste'
 
 const router = useRouter()
-const { currentUser, logout, switchRole } = useAuth()
+const { currentUser, displayRoleName, signOut } = useAuth()
 const wasteStore = useWasteStore()
 
 const isDark = ref(true)
 
-onMounted(() => {
+const {
+  containers,
+  alerts,
+  currentRoute,
+  summary,
+  forecastOverview,
+  isLoading,
+  totalContainers,
+  criticalCount,
+  warningCount,
+  normalCount,
+  cleaningCount,
+  manualDetourBinIds,
+  loadDashboardData,
+  toggleContainerStatus,
+  confirmPickup,
+  resolveAlert,
+  isManualDetour,
+  toggleManualDetour
+} = wasteStore
+
+const activeTab = ref<'map' | 'truckbrain' | 'driver' | 'alerts' | 'telemetry' | 'ml'>('map')
+const selectedBinId = ref<string | null>(null)
+const driverSelectedBinId = ref<string | null>(null)
+
+const selectedBin = computed<Container | null>(() => {
+  if (!containers.value.length) return null
+  return containers.value.find(c => c.id === selectedBinId.value) ?? containers.value[0] ?? null
+})
+
+const driverSelectedBin = computed<Container | null>(() => {
+  if (!containers.value.length) return null
+  return containers.value.find(c => c.id === driverSelectedBinId.value) ?? containers.value[0] ?? null
+})
+
+const getBinById = (binId: string) => containers.value.find(c => c.id === binId)
+
+watch(
+  containers,
+  list => {
+    if (list.length > 0) {
+      if (!selectedBinId.value || !list.some(c => c.id === selectedBinId.value)) {
+        selectedBinId.value = list[0]!.id
+      }
+      if (!driverSelectedBinId.value || !list.some(c => c.id === driverSelectedBinId.value)) {
+        driverSelectedBinId.value = currentRoute.value?.stops[0]?.binId ?? list[0]!.id
+      }
+    }
+  },
+  { immediate: true }
+)
+
+onMounted(async () => {
   if (import.meta.client) {
     const saved = localStorage.getItem('openkoqis_theme')
     if (saved) {
       isDark.value = saved === 'dark'
     }
   }
+  await loadDashboardData()
 })
 
 const toggleTheme = () => {
@@ -1001,36 +996,9 @@ const toggleTheme = () => {
   }
 }
 
-const {
-  containers,
-  trucks,
-  alerts,
-  totalContainers,
-  criticalCount,
-  warningCount,
-  normalCount,
-  cleaningCount,
-  currentTemp,
-  toggleContainerStatus,
-  confirmPickup,
-  dismissAlert,
-  manualDetourBinIds,
-  isManualDetour,
-  toggleManualDetour,
-  getOptimizedRoute,
-  simulateMqttPing
-} = wasteStore
-
-const activeTab = ref<'map' | 'truckbrain' | 'driver' | 'alerts' | 'telemetry' | 'ml'>('map')
-const selectedBin = ref<Container | null>(containers.value[0])
-const driverSelectedBinId = ref<string>('alm-bin-102')
-
-const driverSelectedBin = computed<Container>(() => {
-  return containers.value.find(c => c.id === driverSelectedBinId.value) || containers.value[0]
-})
-
 const driverSelectedStopOrder = computed<number | null>(() => {
-  const stop = currentRoute.value.stops.find(s => s.container.id === driverSelectedBin.value.id)
+  if (!driverSelectedBin.value || !currentRoute.value) return null
+  const stop = currentRoute.value.stops.find(s => s.binId === driverSelectedBin.value!.id)
   return stop ? stop.stopOrder : null
 })
 
@@ -1045,52 +1013,62 @@ const setDriverNotice = (text: string, type: 'success' | 'info' = 'success') => 
   }, 4500)
 }
 
-const handleDriverToggleStatus = () => {
+const handleDriverToggleStatus = async () => {
   const bin = driverSelectedBin.value
+  if (!bin) return
   const wasWorking = bin.status === 'Working'
-  toggleContainerStatus(bin.id)
+  await toggleContainerStatus(bin.id)
   if (wasWorking) {
-    setDriverNotice(`Статус изменён: ${bin.name} переведён в Cleaning (выгрузка начата). Входящая телеметрия сонара временно заблокирована на время открытой крышки.`, 'info')
+    setDriverNotice(`Статус изменён: ${bin.name} переведён в Cleaning.`, 'info')
   } else {
-    setDriverNotice(`Выгрузка завершена. Контейнер ${bin.name} возвращён в Working, заполнение сброшено до 5.0%, вывоз подтверждён.`, 'success')
+    setDriverNotice(`Выгрузка завершена. Контейнер ${bin.name} возвращён в Working.`, 'success')
   }
 }
 
-const handleDriverConfirmPickup = () => {
+const handleDriverConfirmPickup = async () => {
   const bin = driverSelectedBin.value
-  confirmPickup(bin.id)
-  setDriverNotice(`Факт вывоза зафиксирован. Заполнение ${bin.name} снижено до 5.0% (${bin.currentDistCm} см). Остановка отмечена в путевом листе.`, 'success')
+  if (!bin) return
+  await confirmPickup(bin.id)
+  setDriverNotice(`Факт вывоза для ${bin.name} подтверждён и сохранён на сервере.`, 'success')
 }
 
-const handleToggleDetour = (containerId: string) => {
+const handleToggleDetour = async (containerId: string) => {
   const bin = containers.value.find(c => c.id === containerId)
   if (!bin) return
-  if (bin.currentFillPct >= 60) {
-    setDriverNotice(`Контейнер ${bin.name} уже включён в маршрут CVRP автоматически (заполнение ${bin.currentFillPct}% ≥ 60%).`, 'info')
+  if (bin.fillLevelPct >= 60) {
+    setDriverNotice(`Контейнер ${bin.name} уже включён в маршрут автоматически (${bin.fillLevelPct}% ≥ 60%).`, 'info')
     return
   }
-  toggleManualDetour(containerId)
-  if (isManualDetour(containerId)) {
-    setDriverNotice(`Заезд на ${bin.name} добавлен в маршрут CVRP. Трасса пересчитана от депо «Тартып».`, 'success')
+  const wasDetour = isManualDetour(containerId)
+  await toggleManualDetour(containerId)
+  if (!wasDetour) {
+    setDriverNotice(`Заезд на ${bin.name} добавлен в маршрут.`, 'success')
   } else {
-    setDriverNotice(`Заезд на ${bin.name} исключён из маршрута CVRP. Трасса пересчитана.`, 'info')
+    setDriverNotice(`Заезд на ${bin.name} исключён из маршрута.`, 'info')
   }
 }
 
 const hasNextPendingStop = computed(() => {
-  return currentRoute.value.stops.some(s => !s.completed && s.container.currentFillPct > 15 && s.container.id !== driverSelectedBin.value.id)
+  if (!currentRoute.value || !driverSelectedBin.value) return false
+  return currentRoute.value.stops.some(
+    s => !s.completed && s.fillLevelPct > 15 && s.binId !== driverSelectedBin.value!.id
+  )
 })
 
 const goToNextStop = () => {
-  const next = currentRoute.value.stops.find(s => !s.completed && s.container.currentFillPct > 15 && s.container.id !== driverSelectedBin.value.id)
+  if (!currentRoute.value || !driverSelectedBin.value) return
+  const next = currentRoute.value.stops.find(
+    s => !s.completed && s.fillLevelPct > 15 && s.binId !== driverSelectedBin.value!.id
+  )
   if (next) {
-    driverSelectedBinId.value = next.container.id
+    driverSelectedBinId.value = next.binId
   }
 }
 
 const userInitials = computed(() => {
-  if (!currentUser.value?.name) return 'OK'
-  return currentUser.value.name
+  const name = currentUser.value?.fullName || currentUser.value?.login
+  if (!name) return 'OK'
+  return name
     .split(' ')
     .map(p => p[0])
     .join('')
@@ -1098,20 +1076,13 @@ const userInitials = computed(() => {
     .toUpperCase()
 })
 
-const currentRoute = computed(() => getOptimizedRoute())
-
 const selectBin = (bin: Container) => {
-  selectedBin.value = bin
+  selectedBinId.value = bin.id
 }
 
-const onRoleChange = (event: Event) => {
-  const target = event.target as HTMLSelectElement
-  switchRole(target.value as UserRole)
-}
-
-const handleLogout = () => {
-  logout()
-  router.push('/login')
+const handleLogout = async () => {
+  await signOut()
+  await router.replace('/login')
 }
 
 const getStatusColorClass = (fillPct: number) => {
@@ -1124,12 +1095,6 @@ const getStatusText = (fillPct: number) => {
   if (fillPct >= 85) return 'Пора вывозить'
   if (fillPct >= 60) return 'Скоро заполнится'
   return 'Норма'
-}
-
-const injectRandomTelemetry = () => {
-  const randomBin = containers.value[Math.floor(Math.random() * containers.value.length)]
-  const randomDist = Math.round(30 + Math.random() * 100)
-  simulateMqttPing(randomBin.id, randomDist, 4.5)
 }
 </script>
 

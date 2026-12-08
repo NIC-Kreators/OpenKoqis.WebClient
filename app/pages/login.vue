@@ -1,51 +1,28 @@
 <template>
-  <div class="login-page-container" :class="[isTruckBrain ? 'theme-truckbrain' : 'theme-monitoring']">
-    <!-- Background: Truck silhouette for TruckBrain Dark mode -->
-    <div v-if="isTruckBrain" class="truck-backdrop">
+  <div class="login-page-container" :class="[isDark ? 'theme-dark' : 'theme-light']">
+    <div v-if="isDark" class="truck-backdrop">
       <TruckSilhouette :dim="0.35" placement="center" />
     </div>
 
-    <!-- Top floating bar with mode switcher & mockup navigation -->
+    <!-- Top bar with clean Dark/Light theme toggle -->
     <div class="top-nav-bar">
-      <div class="mode-switcher">
+      <div class="theme-switcher">
         <button
           type="button"
-          class="mode-btn"
-          :class="{ 'is-active': isTruckBrain }"
-          @click="isTruckBrain = true"
+          class="theme-btn"
+          :class="{ 'is-active': isDark }"
+          @click="setTheme(true)"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="1" y="3" width="15" height="13" />
-            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-            <circle cx="5.5" cy="18.5" r="2.5" />
-            <circle cx="18.5" cy="18.5" r="2.5" />
-          </svg>
-          <span>TruckBrain (Тёмная)</span>
+          <span>Тёмная</span>
         </button>
-
         <button
           type="button"
-          class="mode-btn"
-          :class="{ 'is-active': !isTruckBrain }"
-          @click="isTruckBrain = false"
+          class="theme-btn"
+          :class="{ 'is-active': !isDark }"
+          @click="setTheme(false)"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-          </svg>
-          <span>Мониторинг (Светлая)</span>
+          <span>Светлая</span>
         </button>
-      </div>
-
-      <div class="mockup-shortcuts">
-        <NuxtLink to="/loading" class="shortcut-link">
-          <span>Сплэш-экран</span>
-        </NuxtLink>
-        <NuxtLink to="/setup/root-admin" class="shortcut-link">
-          <span>Root Admin Setup</span>
-        </NuxtLink>
-        <NuxtLink to="/design-system" class="shortcut-link">
-          <span>UI Kit</span>
-        </NuxtLink>
       </div>
     </div>
 
@@ -53,19 +30,23 @@
     <main class="login-main">
       <form class="login-card" @submit.prevent="handleLogin">
         <div class="logo-wrapper">
-          <OpenKoqisLogo :dark="isTruckBrain" :size="26" />
+          <OpenKoqisLogo :dark="isDark" :size="26" />
         </div>
 
         <h1 class="login-title">Вход</h1>
 
-        <!-- Username / Email / Phone -->
+        <div v-if="errorMessage" class="error-banner" role="alert">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Login -->
         <div class="form-group">
-          <label for="li-id" class="form-label">Email, телефон или логин</label>
+          <label for="li-id" class="form-label">Логин</label>
           <input
             id="li-id"
             v-model="loginId"
             type="text"
-            placeholder="name@example.com"
+            placeholder="Введите логин"
             autocomplete="username"
             class="form-input"
             required
@@ -74,15 +55,13 @@
 
         <!-- Password -->
         <div class="form-group">
-          <div class="label-row">
-            <label for="li-pass" class="form-label">Пароль</label>
-            <NuxtLink to="/verify-sms" class="forgot-link">Забыли пароль?</NuxtLink>
-          </div>
+          <label for="li-pass" class="form-label">Пароль</label>
           <div class="input-with-button">
             <input
               id="li-pass"
               v-model="password"
               :type="isPasswordShown ? 'text' : 'password'"
+              placeholder="Введите пароль"
               autocomplete="current-password"
               class="form-input has-toggle"
               required
@@ -112,69 +91,53 @@
           </svg>
           <span>{{ isLoading ? 'Входим…' : 'Войти' }}</span>
         </button>
-
-        <!-- Role Quick Switcher for Defense Demo -->
-        <div class="roles-section">
-          <div class="roles-caption">Быстрый выбор роли (Keycloak RBAC):</div>
-          <div class="roles-grid">
-            <button
-              v-for="roleItem in demoRoles"
-              :key="roleItem.role"
-              type="button"
-              class="role-badge-btn"
-              :class="{ 'is-selected': selectedRole === roleItem.role }"
-              @click="selectDemoRole(roleItem.role, roleItem.username)"
-            >
-              <span class="role-title">{{ roleItem.title }}</span>
-              <span class="role-desc">{{ roleItem.user }}</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="bottom-footnote">
-          <span>Первый запуск системы?</span>
-          <NuxtLink to="/setup/root-admin" class="setup-link">Настроить Root Admin</NuxtLink>
-        </div>
       </form>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuth, type UserRole } from '~/composables/useAuth'
+import { useAuth } from '~/composables/useAuth'
 
 const router = useRouter()
-const { login } = useAuth()
+const { signIn } = useAuth()
 
-const isTruckBrain = ref(true)
+const isDark = ref(true)
 const isPasswordShown = ref(false)
 const isLoading = ref(false)
-const loginId = ref('admin.city@astana.gov.kz')
-const password = ref('Musor-Route-2026')
-const selectedRole = ref<UserRole>('dispatcher')
+const errorMessage = ref<string | null>(null)
+const loginId = ref('')
+const password = ref('')
 
-const demoRoles: Array<{ role: UserRole; title: string; user: string; username: string }> = [
-  { role: 'dispatcher', title: 'Диспетчер', user: 'ЦУП Астана', username: 'admin.city@astana.gov.kz' },
-  { role: 'driver', title: 'Водитель', user: 'Мусоровоз №01', username: 'driver.kamaz01' },
-  { role: 'analyst', title: 'ML Аналитик', user: 'OR-Tools / Ridge', username: 'analyst.ml@openkoqis.kz' },
-  { role: 'admin', title: 'Root Admin', user: 'Полный доступ', username: 'root' }
-]
+onMounted(() => {
+  if (import.meta.client) {
+    const saved = localStorage.getItem('openkoqis_theme')
+    if (saved) {
+      isDark.value = saved === 'dark'
+    }
+  }
+})
 
-const selectDemoRole = (role: UserRole, username: string) => {
-  selectedRole.value = role
-  loginId.value = username
+const setTheme = (dark: boolean) => {
+  isDark.value = dark
+  if (import.meta.client) {
+    localStorage.setItem('openkoqis_theme', dark ? 'dark' : 'light')
+  }
 }
 
 const handleLogin = async () => {
+  errorMessage.value = null
   isLoading.value = true
-  login(selectedRole.value)
-  // Задержка ровно 0.5 сек перед переходом на экран загрузки
-  setTimeout(() => {
+  try {
+    await signIn(loginId.value, password.value)
+    await router.replace('/dashboard')
+  } catch (err: unknown) {
+    errorMessage.value = err instanceof Error ? err.message : 'Ошибка входа. Проверьте логин и пароль.'
+  } finally {
     isLoading.value = false
-    router.push({ path: '/loading', query: { next: '/dashboard', mode: isTruckBrain.value ? 'truckbrain' : 'monitoring' } })
-  }, 500)
+  }
 }
 </script>
 
@@ -191,14 +154,12 @@ const handleLogin = async () => {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Theme TruckBrain (Dark) */
-.theme-truckbrain {
+.theme-dark {
   background: #050605;
   color: #F2F5F1;
 }
 
-/* Theme Monitoring (Light) */
-.theme-monitoring {
+.theme-light {
   background: #F4F6F2;
   color: #0E1410;
 }
@@ -209,38 +170,32 @@ const handleLogin = async () => {
   pointer-events: none;
 }
 
-/* Top Floating Bar */
 .top-nav-bar {
   position: relative;
   z-index: 10;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: flex-end;
   padding: 16px 24px;
-  flex-wrap: wrap;
 }
 
-.mode-switcher {
+.theme-switcher {
   display: inline-flex;
   padding: 4px;
   border-radius: 12px;
   gap: 4px;
 }
-.theme-truckbrain .mode-switcher {
+.theme-dark .theme-switcher {
   background: rgba(14, 17, 15, 0.9);
   border: 1px solid #1F2521;
 }
-.theme-monitoring .mode-switcher {
+.theme-light .theme-switcher {
   background: #FFFFFF;
   border: 1px solid #E0E5DE;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
 }
 
-.mode-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.theme-btn {
   padding: 8px 14px;
   border-radius: 8px;
   border: none;
@@ -250,54 +205,22 @@ const handleLogin = async () => {
   background: transparent;
   transition: all 0.15s ease;
 }
-.theme-truckbrain .mode-btn {
+.theme-dark .theme-btn {
   color: #A9B2AA;
 }
-.theme-truckbrain .mode-btn.is-active {
+.theme-dark .theme-btn.is-active {
   background: #1B2A1C;
   color: #4CD137;
 }
-.theme-monitoring .mode-btn {
+.theme-light .theme-btn {
   color: #4E5950;
 }
-.theme-monitoring .mode-btn.is-active {
+.theme-light .theme-btn.is-active {
   background: #EEF1EC;
   color: #2F7A22;
   font-weight: 600;
 }
 
-.mockup-shortcuts {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.shortcut-link {
-  font-size: 13px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  transition: all 0.15s ease;
-}
-.theme-truckbrain .shortcut-link {
-  color: #A9B2AA;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid #1F2521;
-}
-.theme-truckbrain .shortcut-link:hover {
-  color: #7FE06C;
-  border-color: #4CD137;
-}
-.theme-monitoring .shortcut-link {
-  color: #4E5950;
-  background: #FFFFFF;
-  border: 1px solid #E0E5DE;
-}
-.theme-monitoring .shortcut-link:hover {
-  color: #2F7A22;
-  border-color: #8A948A;
-}
-
-/* Main Area */
 .login-main {
   position: relative;
   z-index: 5;
@@ -309,7 +232,6 @@ const handleLogin = async () => {
   align-items: center;
 }
 
-/* Login Card */
 .login-card {
   box-sizing: border-box;
   width: 100%;
@@ -322,14 +244,14 @@ const handleLogin = async () => {
   transition: all 0.25s ease;
 }
 
-.theme-truckbrain .login-card {
+.theme-dark .login-card {
   background: rgba(14, 17, 15, 0.88);
   border: 1px solid #1F2521;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(12px);
 }
 
-.theme-monitoring .login-card {
+.theme-light .login-card {
   background: #FFFFFF;
   border: 1px solid #E0E5DE;
   box-shadow: 0 1px 2px rgba(14, 20, 16, 0.04), 0 12px 32px rgba(14, 20, 16, 0.06);
@@ -349,45 +271,36 @@ const handleLogin = async () => {
   letter-spacing: -0.02em;
 }
 
+.error-banner {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(201, 58, 43, 0.14);
+  border: 1px solid rgba(201, 58, 43, 0.4);
+  color: #FF8A7E;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.theme-light .error-banner {
+  background: #FDECEA;
+  border-color: #F5C2BC;
+  color: #B72B1D;
+}
+
 .form-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.label-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-}
-
 .form-label {
   font-size: 14px;
   font-weight: 500;
 }
-.theme-truckbrain .form-label {
+.theme-dark .form-label {
   color: #C3CBC4;
 }
-.theme-monitoring .form-label {
+.theme-light .form-label {
   color: #3E4840;
-}
-
-.forgot-link {
-  font-size: 14px;
-  text-decoration: none;
-}
-.theme-truckbrain .forgot-link {
-  color: #7FE06C;
-}
-.theme-truckbrain .forgot-link:hover {
-  color: #A6EE97;
-}
-.theme-monitoring .forgot-link {
-  color: #2F7A22;
-}
-.theme-monitoring .forgot-link:hover {
-  color: #1F5A16;
 }
 
 .input-with-button {
@@ -409,34 +322,34 @@ const handleLogin = async () => {
   padding-right: 56px;
 }
 
-.theme-truckbrain .form-input {
+.theme-dark .form-input {
   background: #0B0D0C;
   border: 1px solid #2F3631;
   color: #F2F5F1;
 }
-.theme-truckbrain .form-input::placeholder {
+.theme-dark .form-input::placeholder {
   color: #6F7A70;
 }
-.theme-truckbrain .form-input:hover {
+.theme-dark .form-input:hover {
   border-color: #3E4840;
 }
-.theme-truckbrain .form-input:focus {
+.theme-dark .form-input:focus {
   border-color: #4CD137;
   box-shadow: 0 0 0 4px rgba(76, 209, 55, 0.25);
 }
 
-.theme-monitoring .form-input {
+.theme-light .form-input {
   background: #FFFFFF;
   border: 1px solid #8A948A;
   color: #0E1410;
 }
-.theme-monitoring .form-input::placeholder {
+.theme-light .form-input::placeholder {
   color: #7A857B;
 }
-.theme-monitoring .form-input:hover {
+.theme-light .form-input:hover {
   border-color: #3E4840;
 }
-.theme-monitoring .form-input:focus {
+.theme-light .form-input:focus {
   border-color: #2F8F22;
   box-shadow: 0 0 0 4px rgba(76, 209, 55, 0.25);
 }
@@ -456,20 +369,19 @@ const handleLogin = async () => {
   cursor: pointer;
   transition: color 0.15s ease;
 }
-.theme-truckbrain .password-toggle-btn {
+.theme-dark .password-toggle-btn {
   color: #A9B2AA;
 }
-.theme-truckbrain .password-toggle-btn:hover {
+.theme-dark .password-toggle-btn:hover {
   color: #F2F5F1;
 }
-.theme-monitoring .password-toggle-btn {
+.theme-light .password-toggle-btn {
   color: #4E5950;
 }
-.theme-monitoring .password-toggle-btn:hover {
+.theme-light .password-toggle-btn:hover {
   color: #0E1410;
 }
 
-/* Submit Button */
 .submit-btn {
   min-height: 52px;
   border: none;
@@ -494,91 +406,5 @@ const handleLogin = async () => {
 }
 .btn-spinner {
   animation: okSpin 0.8s linear infinite;
-}
-
-/* Role Selector for Defense Demo */
-.roles-section {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed;
-}
-.theme-truckbrain .roles-section {
-  border-color: #1F2521;
-}
-.theme-monitoring .roles-section {
-  border-color: #E0E5DE;
-}
-
-.roles-caption {
-  font-size: 12px;
-  font-weight: 500;
-  opacity: 0.7;
-}
-
-.roles-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-
-.role-badge-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 8px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  text-align: left;
-  border: 1px solid;
-  background: transparent;
-  transition: all 0.15s ease;
-}
-.theme-truckbrain .role-badge-btn {
-  border-color: #2F3631;
-  color: #C3CBC4;
-}
-.theme-truckbrain .role-badge-btn:hover {
-  border-color: #4CD137;
-}
-.theme-truckbrain .role-badge-btn.is-selected {
-  background: rgba(76, 209, 55, 0.12);
-  border-color: #4CD137;
-  color: #7FE06C;
-}
-
-.theme-monitoring .role-badge-btn {
-  border-color: #DCE2DA;
-  color: #4E5950;
-}
-.theme-monitoring .role-badge-btn:hover {
-  border-color: #2F8F22;
-}
-.theme-monitoring .role-badge-btn.is-selected {
-  background: #EEF1EC;
-  border-color: #2F8F22;
-  color: #2F7A22;
-}
-
-.role-title {
-  font-size: 13px;
-  font-weight: 600;
-}
-.role-desc {
-  font-size: 11px;
-  opacity: 0.8;
-}
-
-.bottom-footnote {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 13px;
-  opacity: 0.85;
-}
-.setup-link {
-  font-weight: 500;
 }
 </style>

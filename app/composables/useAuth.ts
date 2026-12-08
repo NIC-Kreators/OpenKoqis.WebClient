@@ -1,95 +1,149 @@
 import { ref, computed } from 'vue'
+import type { CreateRootAdminRequest, TokensResponse, UserResponse } from '~/api/types'
+import { useApi } from '~/composables/useApi'
 
-export type UserRole = 'dispatcher' | 'driver' | 'analyst' | 'admin'
+const ACCESS_TOKEN_KEY = 'openkoqis_access_token'
+const REFRESH_TOKEN_KEY = 'openkoqis_refresh_token'
 
-export interface UserProfile {
-  id: string
-  username: string
-  name: string
-  email: string
-  phone: string
-  role: UserRole
-  roleName: string
-  authSource: 'internal' | 'keycloak'
+const currentUser = ref<UserResponse | null>(null)
+const effectiveAccess = ref<string[]>([])
+const isRootConfigured = ref<boolean | null>(null)
+const sessionRestored = ref(false)
+
+function persistTokens(tokens: TokensResponse | null) {
+  if (!import.meta.client) return
+  if (tokens) {
+    localStorage.setItem(ACCESS_TOKEN_KEY, tokens.accessToken)
+    localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refreshToken)
+  } else {
+    localStorage.removeItem(ACCESS_TOKEN_KEY)
+    localStorage.removeItem(REFRESH_TOKEN_KEY)
+  }
 }
 
-const currentUser = ref<UserProfile | null>({
-  id: 'usr-001',
-  username: 'admin.city',
-  name: 'Алихан Амангелдиулы',
-  email: 'admin.city@astana.gov.kz',
-  phone: '+7 701 450 12 34',
-  role: 'dispatcher',
-  roleName: 'Диспетчер ЦУП Астана',
-  authSource: 'keycloak'
-})
-
-const isRootAdminConfigured = ref(true)
+function getStoredTokens(): TokensResponse | null {
+  if (!import.meta.client) return null
+  const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY)
+  const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
+  if (!accessToken || !refreshToken) return null
+  return { accessToken, refreshToken }
+}
 
 export function useAuth() {
-  const isAuthenticated = computed(() => !!currentUser.value)
+  const api = useApi()
 
-  const login = (role: UserRole = 'dispatcher') => {
-    const roleProfiles: Record<UserRole, UserProfile> = {
-      dispatcher: {
-        id: 'usr-disp',
-        username: 'dispatcher.astana',
-        name: 'Андрей Агафонов',
-        email: 'aigerim.k@openkoqis.kz',
-        phone: '+7 701 555 11 22',
-        role: 'dispatcher',
-        roleName: 'Главный Диспетчер ЦУП',
-        authSource: 'keycloak'
-      },
-      driver: {
-        id: 'usr-driver',
-        username: 'driver.kamaz01',
-        name: 'Куандыков Бексултан',
-        email: 'b.omarov@waste-astana.kz',
-        phone: '+7 777 321 44 55',
-        role: 'driver',
-        roleName: 'Водитель мусоровоза 01-AST',
-        authSource: 'internal'
-      },
-      analyst: {
-        id: 'usr-analyst',
-        username: 'analyst.ml',
-        name: 'Куандыков Бексултан',
-        email: 'd.akhmetov@openkoqis.kz',
-        phone: '+7 702 987 65 43',
-        role: 'analyst',
-        roleName: 'Data Scientist / ML Аналитик',
-        authSource: 'keycloak'
-      },
-      admin: {
-        id: 'usr-root',
-        username: 'root',
-        name: 'Куандыков Бексултан',
-        email: 'root@openkoqis.internal',
-        phone: '+7 700 000 00 01',
-        role: 'admin',
-        roleName: 'Root Admin (Keycloak / Local)',
-        authSource: 'internal'
-      }
+  const isAuthenticated = computed(() => Boolean(currentUser.value))
+
+  const displayRoleName = computed(() => {
+    if (!currentUser.value) return ''
+    if (currentUser.value.isRoot) return 'Root Admin'
+    return currentUser.value.roleName || 'Пользователь'
+  })
+
+  const checkRootSetupStatus = async (force = false): Promise<boolean> => {
+    if (!force && isRootConfigured.value !== null) {
+      return isRootConfigured.value
+    }
+    const res = await api.auth.getRootSetupStatus()
+    isRootConfigured.value = res.isRootConfigured
+    return res.isRootConfigured
+  }
+
+  const createRootAdmin = async (req: CreateRootAdminRequest): Promise<void> => {
+    const res = await api.auth.createRootAdmin(req)
+    persistTokens(res.tokens)
+    currentUser.value = res.user
+    effectiveAccess.value = ['*:*']
+    isRootConfigured.value = true
+    sessionRestored.value = true
+  }
+
+  const signIn = async (login: string, password: string): Promise<void> => {
+    const tokens = await api.auth.signIn({ login, password })
+    persistTokens(tokens)
+    const me = await api.auth.getCurrentUser()
+    currentUser.value = me.user
+    effectiveAccess.value = me.effectiveAccess
+    sessionRestored.value = true
+  }
+
+  const restoreSession = async (): Promise<boolean> => {
+    if (currentUser.value) {
+      sessionRestored.value = true
+      return true
+    }
+    if (sessionRestored.value) {
+      return false
     }
 
-    currentUser.value = roleProfiles[role]
+    const stored = getStoredTokens()
+    if (!stored) {
+      sessionRestored.value = true
+      return false
+    }
+
+    try {
+      const me = await api.auth.getCurrentUser()
+      currentUser.value = me.user
+      effectiveAccess.value = me.effectiveAccess
+      sessionRestored.value = true
+      return true
+    } catch {
+      try {
+        const refreshed = await api.auth.refresh({ refreshToken: stored.refreshToken })
+        persistTokens(refreshed)
+        const me = await api.auth.getCurrentUser()
+        currentUser.value = me.user
+        effectiveAccess.value = me.effectiveAccess
+        sessionRestored.value = true
+        return true
+      } catch {
+        persistTokens(null)
+        currentUser.value = null
+        effectiveAccess.value = []
+        sessionRestored.value = true
+        return false
+      }
+    }
   }
 
-  const logout = () => {
+  const signOut = async (): Promise<void> => {
+    const stored = getStoredTokens()
+    if (stored?.refreshToken) {
+      try {
+        await api.auth.signOut({ refreshToken: stored.refreshToken })
+      } catch {
+        // Ignore network errors on sign-out and clear local session anyway
+      }
+    }
+    persistTokens(null)
     currentUser.value = null
+    effectiveAccess.value = []
   }
 
-  const switchRole = (role: UserRole) => {
-    login(role)
+  const hasAccess = (resource: string, permission: string): boolean => {
+    if (currentUser.value?.isRoot) return true
+    return effectiveAccess.value.some(entry => {
+      if (entry === '*:*') return true
+      const [res, perms] = entry.split(':')
+      if (res !== '*' && res !== resource) return false
+      if (!perms) return false
+      const list = perms.split(',')
+      return list.includes('*') || list.includes(permission)
+    })
   }
 
   return {
     currentUser,
+    effectiveAccess,
     isAuthenticated,
-    isRootAdminConfigured,
-    login,
-    logout,
-    switchRole
+    isRootConfigured,
+    displayRoleName,
+    checkRootSetupStatus,
+    createRootAdmin,
+    signIn,
+    restoreSession,
+    signOut,
+    hasAccess
   }
 }

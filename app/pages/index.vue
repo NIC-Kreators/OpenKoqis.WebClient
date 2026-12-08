@@ -3,21 +3,14 @@
     <div class="redirect-card">
       <OpenKoqisLogo :dark="true" :size="32" />
       <div class="redirect-text">
-        <span>Перенаправление на страницу входа…</span>
+        <span>Загрузка OpenKoqis…</span>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-
-const router = useRouter()
-
-onMounted(() => {
-  router.replace('/login')
-})
+// Redirects are handled by app/middleware/auth-setup.global.ts
 </script>
 
 <style scoped>
