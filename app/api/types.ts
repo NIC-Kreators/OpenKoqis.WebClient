@@ -15,6 +15,31 @@ export interface PageResponse<T> {
 // Humans Module (aligned 1:1 with OpenKoqis.Humans.HttpApi on branch andrey/68)
 // ============================================================================
 
+export type RootAdminMode = 'CreateLocal' | 'LinkExternal'
+
+export type OAuthProviderType = 'google' | 'apple' | 'oidc' | 'custom'
+
+export interface OAuthProviderDto {
+  id: string
+  type: OAuthProviderType
+  displayName: string
+}
+
+export interface AuthMethodsDto {
+  password: boolean
+  passkeys: boolean
+  smsOtp: boolean
+  oauthProviders: OAuthProviderDto[]
+}
+
+export interface AuthOptionsResponse {
+  rootAdmin: {
+    isConfigured: boolean
+    mode: RootAdminMode
+  }
+  methods: AuthMethodsDto
+}
+
 export interface RootSetupStatusResponse {
   isRootConfigured: boolean
 }
@@ -24,6 +49,43 @@ export interface CreateRootAdminRequest {
   login: string
   fullName: string
   password: string
+}
+
+export interface LinkRootAdminRequest {
+  setupToken: string
+  method: 'password' | 'passkey' | 'oauth'
+  login?: string
+  password?: string
+  providerId?: string
+  oauthCode?: string
+  codeVerifier?: string
+  passkeyChallengeId?: string
+  passkeyCredential?: unknown
+}
+
+export interface PasskeyOptionsResponse {
+  challengeId: string
+  publicKey: Record<string, unknown>
+}
+
+export interface PasskeyVerifyRequest {
+  challengeId: string
+  credential: unknown
+}
+
+export interface OAuthExchangeRequest {
+  code: string
+  codeVerifier?: string
+  redirectUri?: string
+}
+
+export interface SmsOtpRequest {
+  phoneNumber: string
+}
+
+export interface SmsOtpVerifyRequest {
+  phoneNumber: string
+  code: string
 }
 
 export interface TokensResponse {

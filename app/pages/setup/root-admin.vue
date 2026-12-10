@@ -1,13 +1,10 @@
 <template>
   <div class="root-admin-page">
-    <div class="truck-backdrop">
-      <TruckSilhouette placement="right" :dim="0.9" />
-      <div class="gradient-overlay" />
-    </div>
+    <TruckBackdrop mode="wizard" :dim="0.96" />
 
     <main class="wizard-container">
       <header class="wizard-header">
-        <OpenKoqisLogo :dark="true" :size="26" />
+        <OpenKoqisLogo :dark="true" :size="24" />
         <span class="first-launch-tag">Первый запуск</span>
       </header>
 
@@ -25,16 +22,16 @@
       <section v-if="currentStep === 1" class="step-content anim-fade">
         <h1 class="step-title">Добро пожаловать в&nbsp;OpenKoqis</h1>
         <p class="step-paragraph">
-          Открытая платформа для мониторинга заполненности контейнеров и управления вывозом ТБО.
+          Открытая платформа для умного вывоза мусора. Датчики в контейнерах сообщают об уровне заполнения, а система помогает планировать маршруты.
         </p>
         <p class="step-paragraph">
-          На сервере ещё не настроен Root Admin — главный аккаунт этой установки. Создайте его, используя токен настройки из конфигурации сервера.
+          Сначала настроим Root Admin — главный аккаунт этой установки.
         </p>
 
         <footer class="wizard-footer">
           <button type="button" class="action-btn-primary" @click="currentStep = 2">
             <span>Начать</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </button>
@@ -46,27 +43,27 @@
         <div class="title-group">
           <h1 class="step-title">Кто такой Root Admin</h1>
           <p class="step-paragraph">
-            Это главный аккаунт системы. Прежде чем создавать его, важно понять, чем он отличается от обычного.
+            Главный аккаунт установки. Важно знать, чем он отличается от обычного.
           </p>
         </div>
 
         <ul class="root-features-list">
           <li class="feature-item">
             <span class="feature-icon-box is-green">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="7.5" cy="15.5" r="4.5" />
                 <path d="M10.7 12.3 20 3M17 6l3 3M14.5 8.5l2.5 2.5" />
               </svg>
             </span>
             <div class="feature-texts">
               <strong class="feature-name">Полный доступ</strong>
-              <span class="feature-desc">Root Admin может всё: видеть и менять любые данные и настройки.</span>
+              <span class="feature-desc">Видит и меняет любые данные, роли и настройки системы.</span>
             </div>
           </li>
 
           <li class="feature-item">
             <span class="feature-icon-box is-green">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="9" cy="8" r="3.5" />
                 <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
                 <circle cx="17" cy="9" r="2.5" />
@@ -75,33 +72,33 @@
             </span>
             <div class="feature-texts">
               <strong class="feature-name">Управляет администраторами</strong>
-              <span class="feature-desc">Создаёт других пользователей, роли и раздаёт права доступа.</span>
+              <span class="feature-desc">Создаёт других пользователей, роли и распределяет права доступа.</span>
             </div>
           </li>
 
           <li class="feature-item">
             <span class="feature-icon-box is-amber">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2A93B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2A93B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" />
                 <path d="M9 12l2 2 4-4" />
               </svg>
             </span>
             <div class="feature-texts">
               <strong class="feature-name">Его важно защитить</strong>
-              <span class="feature-desc">Используйте надёжный пароль и никому его не передавайте.</span>
+              <span class="feature-desc">Надёжно защитите вход и никому не передавайте доступ.</span>
             </div>
           </li>
 
           <li class="feature-item">
             <span class="feature-icon-box is-green">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 7v5l3 2" />
               </svg>
             </span>
             <div class="feature-texts">
               <strong class="feature-name">Не для каждого дня</strong>
-              <span class="feature-desc">Для обычной работы создайте отдельный аккаунт администратора, а Root Admin держите на крайний случай.</span>
+              <span class="feature-desc">Для повседневной работы создайте отдельный аккаунт администратора.</span>
             </div>
           </li>
         </ul>
@@ -111,184 +108,198 @@
             Назад
           </button>
           <button type="button" class="action-btn-primary" @click="currentStep = 3">
-            <span>Понятно, дальше</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <span>Дальше</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </button>
         </footer>
       </section>
 
-      <!-- STEP 3: CREATE ROOT ADMIN (POST /api/v1/auth/root) -->
-      <section v-else-if="currentStep === 3" class="step-content anim-fade">
-        <div class="form-wrapper">
-          <div class="title-group">
-            <h1 class="step-title">Создайте Root Admin</h1>
-            <p class="step-paragraph">
-              Укажите токен первоначальной настройки сервера и данные нового аккаунта.
-            </p>
-          </div>
-
-          <div v-if="errorMessage" class="error-banner" role="alert">
-            {{ errorMessage }}
-          </div>
-
-          <form class="step-form" @submit.prevent="submitRootAdmin">
-            <!-- Setup Token -->
-            <div class="form-field">
-              <label for="ra-token" class="field-label">Токен настройки (Setup Token)</label>
-              <input
-                id="ra-token"
-                v-model="form.setupToken"
-                type="text"
-                placeholder="Вставьте токен из логов OpenKoqis.Api"
-                autocomplete="off"
-                class="form-input"
-                required
-              />
-            </div>
-
-            <!-- Login & Full Name -->
-            <div class="fields-row">
-              <div class="form-field flex-1">
-                <label for="ra-login" class="field-label">Логин</label>
-                <input
-                  id="ra-login"
-                  v-model="form.login"
-                  type="text"
-                  placeholder="root"
-                  autocomplete="username"
-                  class="form-input"
-                  required
-                />
-                <span class="field-hint">Латиница, цифры, точка и дефис</span>
-              </div>
-
-              <div class="form-field flex-1">
-                <label for="ra-fullname" class="field-label">Полное имя</label>
-                <input
-                  id="ra-fullname"
-                  v-model="form.fullName"
-                  type="text"
-                  placeholder="Имя Фамилия"
-                  autocomplete="name"
-                  class="form-input"
-                  required
-                />
-              </div>
-            </div>
-
-            <!-- Password -->
-            <div class="form-field">
-              <label for="ra-pass" class="field-label">Пароль</label>
-              <div class="input-with-toggle">
-                <input
-                  id="ra-pass"
-                  v-model="form.password"
-                  :type="isPassShown ? 'text' : 'password'"
-                  autocomplete="new-password"
-                  class="form-input"
-                  required
-                />
-                <button
-                  type="button"
-                  class="toggle-btn"
-                  :aria-label="isPassShown ? 'Скрыть пароль' : 'Показать пароль'"
-                  @click="isPassShown = !isPassShown"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                </button>
-              </div>
-
-              <div class="strength-meter-row">
-                <div class="strength-bars">
-                  <span class="bar" :class="{ 'is-ok': passwordStrength >= 1 }" />
-                  <span class="bar" :class="{ 'is-ok': passwordStrength >= 2 }" />
-                  <span class="bar" :class="{ 'is-ok': passwordStrength >= 3 }" />
-                  <span class="bar" :class="{ 'is-ok': passwordStrength >= 4 }" />
-                </div>
-                <span class="strength-label">Надёжность: {{ strengthText }}</span>
-              </div>
-
-              <ul class="password-rules-grid">
-                <li class="rule-item" :class="{ 'is-checked': ruleLen }">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" :stroke="ruleLen ? '#4CD137' : '#6F7A70'" stroke-width="2.4" stroke-linecap="round">
-                    <path v-if="ruleLen" d="M5 12l5 5 9-10" />
-                    <circle v-else cx="12" cy="12" r="7" />
-                  </svg>
-                  <span>Не меньше 12 символов</span>
-                </li>
-                <li class="rule-item" :class="{ 'is-checked': ruleCase }">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" :stroke="ruleCase ? '#4CD137' : '#6F7A70'" stroke-width="2.4" stroke-linecap="round">
-                    <path v-if="ruleCase" d="M5 12l5 5 9-10" />
-                    <circle v-else cx="12" cy="12" r="7" />
-                  </svg>
-                  <span>Строчные и заглавные буквы</span>
-                </li>
-                <li class="rule-item" :class="{ 'is-checked': ruleDigit }">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" :stroke="ruleDigit ? '#4CD137' : '#6F7A70'" stroke-width="2.4" stroke-linecap="round">
-                    <path v-if="ruleDigit" d="M5 12l5 5 9-10" />
-                    <circle v-else cx="12" cy="12" r="7" />
-                  </svg>
-                  <span>Хотя бы одна цифра</span>
-                </li>
-                <li class="rule-item" :class="{ 'is-checked': ruleSpecial }">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" :stroke="ruleSpecial ? '#4CD137' : '#6F7A70'" stroke-width="2.4" stroke-linecap="round">
-                    <path v-if="ruleSpecial" d="M5 12l5 5 9-10" />
-                    <circle v-else cx="12" cy="12" r="7" />
-                  </svg>
-                  <span>Спецсимвол (! ? # …)</span>
-                </li>
-              </ul>
-            </div>
-
-            <!-- Confirm Password -->
-            <div class="form-field">
-              <label for="ra-pass2" class="field-label">Повторите пароль</label>
-              <input
-                id="ra-pass2"
-                v-model="form.confirmPass"
-                :type="isPassShown ? 'text' : 'password'"
-                autocomplete="new-password"
-                class="form-input"
-                required
-              />
-              <span v-if="form.password && form.password === form.confirmPass" class="match-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-                Пароли совпадают
-              </span>
-            </div>
-
-            <footer class="wizard-footer">
-              <button type="button" class="action-btn-secondary" @click="currentStep = 2">
-                Назад
-              </button>
-              <button
-                type="submit"
-                class="action-btn-primary"
-                :disabled="isSubmitting || !canSubmit"
-              >
-                <span>{{ isSubmitting ? 'Создание…' : 'Создать Root Admin' }}</span>
-              </button>
-            </footer>
-          </form>
+      <!-- STEP 3A: CREATE LOCAL ROOT ADMIN -->
+      <section v-else-if="currentStep === 3 && rootMode === 'CreateLocal'" class="step-content anim-fade">
+        <div class="title-group">
+          <h1 class="step-title">Создайте Root Admin</h1>
+          <p class="step-paragraph">
+            Введите токен инициализации сервера и данные нового аккаунта.
+          </p>
         </div>
+
+        <div v-if="errorMessage" class="error-banner" role="alert">
+          {{ errorMessage }}
+        </div>
+
+        <form class="step-form" @submit.prevent="submitLocalRootAdmin">
+          <AppInput
+            v-model="form.setupToken"
+            label="Токен инициализации"
+            autocomplete="off"
+            required
+          />
+
+          <div class="fields-row">
+            <AppInput
+              v-model="form.login"
+              label="Логин"
+              autocomplete="username"
+              required
+            />
+            <AppInput
+              v-model="form.fullName"
+              label="Полное имя"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="password-block">
+            <AppInput
+              v-model="form.password"
+              type="password"
+              label="Пароль"
+              autocomplete="new-password"
+              required
+            />
+            <div class="strength-meter-row">
+              <div class="strength-bars">
+                <span class="bar" :class="{ 'is-ok': passwordStrength >= 1 }" />
+                <span class="bar" :class="{ 'is-ok': passwordStrength >= 2 }" />
+                <span class="bar" :class="{ 'is-ok': passwordStrength >= 3 }" />
+                <span class="bar" :class="{ 'is-ok': passwordStrength >= 4 }" />
+              </div>
+              <span class="strength-label">Надёжность: {{ strengthText }}</span>
+            </div>
+          </div>
+
+          <div class="password-block">
+            <AppInput
+              v-model="form.confirmPass"
+              type="password"
+              label="Повторите пароль"
+              autocomplete="new-password"
+              required
+            />
+            <span v-if="form.password && form.password === form.confirmPass" class="match-badge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                <path d="M5 12l5 5 9-10" />
+              </svg>
+              Пароли совпадают
+            </span>
+          </div>
+
+          <footer class="wizard-footer">
+            <button type="button" class="action-btn-secondary" @click="currentStep = 2">
+              Назад
+            </button>
+            <button
+              type="submit"
+              class="action-btn-primary"
+              :disabled="isSubmitting || !canSubmitLocal"
+            >
+              <span>{{ isSubmitting ? 'Создание…' : 'Создать Root Admin' }}</span>
+            </button>
+          </footer>
+        </form>
+      </section>
+
+      <!-- STEP 3B: LINK EXISTING ACCOUNT (NO IdP DETAILS, NO REPEAT PASSWORD) -->
+      <section v-else-if="currentStep === 3 && rootMode === 'LinkExternal'" class="step-content anim-fade">
+        <div class="title-group">
+          <h1 class="step-title">Назначьте Root Admin</h1>
+          <p class="step-paragraph">
+            Введите токен инициализации и войдите в аккаунт, чтобы подтвердить его и назначить Root Admin.
+          </p>
+        </div>
+
+        <div v-if="errorMessage" class="error-banner" role="alert">
+          {{ errorMessage }}
+        </div>
+
+        <form class="step-form" @submit.prevent="submitLinkPassword">
+          <AppInput
+            v-model="form.setupToken"
+            label="Токен инициализации"
+            autocomplete="off"
+            required
+          />
+
+          <!-- Password verification (Login + single Password, no confirmation field) -->
+          <template v-if="methods.password">
+            <AppInput
+              v-model="form.login"
+              label="Логин"
+              autocomplete="username"
+              required
+            />
+            <AppInput
+              v-model="form.password"
+              type="password"
+              label="Пароль"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="submit"
+              class="action-btn-primary full"
+              :disabled="isSubmitting || !form.setupToken.trim() || !form.login.trim() || !form.password"
+            >
+              <span>{{ isSubmitting ? 'Проверка…' : 'Подтвердить и назначить' }}</span>
+            </button>
+          </template>
+
+          <!-- Passkey verification -->
+          <template v-if="methods.passkeys">
+            <div v-if="methods.password" class="divider">или подтвердите через</div>
+            <button
+              type="button"
+              :class="methods.password ? 'btn-oauth' : 'action-btn-primary full'"
+              :disabled="isSubmitting || !form.setupToken.trim()"
+              @click="submitLinkPasskey"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="8" cy="15" r="4" />
+                <path d="M10.85 12.15 19 4" />
+                <path d="M18 5l2 2" />
+                <path d="M15 8l2 2" />
+              </svg>
+              <span>Подтвердить через Passkey</span>
+            </button>
+          </template>
+
+          <!-- OAuth verification (Google, Apple, etc.) -->
+          <template v-if="methods.oauthProviders.length > 0">
+            <div v-if="methods.password || methods.passkeys" class="divider">или</div>
+            <div class="auth-group">
+              <button
+                v-for="provider in methods.oauthProviders"
+                :key="provider.id"
+                type="button"
+                class="btn-oauth"
+                :disabled="isSubmitting || !form.setupToken.trim()"
+                @click="submitLinkOAuth(provider.id)"
+              >
+                <span>Войти через {{ provider.displayName }}</span>
+              </button>
+            </div>
+          </template>
+
+          <footer class="wizard-footer">
+            <button type="button" class="action-btn-secondary" @click="currentStep = 2">
+              Назад
+            </button>
+          </footer>
+        </form>
       </section>
 
       <!-- STEP 4: DONE -->
       <section v-else-if="currentStep === 4" class="step-content anim-fade">
         <div class="success-icon-badge" aria-hidden="true">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#08130A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#071209" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12l5 5 9-10" />
           </svg>
         </div>
 
-        <h1 class="step-title">Root Admin создан</h1>
+        <h1 class="step-title">Root Admin готов</h1>
         <p class="step-paragraph">
           Установка готова к работе. Вы автоматически вошли в систему.
         </p>
@@ -296,22 +307,22 @@
         <ol class="next-steps-list">
           <li class="next-step-item">
             <span class="step-num">1</span>
-            <span>Создайте роли и пользователей для повседневной работы</span>
+            <span>Создайте администратора для повседневной работы</span>
           </li>
           <li class="next-step-item">
             <span class="step-num">2</span>
-            <span>Подключите контейнеры и датчики</span>
+            <span>Добавьте первые контейнеры с датчиками</span>
           </li>
           <li class="next-step-item">
             <span class="step-num">3</span>
-            <span>Перейдите в панель мониторинга</span>
+            <span>Добавьте технику для планирования вывоза</span>
           </li>
         </ol>
 
         <footer class="wizard-footer">
           <NuxtLink to="/dashboard" class="action-btn-primary">
             <span>Перейти в панель управления</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </NuxtLink>
@@ -325,12 +336,14 @@
 import { ref, computed } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 
-const { createRootAdmin } = useAuth()
+const { authOptions, createRootAdmin, linkRootAdmin } = useAuth()
 
 const currentStep = ref(1)
-const isPassShown = ref(false)
 const isSubmitting = ref(false)
 const errorMessage = ref<string | null>(null)
+
+const rootMode = computed(() => authOptions.value.rootAdmin.mode)
+const methods = computed(() => authOptions.value.methods)
 
 const form = ref({
   setupToken: '',
@@ -361,7 +374,7 @@ const strengthText = computed(() => {
   return 'слабая'
 })
 
-const canSubmit = computed(() => {
+const canSubmitLocal = computed(() => {
   return (
     form.value.setupToken.trim().length > 0 &&
     form.value.login.trim().length > 0 &&
@@ -371,7 +384,7 @@ const canSubmit = computed(() => {
   )
 })
 
-const submitRootAdmin = async () => {
+const submitLocalRootAdmin = async () => {
   errorMessage.value = null
   if (form.value.password !== form.value.confirmPass) {
     errorMessage.value = 'Пароли не совпадают.'
@@ -393,6 +406,57 @@ const submitRootAdmin = async () => {
     isSubmitting.value = false
   }
 }
+
+const submitLinkPassword = async () => {
+  errorMessage.value = null
+  isSubmitting.value = true
+  try {
+    await linkRootAdmin({
+      setupToken: form.value.setupToken.trim(),
+      method: 'password',
+      login: form.value.login.trim(),
+      password: form.value.password
+    })
+    currentStep.value = 4
+  } catch (err: unknown) {
+    errorMessage.value = err instanceof Error ? err.message : 'Не удалось подтвердить аккаунт.'
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+const submitLinkPasskey = async () => {
+  errorMessage.value = null
+  isSubmitting.value = true
+  try {
+    await linkRootAdmin({
+      setupToken: form.value.setupToken.trim(),
+      method: 'passkey'
+    })
+    currentStep.value = 4
+  } catch (err: unknown) {
+    errorMessage.value = err instanceof Error ? err.message : 'Не удалось подтвердить аккаунт через Passkey.'
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+const submitLinkOAuth = async (providerId: string) => {
+  errorMessage.value = null
+  isSubmitting.value = true
+  try {
+    await linkRootAdmin({
+      setupToken: form.value.setupToken.trim(),
+      method: 'oauth',
+      providerId
+    })
+    currentStep.value = 4
+  } catch (err: unknown) {
+    errorMessage.value = err instanceof Error ? err.message : 'Не удалось подтвердить аккаунт.'
+  } finally {
+    isSubmitting.value = false
+  }
+}
 </script>
 
 <style scoped>
@@ -406,27 +470,15 @@ const submitRootAdmin = async () => {
   overflow-x: hidden;
 }
 
-.truck-backdrop {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.gradient-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #050605 0%, rgba(5, 6, 5, 0.94) 42%, rgba(5, 6, 5, 0) 74%);
-}
-
 .wizard-container {
   position: relative;
   box-sizing: border-box;
-  max-width: 680px;
+  max-width: 620px;
   min-height: 100vh;
-  padding: 48px clamp(24px, 6vw, 96px);
+  padding: 44px clamp(24px, 5vw, 80px);
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 32px;
   z-index: 5;
 }
 
@@ -435,23 +487,18 @@ const submitRootAdmin = async () => {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
 }
 
-.first-launch-tag {
-  font-size: 13px;
-  color: #A9B2AA;
+.first-launch-tag,
+.step-label {
+  font-size: 12.5px;
+  color: #8F9990;
 }
 
 .step-indicator {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.step-label {
-  font-size: 13px;
-  color: #A9B2AA;
+  gap: 8px;
 }
 
 .step-bars {
@@ -461,9 +508,9 @@ const submitRootAdmin = async () => {
 }
 
 .step-bar {
-  height: 4px;
+  height: 3px;
   border-radius: 2px;
-  background: #262C27;
+  background: rgba(255, 255, 255, 0.1);
   transition: background-color 0.25s ease;
 }
 .step-bar.is-active {
@@ -475,37 +522,43 @@ const submitRootAdmin = async () => {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 24px;
+  gap: 22px;
+}
+
+.title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .anim-fade {
-  animation: okFade 0.6s ease-out both;
+  animation: okFade 0.5s ease-out both;
 }
 
 .step-title {
   margin: 0;
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: var(--font-brand);
   font-weight: 600;
-  font-size: clamp(28px, 3.4vw, 44px);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: clamp(26px, 2.8vw, 38px);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
 }
 
 .step-paragraph {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.6;
   color: #C3CBC4;
-  max-width: 520px;
+  max-width: 460px;
 }
 
 .error-banner {
   padding: 12px 14px;
-  border-radius: 10px;
-  background: rgba(201, 58, 43, 0.14);
-  border: 1px solid rgba(201, 58, 43, 0.4);
+  border-radius: 12px;
+  background: rgba(224, 79, 64, 0.14);
+  border: 1px solid rgba(224, 79, 64, 0.35);
   color: #FF8A7E;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .root-features-list {
@@ -514,141 +567,91 @@ const submitRootAdmin = async () => {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .feature-item {
   display: flex;
-  gap: 16px;
+  gap: 14px;
   align-items: flex-start;
-  padding: 16px;
+  padding: 14px 16px;
   border-radius: 14px;
-  background: rgba(14, 17, 15, 0.75);
-  border: 1px solid #1F2521;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .feature-icon-box {
   flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .feature-icon-box.is-green {
-  background: rgba(76, 209, 55, 0.12);
+  background: rgba(76, 209, 55, 0.1);
 }
 .feature-icon-box.is-amber {
-  background: rgba(242, 169, 59, 0.14);
+  background: rgba(242, 169, 59, 0.12);
 }
 
 .feature-texts {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .feature-name {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: #F2F5F1;
 }
 
 .feature-desc {
-  font-size: 15px;
-  line-height: 1.5;
-  color: #A9B2AA;
+  font-size: 14px;
+  line-height: 1.48;
+  color: #8F9990;
 }
 
 .step-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
+  max-width: 460px;
 }
 
-.form-field {
+.fields-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.password-block,
+.auth-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.field-label {
-  font-size: 14px;
-  font-weight: 500;
-  color: #C3CBC4;
-}
-
-.field-hint {
-  font-size: 13px;
-  color: #8F998F;
-}
-
-.form-input {
-  box-sizing: border-box;
-  width: 100%;
-  height: 52px;
-  padding: 0 16px;
-  border-radius: 12px;
-  border: 1px solid #2F3631;
-  background: #0E110F;
-  color: #F2F5F1;
-  font: 400 16px var(--font-sans);
-  outline: none;
-  transition: all 0.15s ease;
-}
-.form-input:focus {
-  border-color: #4CD137;
-  box-shadow: 0 0 0 4px rgba(76, 209, 55, 0.2);
-}
-
-.fields-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.flex-1 {
-  flex: 1 1 220px;
-}
-
-.input-with-toggle {
-  position: relative;
-}
-
-.toggle-btn {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: #A9B2AA;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
 .strength-meter-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 4px;
+  gap: 10px;
+  padding: 0 2px;
 }
 
 .strength-bars {
-  flex: 1 1 auto;
+  flex: 1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
 }
 
 .bar {
-  height: 4px;
+  height: 3px;
   border-radius: 2px;
-  background: #262C27;
+  background: rgba(255, 255, 255, 0.1);
   transition: background-color 0.2s ease;
 }
 .bar.is-ok {
@@ -656,48 +659,43 @@ const submitRootAdmin = async () => {
 }
 
 .strength-label {
-  font-size: 13px;
-  color: #C3CBC4;
-}
-
-.password-rules-grid {
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 16px;
-  font-size: 14px;
-}
-
-.rule-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #8F998F;
-  transition: color 0.15s ease;
-}
-.rule-item.is-checked {
-  color: #C3CBC4;
+  font-size: 12.5px;
+  color: #8F9990;
 }
 
 .match-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #7FE06C;
+  padding-left: 2px;
+}
+
+.divider {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: #7FE06C;
+  gap: 12px;
+  color: #8F9990;
+  font-size: 12.5px;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .success-icon-badge {
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: #4CD137;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 10px rgba(76, 209, 55, 0.12), 0 0 48px rgba(76, 209, 55, 0.35);
+  box-shadow: 0 0 0 10px rgba(76, 209, 55, 0.1), 0 0 40px rgba(76, 209, 55, 0.3);
   animation: okPop 0.6s ease-out both;
 }
 
@@ -707,63 +705,65 @@ const submitRootAdmin = async () => {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .next-step-item {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
+  padding: 13px 16px;
   border-radius: 12px;
-  background: rgba(14, 17, 15, 0.8);
-  border: 1px solid #1F2521;
-  font-size: 15px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 14.5px;
 }
 
 .step-num {
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 8px;
-  background: #1B2A1C;
+  background: rgba(76, 209, 55, 0.12);
   color: #7FE06C;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .wizard-footer {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
-  margin-top: 12px;
+  margin-top: 6px;
 }
 
 .action-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 0 28px;
+  gap: 9px;
+  min-height: 50px;
+  padding: 0 24px;
   border-radius: 12px;
   background: #4CD137;
-  color: #08130A;
-  font-weight: 600;
-  font-size: 16px;
+  color: #071209;
+  font: 600 15.5px var(--font-sans);
   text-decoration: none;
   border: none;
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
+.action-btn-primary.full {
+  width: 100%;
+}
 .action-btn-primary:hover:not(:disabled) {
   background: #3DB82A;
 }
 .action-btn-primary:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -771,19 +771,49 @@ const submitRootAdmin = async () => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 0 24px;
+  min-height: 50px;
+  padding: 0 20px;
   border-radius: 12px;
-  border: 1px solid #2F3631;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   background: transparent;
   color: #F2F5F1;
-  font-weight: 500;
-  font-size: 16px;
+  font: 500 15px var(--font-sans);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .action-btn-secondary:hover {
   background: rgba(255, 255, 255, 0.05);
-  border-color: #3E4840;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.btn-oauth {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  color: #F2F5F1;
+  font: 500 15px var(--font-sans);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn-oauth:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.btn-oauth:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .fields-row {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

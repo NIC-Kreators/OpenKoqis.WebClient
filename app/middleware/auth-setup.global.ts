@@ -1,9 +1,16 @@
 import { useAuth } from '~/composables/useAuth'
 
 export default defineNuxtRouteMiddleware(async to => {
-  const { checkRootSetupStatus, restoreSession, isAuthenticated } = useAuth()
+  const { loadAuthOptions, restoreSession, isAuthenticated } = useAuth()
 
-  const configured = await checkRootSetupStatus()
+  const options = await loadAuthOptions()
+  const configured = options.rootAdmin.isConfigured
+
+  // Allow / (loading splash) to render its reveal animation briefly before redirecting
+  if (to.path === '/') {
+    await restoreSession()
+    return
+  }
 
   // Show Root Admin creation page ONLY when the backend does not have a Root Admin yet.
   if (!configured) {
@@ -26,10 +33,6 @@ export default defineNuxtRouteMiddleware(async to => {
       return navigateTo('/dashboard', { replace: true })
     }
     return
-  }
-
-  if (to.path === '/') {
-    return navigateTo(isAuthenticated.value ? '/dashboard' : '/login', { replace: true })
   }
 
   if (!isAuthenticated.value) {

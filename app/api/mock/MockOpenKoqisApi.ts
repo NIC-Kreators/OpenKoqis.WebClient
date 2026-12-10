@@ -1,6 +1,7 @@
 import type { IOpenKoqisApi } from '../interface'
 import type {
   AlertDto,
+  AuthOptionsResponse,
   BinDto,
   BinForecastDto,
   BinStatus,
@@ -15,13 +16,20 @@ import type {
   GetBinsParams,
   GetRolesParams,
   GetUsersParams,
+  LinkRootAdminRequest,
+  OAuthExchangeRequest,
   PageResponse,
+  PasskeyOptionsResponse,
+  PasskeyVerifyRequest,
   PickupDto,
   RefreshTokensRequest,
   RoleSummaryResponse,
+  RootAdminMode,
   RootSetupStatusResponse,
   SignInRequest,
   SignOutRequest,
+  SmsOtpRequest,
+  SmsOtpVerifyRequest,
   TokensResponse,
   TruckDto,
   UserResponse,
@@ -30,6 +38,7 @@ import type {
 
 interface MockOptions {
   initialRootConfigured?: boolean
+  rootAdminMode?: RootAdminMode
 }
 
 function paginate<T>(items: T[], page = 1, pageSize = 20): PageResponse<T> {
@@ -46,6 +55,7 @@ function paginate<T>(items: T[], page = 1, pageSize = 20): PageResponse<T> {
 
 export class MockOpenKoqisApi implements IOpenKoqisApi {
   private isRootConfigured: boolean
+  private rootAdminMode: RootAdminMode
   private activeUserId: string | null = null
   private usersData: UserResponse[]
   private rolesData: RoleSummaryResponse[]
@@ -60,6 +70,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
 
   constructor(options: MockOptions = {}) {
     this.isRootConfigured = options.initialRootConfigured ?? true
+    this.rootAdminMode = options.rootAdminMode ?? 'CreateLocal'
 
     const now = new Date().toISOString()
 
@@ -576,6 +587,25 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
   }
 
   auth = {
+    getAuthOptions: async (): Promise<AuthOptionsResponse> => {
+      return {
+        rootAdmin: {
+          isConfigured: this.isRootConfigured,
+          mode: this.rootAdminMode
+        },
+        // Default deployment config: Google, Apple, and Passkeys enabled (no password required)
+        methods: {
+          password: false,
+          passkeys: true,
+          smsOtp: false,
+          oauthProviders: [
+            { id: 'google', type: 'google', displayName: 'Google' },
+            { id: 'apple', type: 'apple', displayName: 'Apple' }
+          ]
+        }
+      }
+    },
+
     getRootSetupStatus: async (): Promise<RootSetupStatusResponse> => {
       return { isRootConfigured: this.isRootConfigured }
     },
@@ -585,7 +615,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         throw new Error('Root Admin уже настроен.')
       }
       if (!req.setupToken.trim()) {
-        throw new Error('Неверный токен первоначальной настройки (SetupToken).')
+        throw new Error('Укажите токен инициализации.')
       }
       if (!req.login.trim() || !req.fullName.trim() || req.password.length < 12) {
         throw new Error('Проверьте корректность логина, имени и пароля (минимум 12 символов).')
@@ -598,6 +628,49 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         email: null,
         phoneNumber: null,
         fullName: req.fullName.trim(),
+        isRoot: true,
+        roleId: null,
+        roleName: null,
+        dedicatedAccess: ['*:*'],
+        locationId: null,
+        deletedAt: null
+      }
+
+      this.usersData = [rootUser, ...this.usersData.filter(u => !u.isRoot)]
+      this.isRootConfigured = true
+      this.activeUserId = rootUser.id
+
+      return {
+        user: rootUser,
+        tokens: {
+          accessToken: `mock-access-${rootUser.id}`,
+          refreshToken: `mock-refresh-${rootUser.id}`
+        }
+      }
+    },
+
+    linkRootAdmin: async (req: LinkRootAdminRequest): Promise<CreateRootAdminResponse> => {
+      if (this.isRootConfigured) {
+        throw new Error('Root Admin уже настроен.')
+      }
+      if (!req.setupToken.trim()) {
+        throw new Error('Укажите токен инициализации.')
+      }
+      if (req.method === 'password' && (!req.login?.trim() || !req.password)) {
+        throw new Error('Введите логин и пароль для подтверждения аккаунта.')
+      }
+
+      const resolvedLogin =
+        req.login?.trim() ||
+        (req.method === 'oauth' && req.providerId ? `${req.providerId}.root` : 'passkey.root')
+
+      const rootUser: UserResponse = {
+        id: '00000000-0000-7000-8000-000000000001',
+        identityId: `ext-root-${Date.now()}`,
+        login: resolvedLogin,
+        email: `${resolvedLogin}@openkoqis.internal`,
+        phoneNumber: null,
+        fullName: 'Root Administrator',
         isRoot: true,
         roleId: null,
         roleName: null,
@@ -637,6 +710,57 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
       return {
         accessToken: `mock-access-${matched.id}`,
         refreshToken: `mock-refresh-${matched.id}`
+      }
+    },
+
+    beginPasskeySignIn: async (): Promise<PasskeyOptionsResponse> => {
+      return {
+        challengeId: `mock-challenge-${Date.now()}`,
+        publicKey: { challenge: 'mock-webauthn-challenge' }
+      }
+    },
+
+    verifyPasskeySignIn: async (_req: PasskeyVerifyRequest): Promise<TokensResponse> => {
+      const user = this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
+      this.activeUserId = user.id
+      return {
+        accessToken: `mock-access-${user.id}`,
+        refreshToken: `mock-refresh-${user.id}`
+      }
+    },
+
+    getOAuthAuthorizeUrl: (providerId: string, redirectUri: string): string => {
+      const sep = redirectUri.includes('?') ? '&' : '?'
+      return `${redirectUri}${sep}provider=${encodeURIComponent(providerId)}&code=mock-oauth-code`
+    },
+
+    exchangeOAuthCode: async (_providerId: string, req: OAuthExchangeRequest): Promise<TokensResponse> => {
+      if (!req.code) {
+        throw new Error('Отсутствует код авторизации.')
+      }
+      const user = this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
+      this.activeUserId = user.id
+      return {
+        accessToken: `mock-access-${user.id}`,
+        refreshToken: `mock-refresh-${user.id}`
+      }
+    },
+
+    requestSmsOtp: async (req: SmsOtpRequest): Promise<void> => {
+      if (!req.phoneNumber.trim()) {
+        throw new Error('Введите номер телефона.')
+      }
+    },
+
+    verifySmsOtp: async (req: SmsOtpVerifyRequest): Promise<TokensResponse> => {
+      if (req.code.trim().length < 6) {
+        throw new Error('Введите 6-значный код из SMS.')
+      }
+      const user = this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
+      this.activeUserId = user.id
+      return {
+        accessToken: `mock-access-${user.id}`,
+        refreshToken: `mock-refresh-${user.id}`
       }
     },
 

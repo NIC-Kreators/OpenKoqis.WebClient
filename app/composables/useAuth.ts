@@ -1,13 +1,37 @@
 import { ref, computed } from 'vue'
-import type { CreateRootAdminRequest, TokensResponse, UserResponse } from '~/api/types'
+import type {
+  AuthOptionsResponse,
+  CreateRootAdminRequest,
+  LinkRootAdminRequest,
+  TokensResponse,
+  UserResponse
+} from '~/api/types'
 import { useApi } from '~/composables/useApi'
 
 const ACCESS_TOKEN_KEY = 'openkoqis_access_token'
 const REFRESH_TOKEN_KEY = 'openkoqis_refresh_token'
 
+const DEFAULT_AUTH_OPTIONS: AuthOptionsResponse = {
+  rootAdmin: {
+    isConfigured: true,
+    mode: 'CreateLocal'
+  },
+  methods: {
+    password: false,
+    passkeys: true,
+    smsOtp: false,
+    oauthProviders: [
+      { id: 'google', type: 'google', displayName: 'Google' },
+      { id: 'apple', type: 'apple', displayName: 'Apple' }
+    ]
+  }
+}
+
 const currentUser = ref<UserResponse | null>(null)
 const effectiveAccess = ref<string[]>([])
 const isRootConfigured = ref<boolean | null>(null)
+const authOptions = ref<AuthOptionsResponse>(DEFAULT_AUTH_OPTIONS)
+const authOptionsLoaded = ref(false)
 const sessionRestored = ref(false)
 
 function persistTokens(tokens: TokensResponse | null) {
@@ -40,13 +64,46 @@ export function useAuth() {
     return currentUser.value.roleName || 'Пользователь'
   })
 
+  const completeSignIn = async (tokens: TokensResponse): Promise<void> => {
+    persistTokens(tokens)
+    const me = await api.auth.getCurrentUser()
+    currentUser.value = me.user
+    effectiveAccess.value = me.effectiveAccess
+    sessionRestored.value = true
+  }
+
+  const loadAuthOptions = async (force = false): Promise<AuthOptionsResponse> => {
+    if (!force && authOptionsLoaded.value) {
+      return authOptions.value
+    }
+    try {
+      const options = await api.auth.getAuthOptions()
+      authOptions.value = options
+      isRootConfigured.value = options.rootAdmin.isConfigured
+      authOptionsLoaded.value = true
+      return options
+    } catch {
+      // Fallback for backends that only expose /api/v1/auth/root/status
+      const status = await api.auth.getRootSetupStatus()
+      isRootConfigured.value = status.isRootConfigured
+      authOptions.value = {
+        ...DEFAULT_AUTH_OPTIONS,
+        rootAdmin: {
+          ...DEFAULT_AUTH_OPTIONS.rootAdmin,
+          isConfigured: status.isRootConfigured
+        }
+      }
+      authOptionsLoaded.value = true
+      return authOptions.value
+    }
+  }
+
   const checkRootSetupStatus = async (force = false): Promise<boolean> => {
     if (!force && isRootConfigured.value !== null) {
       return isRootConfigured.value
     }
-    const res = await api.auth.getRootSetupStatus()
-    isRootConfigured.value = res.isRootConfigured
-    return res.isRootConfigured
+    const options = await loadAuthOptions(force)
+    return options.rootAdmin.isConfigured
   }
 
   const createRootAdmin = async (req: CreateRootAdminRequest): Promise<void> => {
@@ -55,16 +112,73 @@ export function useAuth() {
     currentUser.value = res.user
     effectiveAccess.value = ['*:*']
     isRootConfigured.value = true
+    authOptions.value = {
+      ...authOptions.value,
+      rootAdmin: { ...authOptions.value.rootAdmin, isConfigured: true }
+    }
+    sessionRestored.value = true
+  }
+
+  const linkRootAdmin = async (req: LinkRootAdminRequest): Promise<void> => {
+    const res = await api.auth.linkRootAdmin(req)
+    persistTokens(res.tokens)
+    currentUser.value = res.user
+    effectiveAccess.value = ['*:*']
+    isRootConfigured.value = true
+    authOptions.value = {
+      ...authOptions.value,
+      rootAdmin: { ...authOptions.value.rootAdmin, isConfigured: true }
+    }
     sessionRestored.value = true
   }
 
   const signIn = async (login: string, password: string): Promise<void> => {
     const tokens = await api.auth.signIn({ login, password })
-    persistTokens(tokens)
-    const me = await api.auth.getCurrentUser()
-    currentUser.value = me.user
-    effectiveAccess.value = me.effectiveAccess
-    sessionRestored.value = true
+    await completeSignIn(tokens)
+  }
+
+  const signInWithPasskey = async (): Promise<void> => {
+    const { challengeId, publicKey } = await api.auth.beginPasskeySignIn()
+    let credential: unknown = { id: 'mock-passkey-credential' }
+    if (import.meta.client && window.PublicKeyCredential && navigator.credentials?.get) {
+      try {
+        const res = await navigator.credentials.get({
+          publicKey: publicKey as unknown as PublicKeyCredentialRequestOptions
+        })
+        if (res) credential = res
+      } catch {
+        // In mock mode or unsupported local dev origins, allow mock verification to continue
+      }
+    }
+    const tokens = await api.auth.verifyPasskeySignIn({ challengeId, credential })
+    await completeSignIn(tokens)
+  }
+
+  const signInWithOAuth = async (providerId: string): Promise<void> => {
+    const config = useRuntimeConfig()
+    if (config.public.useMockApi) {
+      const tokens = await api.auth.exchangeOAuthCode(providerId, { code: 'mock-oauth-code' })
+      await completeSignIn(tokens)
+      return
+    }
+    if (import.meta.client) {
+      const redirectUri = `${window.location.origin}/login?provider=${encodeURIComponent(providerId)}`
+      window.location.href = api.auth.getOAuthAuthorizeUrl(providerId, redirectUri)
+    }
+  }
+
+  const exchangeOAuthCode = async (providerId: string, code: string): Promise<void> => {
+    const tokens = await api.auth.exchangeOAuthCode(providerId, { code })
+    await completeSignIn(tokens)
+  }
+
+  const requestSmsOtp = async (phoneNumber: string): Promise<void> => {
+    await api.auth.requestSmsOtp({ phoneNumber })
+  }
+
+  const verifySmsOtp = async (phoneNumber: string, code: string): Promise<void> => {
+    const tokens = await api.auth.verifySmsOtp({ phoneNumber, code })
+    await completeSignIn(tokens)
   }
 
   const restoreSession = async (): Promise<boolean> => {
@@ -138,10 +252,18 @@ export function useAuth() {
     effectiveAccess,
     isAuthenticated,
     isRootConfigured,
+    authOptions,
     displayRoleName,
+    loadAuthOptions,
     checkRootSetupStatus,
     createRootAdmin,
+    linkRootAdmin,
     signIn,
+    signInWithPasskey,
+    signInWithOAuth,
+    exchangeOAuthCode,
+    requestSmsOtp,
+    verifySmsOtp,
     restoreSession,
     signOut,
     hasAccess

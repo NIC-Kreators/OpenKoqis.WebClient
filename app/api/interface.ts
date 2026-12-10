@@ -1,5 +1,6 @@
 import type {
   AlertDto,
+  AuthOptionsResponse,
   BinDto,
   BinStatus,
   BinTelemetryDto,
@@ -13,22 +14,36 @@ import type {
   GetBinsParams,
   GetRolesParams,
   GetUsersParams,
+  LinkRootAdminRequest,
+  OAuthExchangeRequest,
   PageResponse,
+  PasskeyOptionsResponse,
+  PasskeyVerifyRequest,
   PickupDto,
   RefreshTokensRequest,
   RoleSummaryResponse,
   RootSetupStatusResponse,
   SignInRequest,
   SignOutRequest,
+  SmsOtpRequest,
+  SmsOtpVerifyRequest,
   TokensResponse,
   UserResponse,
   WasteRouteDto
 } from './types'
 
 export interface IAuthApi {
+  getAuthOptions(): Promise<AuthOptionsResponse>
   getRootSetupStatus(): Promise<RootSetupStatusResponse>
   createRootAdmin(req: CreateRootAdminRequest): Promise<CreateRootAdminResponse>
+  linkRootAdmin(req: LinkRootAdminRequest): Promise<CreateRootAdminResponse>
   signIn(req: SignInRequest): Promise<TokensResponse>
+  beginPasskeySignIn(): Promise<PasskeyOptionsResponse>
+  verifyPasskeySignIn(req: PasskeyVerifyRequest): Promise<TokensResponse>
+  getOAuthAuthorizeUrl(providerId: string, redirectUri: string): string
+  exchangeOAuthCode(providerId: string, req: OAuthExchangeRequest): Promise<TokensResponse>
+  requestSmsOtp(req: SmsOtpRequest): Promise<void>
+  verifySmsOtp(req: SmsOtpVerifyRequest): Promise<TokensResponse>
   refresh(req: RefreshTokensRequest): Promise<TokensResponse>
   signOut(req: SignOutRequest): Promise<void>
   getCurrentUser(): Promise<CurrentUserResponse>

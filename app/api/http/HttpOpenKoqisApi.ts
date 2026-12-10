@@ -1,6 +1,7 @@
 import type { IOpenKoqisApi } from '../interface'
 import type {
   AlertDto,
+  AuthOptionsResponse,
   BinDto,
   BinStatus,
   BinTelemetryDto,
@@ -14,13 +15,19 @@ import type {
   GetBinsParams,
   GetRolesParams,
   GetUsersParams,
+  LinkRootAdminRequest,
+  OAuthExchangeRequest,
   PageResponse,
+  PasskeyOptionsResponse,
+  PasskeyVerifyRequest,
   PickupDto,
   RefreshTokensRequest,
   RoleSummaryResponse,
   RootSetupStatusResponse,
   SignInRequest,
   SignOutRequest,
+  SmsOtpRequest,
+  SmsOtpVerifyRequest,
   TokensResponse,
   UserResponse,
   WasteRouteDto
@@ -73,7 +80,9 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
   }
 
   auth = {
-    // Proposed v1 addition to Humans module (see docs/API_REQUIREMENTS.md)
+    getAuthOptions: () =>
+      this.request<AuthOptionsResponse>('/api/v1/auth/options', { anonymous: true }),
+
     getRootSetupStatus: () =>
       this.request<RootSetupStatusResponse>('/api/v1/auth/root/status', { anonymous: true }),
 
@@ -84,8 +93,52 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
         anonymous: true
       }),
 
+    linkRootAdmin: (req: LinkRootAdminRequest) =>
+      this.request<CreateRootAdminResponse>('/api/v1/auth/root/link', {
+        method: 'POST',
+        body: req,
+        anonymous: true
+      }),
+
     signIn: (req: SignInRequest) =>
       this.request<TokensResponse>('/api/v1/auth/sign-in', {
+        method: 'POST',
+        body: req,
+        anonymous: true
+      }),
+
+    beginPasskeySignIn: () =>
+      this.request<PasskeyOptionsResponse>('/api/v1/auth/passkeys/sign-in/options', {
+        method: 'POST',
+        anonymous: true
+      }),
+
+    verifyPasskeySignIn: (req: PasskeyVerifyRequest) =>
+      this.request<TokensResponse>('/api/v1/auth/passkeys/sign-in/verify', {
+        method: 'POST',
+        body: req,
+        anonymous: true
+      }),
+
+    getOAuthAuthorizeUrl: (providerId: string, redirectUri: string) =>
+      `${this.baseUrl}/api/v1/auth/oauth/${encodeURIComponent(providerId)}/authorize?redirectUri=${encodeURIComponent(redirectUri)}`,
+
+    exchangeOAuthCode: (providerId: string, req: OAuthExchangeRequest) =>
+      this.request<TokensResponse>(`/api/v1/auth/oauth/${encodeURIComponent(providerId)}/exchange`, {
+        method: 'POST',
+        body: req,
+        anonymous: true
+      }),
+
+    requestSmsOtp: (req: SmsOtpRequest) =>
+      this.request<void>('/api/v1/auth/otp/sms/request', {
+        method: 'POST',
+        body: req,
+        anonymous: true
+      }),
+
+    verifySmsOtp: (req: SmsOtpVerifyRequest) =>
+      this.request<TokensResponse>('/api/v1/auth/otp/sms/verify', {
         method: 'POST',
         body: req,
         anonymous: true
