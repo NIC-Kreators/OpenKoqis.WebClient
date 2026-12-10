@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenKoqis — мокапы входа, загрузки и первого запуска</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      --font-brand: 'Unbounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --green: #4CD137;
+      --green-hover: #3DB82A;
+      --green-light: #7FE06C;
+      --amber: #F2A93B;
+      --danger: #E04F40;
+      --dark-bg: #050605;
+      --dark-card: rgba(14, 17, 15, 0.86);
+      --dark-input: rgba(11, 13, 12, 0.9);
+      --dark-border: rgba(255, 255, 255, 0.08);
+      --dark-border-m: rgba(255, 255, 255, 0.16);
+      --dark-text: #F2F5F1;
+      --dark-text-2: #C3CBC4;
+      --dark-muted: #8F9990;
+      --dark-subtle: #667067;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      background: #F5F4EF;
+      color: #1F1E1D;
+      font: 14px/1.45 var(--font-sans);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      margin: 0;
+      padding: 0 0 80px;
+    }
+
+    /* Sticky Mockup Navigation Bar */
+    .mockup-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(245, 244, 239, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #E2E0D8;
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .mockup-nav-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #1F1E1D;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mockup-nav-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #E4F5E0;
+      color: #216616;
+    }
+    .mockup-nav-links {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .mockup-nav-links a {
+      text-decoration: none;
+      color: #4A4945;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .mockup-nav-links a:hover {
+      background: #E8E6DE;
+      color: #141413;
+    }
+
+    /* Boards Layout */
+    .boards {
+      max-width: 1504px;
+      margin: 0 auto;
+      padding: 40px 32px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .board-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .board-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #5C5B58;
+    }
+    .board-note {
+      font-size: 12px;
+      color: #7D7C78;
+    }
+    .frame {
+      width: 100%;
+      max-width: 1440px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 18px 42px rgba(0, 0, 0, 0.08);
+      position: relative;
+      background: var(--dark-bg);
+      color: var(--dark-text);
+      font-family: var(--font-sans);
+    }
+    .frame-900 { min-height: 820px; }
+    .frame-tall { min-height: 920px; }
+
+    /* Keyframes */
+    @keyframes okBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes okFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes okFlick {
+      0% { opacity: 0; }
+      6% { opacity: 0.85; }
+      10% { opacity: 0.05; }
+      16% { opacity: 1; }
+      21% { opacity: 0.3; }
+      28%, 100% { opacity: 1; }
+    }
+    @keyframes okSpin { to { transform: rotate(360deg); } }
+
+    /* Truck Silhouette Backdrop */
+    .truck-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .truck-haze {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .truck-svg {
+      position: absolute;
+      bottom: 0;
+      transform: translateX(-50%);
+      height: auto;
+      pointer-events: none;
+    }
+    .truck-anim .t-lamp { opacity: 0; animation: okFlick 1.6s linear 0.6s forwards; }
+    .truck-anim .t-beam { opacity: 0; animation: okFade 1.4s ease-out 1.5s forwards; }
+    .truck-anim .t-haze { opacity: 0; animation: okFade 2s ease-out 1.7s forwards; }
+    .truck-anim .t-rim  { opacity: 0; animation: okFade 1.6s ease-out 1.9s forwards; }
+    .truck-anim .t-amber { opacity: 0; animation: okFade 0.5s ease-out 2.8s forwards; }
+    .truck-anim .t-led  { opacity: 0; animation: okFade 0.3s ease-out 3.2s forwards, okBlink 2.4s ease-in-out 3.5s infinite; }
+    .truck-static .t-led { animation: okBlink 2.4s ease-in-out infinite; }
+
+    /* Logo */
+    .ok-logo {
+      display: inline-flex;
+      align-items: center;
+      user-select: none;
+    }
+    .ok-logo-text {
+      font-family: var(--font-brand);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    /* Loading Board */
+    .loading-center {
+      position: absolute;
+      top: 15%;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      animation: okFade 1s ease-out 3.3s forwards;
+    }
+    .replay-btn {
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      z-index: 5;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--dark-border-m);
+      background: rgba(14, 17, 15, 0.78);
+      backdrop-filter: blur(8px);
+      color: var(--dark-text-2);
+      font: 500 13px var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .replay-btn:hover {
+      border-color: var(--green);
+      color: var(--dark-text);
+    }
+
+    /* Wizard Shared Layout (Minimalistic) */
+    .wizard-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #050605 0%, rgba(5, 6, 5, 0.94) 44%, rgba(5, 6, 5, 0) 76%);
+      pointer-events: none;
+    }
+    .wizard-main {
+      position: relative;
+      z-index: 2;
+      max-width: 640px;
+      min-height: 820px;
+      padding: 48px clamp(24px, 5vw, 84px);
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    .wizard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .wizard-tag {
+      font-size: 12.5px;
+      color: var(--dark-muted);
+      letter-spacing: 0.01em;
+    }
+    .step-ind {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-bars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .step-bar {
+      height: 3px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .step-bar.active { background: var(--green); }
+    .wizard-body {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+    .h1-brand {
+      margin: 0;
+      font-family: var(--font-brand);
+      font-weight: 600;
+      font-size: clamp(26px, 2.8vw, 38px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--dark-text);
+    }
+    .lead-p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--dark-text-2);
+      max-width: 460px;
+    }
+
+    /* Feature List (Step 2 — lighter, calmer) */
+    .feat-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feat-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--dark-border);
+    }
+    .feat-ico {
+      flex: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .feat-ico.green { background: rgba(76, 209, 55, 0.1); color: var(--green); }
+    .feat-ico.amber { background: rgba(242, 169, 59, 0.12); color: var(--amber); }
+    .feat-name { display: block; font-size: 15px; font-weight: 600; color: var(--dark-text); margin-bottom: 2px; }
+    .feat-desc { display: block; font-size: 14px; line-height: 1.48; color: var(--dark-muted); }
+
+    /* =========================================================================
+       APPLE-STYLE MINIMALISTIC FLOATING-LABEL INPUTS
+       ========================================================================= */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .form-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 200px;
+    }
+
+    .af-field {
+      position: relative;
+      width: 100%;
+    }
+    .af-input {
+      width: 100%;
+      height: 56px;
+      padding: 22px 16px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--dark-border-m);
+      background: var(--dark-input);
+      color: var(--dark-text);
+      font: 400 16px/1.25 var(--font-sans);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .af-input.has-right { padding-right: 50px; }
+    .af-input:hover:not(:disabled):not(:focus) {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .af-input:focus,
+    .af-input.is-focused {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px var(--green);
+    }
+    .af-input.is-error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 1px var(--danger);
+    }
+    .af-input:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .af-label {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--dark-muted);
+      pointer-events: none;
+      transform-origin: left top;
+      transition: top 0.14s ease, transform 0.14s ease, font-size 0.14s ease, color 0.14s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: calc(100% - 32px);
+    }
+
+    /* Float up when focused OR when input has text (placeholder not shown) */
+    .af-input:focus + .af-label,
+    .af-input:not(:placeholder-shown) + .af-label,
+    .af-input.is-focused + .af-label {
+      top: 9px;
+      transform: translateY(0);
+      font-size: 11.5px;
+      letter-spacing: 0.01em;
+      color: var(--dark-muted);
+    }
+    .af-input.is-error:focus + .af-label,
+    .af-input.is-error:not(:placeholder-shown) + .af-label {
+      color: #FF8A7E;
+    }
+
+    .af-eye {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--dark-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .af-eye:hover { color: var(--dark-text); }
+
+    .af-hint {
+      font-size: 12.5px;
+      color: var(--dark-muted);
+      padding-left: 2px;
+    }
+    .af-error {
+      font-size: 12.5px;
+      color: #FF8A7E;
+      padding-left: 2px;
+    }
+    .af-ok {
+      font-size: 12.5px;
+      color: var(--green-light);
+      padding-left: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Compact password strength */
+    .strength-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 2px 0;
+    }
+    .strength-bars {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .s-bar { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); }
+    .s-bar.ok { background: var(--green); }
+
+    /* Buttons (Clean, Apple-minimal) */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 50px;
+      padding: 0 24px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: #071209;
+      font: 600 15.5px var(--font-sans);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+    .btn-primary:hover { background: var(--green-hover); }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary.full { width: 100%; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 50px;
+      padding: 0 20px;
+      border-radius: 12px;
+      border: 1px solid var(--dark-border-m);
+      background: transparent;
+      color: var(--dark-text);
+      font: 500 15px var(--font-sans);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .btn-secondary.full { width: 100%; }
+
+    .btn-oauth {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      width: 100%;
+      min-height: 50px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--dark-border-m);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--dark-text);
+      font: 500 15px var(--font-sans);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+    .btn-oauth:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .btn-oauth:active { transform: translateY(1px); }
+
+    /* Step 4 Success */
+    .success-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 10px rgba(76, 209, 55, 0.1), 0 0 40px rgba(76, 209, 55, 0.3);
+    }
+    .next-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .next-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--dark-border);
+      font-size: 14.5px;
+      color: var(--dark-text);
+    }
+    .next-num {
+      flex: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(76, 209, 55, 0.12);
+      color: var(--green-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    /* Interactive Config Toolbar */
+    .auth-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid #E2E0D8;
+    }
+    .auth-toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .toolbar-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6B6A68;
+      margin-right: 4px;
+    }
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #D5D3CA;
+      background: #FAF9F5;
+      color: #4A4945;
+      font: 500 12px var(--font-sans);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .toggle-chip.on {
+      background: #141A15;
+      border-color: #141A15;
+      color: #F2F5F1;
+    }
+    .toggle-chip .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #B5B3AA;
+    }
+    .toggle-chip.on .dot { background: var(--green); }
+    .preset-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #E2E0D8;
+      background: #FFFFFF;
+      color: #4A4945;
+      font: 500 12px var(--font-sans);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover { background: #F0EFEA; color: #141413; }
+    .preset-btn.active {
+      background: #E7F7E4;
+      border-color: #B4E3AC;
+      color: #1D6114;
+    }
+
+    /* Login Stage & Card */
+    .login-stage {
+      position: relative;
+      z-index: 2;
+      min-height: 820px;
+      padding: 64px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 36px;
+      border-radius: 22px;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .login-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .login-title {
+      margin: 0;
+      font-family: var(--font-brand);
+      font-weight: 600;
+      font-size: 24px;
+      letter-spacing: -0.025em;
+    }
+    .login-sub {
+      margin: -4px 0 0;
+      font-size: 14px;
+      color: var(--dark-muted);
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--dark-muted);
+      font-size: 12.5px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--dark-border);
+    }
+    .auth-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .link-accent {
+      color: var(--green-light);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .link-accent:hover { text-decoration: underline; }
+    .empty-auth-notice {
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px dashed var(--dark-border-m);
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--dark-muted);
+    }
+
+    /* Light Theme (Apple-clean) */
+    .frame.is-light {
+      background: #F5F6F4;
+      color: #111612;
+    }
+    .frame.is-light .truck-wrap { display: none; }
+    .frame.is-light .login-card {
+      background: #FFFFFF;
+      border-color: rgba(17, 22, 18, 0.08);
+      box-shadow: 0 1px 2px rgba(17, 22, 18, 0.04), 0 16px 36px rgba(17, 22, 18, 0.06);
+    }
+    .frame.is-light .login-sub,
+    .frame.is-light .af-label,
+    .frame.is-light .af-hint { color: #6E7770; }
+    .frame.is-light .af-input {
+      background: #FFFFFF;
+      border-color: #C7CEC8;
+      color: #111612;
+    }
+    .frame.is-light .af-input:hover:not(:disabled):not(:focus) { border-color: #8E9890; }
+    .frame.is-light .af-input:focus,
+    .frame.is-light .af-input.is-focused {
+      border-color: #2A8C1E;
+      box-shadow: 0 0 0 1px #2A8C1E;
+    }
+    .frame.is-light .af-eye { color: #6E7770; }
+    .frame.is-light .af-eye:hover { color: #111612; }
+    .frame.is-light .btn-oauth {
+      background: #FFFFFF;
+      border-color: #D2D8D3;
+      color: #111612;
+    }
+    .frame.is-light .btn-oauth:hover {
+      background: #F5F7F5;
+      border-color: #9DA69F;
+    }
+    .frame.is-light .btn-secondary {
+      border-color: #CFD6D0;
+      color: #111612;
+    }
+    .frame.is-light .btn-secondary:hover { background: #F2F4F2; }
+    .frame.is-light .divider { color: #7C857E; }
+    .frame.is-light .divider::before,
+    .frame.is-light .divider::after { background: #E4E8E5; }
+    .frame.is-light .link-accent { color: #227818; }
+
+    /* OTP Board */
+    .otp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .otp-cell {
+      width: 100%;
+      height: 58px;
+      border-radius: 12px;
+      border: 1px solid var(--dark-border-m);
+      background: var(--dark-input);
+      color: var(--dark-text);
+      text-align: center;
+      font: 600 22px var(--font-sans);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .otp-cell:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px var(--green);
+    }
+
+    /* Components Board */
+    .comp-board {
+      padding: 44px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 32px;
+      background: #080A09;
+    }
+    .comp-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .comp-heading {
+      margin: 0;
+      font-family: var(--font-brand);
+      font-size: 15px;
+      color: var(--dark-text);
+    }
+    .comp-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: #7D877E;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    @media (max-width: 720px) {
+      .boards { padding: 24px 14px 0; }
+      .login-card { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="mockup-nav">
+    <div class="mockup-nav-title">
+      <span>OpenKoqis — обновлённые мокапы</span>
+      <span class="mockup-nav-badge">v3 · Minimal &amp; Flexible Auth</span>
+    </div>
+    <div class="mockup-nav-links">
+      <a href="#loading">Загрузка</a>
+      <a href="#ra-1">Root · 1</a>
+      <a href="#ra-2">Root · 2</a>
+      <a href="#ra-3a">Root · 3A</a>
+      <a href="#ra-3b">Root · 3B</a>
+      <a href="#ra-4">Root · 4</a>
+      <a href="#login">Вход</a>
+      <a href="#sms">SMS-код</a>
+      <a href="#components">UI-кит</a>
+    </div>
+  </nav>
+
+  <div class="boards">
+    <!-- ================================================================
+         1. ЗАГРУЗКА
+         ================================================================ -->
+    <section class="board" id="loading">
+      <div class="board-head">
+        <h2 class="board-title">1. Загрузка</h2>
+        <span class="board-note">Только силуэт и логотип, без текста и прогресс-бара</span>
+      </div>
+      <div class="frame frame-900">
+        <div id="loading-stage" style="position:absolute;inset:0"></div>
+        <button type="button" class="replay-btn" id="replay-loading">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7" />
+            <path d="M3 4v5h5" />
+          </svg>
+          Повторить
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         2. ROOT ADMIN · 1 ДОБРО ПОЖАЛОВАТЬ
+         ================================================================ -->
+    <section class="board" id="ra-1">
+      <div class="board-head">
+        <h2 class="board-title">2. Root Admin · 1 Добро пожаловать</h2>
+      </div>
+      <div class="frame frame-900">
+        <div class="truck-slot" data-placement="right" data-dim="0.9"></div>
+        <div class="wizard-scrim"></div>
+        <main class="wizard-main">
+          <header class="wizard-header">
+            <div class="logo-slot" data-size="24" data-dark="true"></div>
+            <span class="wizard-tag">Первый запуск</span>
+          </header>
+
+          <div class="step-ind">
+            <span class="wizard-tag">Шаг 1 из 4</span>
+            <div class="step-bars" aria-hidden="true">
+              <span class="step-bar active"></span>
+              <span class="step-bar"></span>
+              <span class="step-bar"></span>
+              <span class="step-bar"></span>
+            </div>
+          </div>
+
+          <section class="wizard-body">
+            <h1 class="h1-brand">Добро пожаловать в&nbsp;OpenKoqis</h1>
+            <p class="lead-p">
+              Открытая платформа для умного вывоза мусора. Датчики в контейнерах сообщают об уровне заполнения, а система помогает планировать маршруты.
+            </p>
+            <p class="lead-p">
+              Сначала настроим Root Admin — главный аккаунт этой установки.
+            </p>
+            <div class="btn-row">
+              <a href="#ra-2" class="btn-primary">
+                <span>Начать</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </a>
+            </div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         3. ROOT ADMIN · 2 КТО ЭТО
+         ================================================================ -->
+    <section class="board" id="ra-2">
+      <div class="board-head">
+        <h2 class="board-title">3. Root Admin · 2 Кто это</h2>
+      </div>
+      <div class="frame frame-900">
+        <div class="truck-slot" data-placement="right" data-dim="0.9"></div>
+        <div class="wizard-scrim"></div>
+        <main class="wizard-main">
+          <header class="wizard-header">
+            <div class="logo-slot" data-size="24" data-dark="true"></div>
+            <span class="wizard-tag">Первый запуск</span>
+          </header>
+
+          <div class="step-ind">
+            <span class="wizard-tag">Шаг 2 из 4</span>
+            <div class="step-bars" aria-hidden="true">
+              <span class="step-bar active"></span>
+              <span class="step-bar active"></span>
+              <span class="step-bar"></span>
+              <span class="step-bar"></span>
+            </div>
+          </div>
+
+          <section class="wizard-body">
+            <div>
+              <h1 class="h1-brand" style="margin-bottom:10px">Кто такой Root Admin</h1>
+              <p class="lead-p">Главный аккаунт установки. Важно знать, чем он отличается от обычного.</p>
+            </div>
+
+            <ul class="feat-list">
+              <li class="feat-item">
+                <span class="feat-ico green">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5" /><path d="M10.7 12.3 20 3M17 6l3 3M14.5 8.5l2.5 2.5" /></svg>
+                </span>
+                <div>
+                  <strong class="feat-name">Полный доступ</strong>
+                  <span class="feat-desc">Видит и меняет любые данные, роли и настройки системы.</span>
+                </div>
+              </li>
+              <li class="feat-item">
+                <span class="feat-ico green">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /><circle cx="17" cy="9" r="2.5" /><path d="M16.5 14.2c2.8.2 5 2.2 5 5.3" /></svg>
+                </span>
+                <div>
+                  <strong class="feat-name">Управляет администраторами</strong>
+                  <span class="feat-desc">Создаёт других администраторов и распределяет права доступа.</span>
+                </div>
+              </li>
+              <li class="feat-item">
+                <span class="feat-ico amber">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" /><path d="M9 12l2 2 4-4" /></svg>
+                </span>
+                <div>
+                  <strong class="feat-name">Его важно защитить</strong>
+                  <span class="feat-desc">Надёжно защитите вход и никому не передавайте доступ.</span>
+                </div>
+              </li>
+              <li class="feat-item">
+                <span class="feat-ico green">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                </span>
+                <div>
+                  <strong class="feat-name">Не для каждого дня</strong>
+                  <span class="feat-desc">Для повседневной работы создайте отдельный аккаунт администратора.</span>
+                </div>
+              </li>
+            </ul>
+
+            <div class="btn-row">
+              <a href="#ra-1" class="btn-secondary">Назад</a>
+              <a href="#ra-3a" class="btn-primary">
+                <span>Дальше</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </a>
+            </div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         4. ROOT ADMIN · 3 РЕЖИМ А (СОЗДАЁМ + ТОКЕН ИНИЦИАЛИЗАЦИИ)
+         ================================================================ -->
+    <section class="board" id="ra-3a">
+      <div class="board-head">
+        <h2 class="board-title">4. Root Admin · 3 Режим А (создаём новый аккаунт)</h2>
+        <span class="board-note">Токен инициализации + минималистичные floating-label инпуты</span>
+      </div>
+      <div class="frame frame-tall">
+        <div class="truck-slot" data-placement="right" data-dim="0.9"></div>
+        <div class="wizard-scrim"></div>
+        <main class="wizard-main">
+          <header class="wizard-header">
+            <div class="logo-slot" data-size="24" data-dark="true"></div>
+            <span class="wizard-tag">Первый запуск</span>
+          </header>
+
+          <div class="step-ind">
+            <span class="wizard-tag">Шаг 3 из 4</span>
+            <div class="step-bars" aria-hidden="true">
+              <span class="step-bar active"></span>
+              <span class="step-bar active"></span>
+              <span class="step-bar active"></span>
+              <span class="step-bar"></span>
+            </div>
+          </div>
+
+          <section class="wizard-body">
+            <div>
+              <h1 class="h1-brand" style="margin-bottom:8px">Создайте Root Admin</h1>
+              <p class="lead-p">Введите токен инициализации сервера и данные нового аккаунта.</p>
+            </div>
+
+            <form class="form-stack" style="max-width:460px" onsubmit="event.preventDefault()">
+              <div class="af-field">
+                <input id="ra-token" class="af-input" type="text" placeholder=" " autocomplete="off" />
+                <label class="af-label" for="ra-token">Токен инициализации</label>
+              </div>
+
+              <div class="form-row">
+                <div class="form-col">
+                  <div class="af-field">
+                    <input id="ra-login" class="af-input" type="text" placeholder=" " value="root.admin" autocomplete="username" />
+                    <label class="af-label" for="ra-login">Логин</label>
+                  </div>
+                </div>
+                <div class="form-col">
+                  <div class="af-field">
+                    <input id="ra-name" class="af-input" type="text" placeholder=" " autocomplete="name" />
+                    <label class="af-label" for="ra-name">Имя</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-col">
+                <div class="af-field">
+                  <input id="ra-pass" class="af-input has-right" type="password" placeholder=" " value="OpenKoqis#2026" autocomplete="new-password" />
+                  <label class="af-label" for="ra-pass">Пароль</label>
+                  <button type="button" class="af-eye" data-toggle-pass="ra-pass" aria-label="Показать пароль"></button>
+                </div>
+                <div class="strength-bar-wrap">
+                  <div class="strength-bars">
+                    <span class="s-bar ok"></span>
+                    <span class="s-bar ok"></span>
+                    <span class="s-bar ok"></span>
+                    <span class="s-bar ok"></span>
+                  </div>
+                  <span class="af-hint">Отличный пароль</span>
+                </div>
+              </div>
+
+              <div class="form-col">
+                <div class="af-field">
+                  <input id="ra-pass2" class="af-input" type="password" placeholder=" " value="OpenKoqis#2026" autocomplete="new-password" />
+                  <label class="af-label" for="ra-pass2">Повторите пароль</label>
+                </div>
+                <span class="af-ok">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5 9-10" /></svg>
+                  Пароли совпадают
+                </span>
+              </div>
+
+              <div class="btn-row">
+                <a href="#ra-2" class="btn-secondary">Назад</a>
+                <a href="#ra-4" class="btn-primary">Создать Root Admin</a>
+              </div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         5. ROOT ADMIN · 3 РЕЖИМ Б (НАЗНАЧАЕМ + ТОКЕН + ПОДТВЕРЖДЕНИЕ ВХОДА)
+         ================================================================ -->
+    <section class="board" id="ra-3b">
+      <div class="board-head">
+        <h2 class="board-title">5. Root Admin · 3 Режим Б (назначаем существующий аккаунт)</h2>
+        <span class="board-note">Токен инициализации + подтверждение, что аккаунт рабочий (пароль без повтора, Passkey или OAuth — без деталей про IdP)</span>
+      </div>
+
+      <div class="auth-toolbar">
+        <div class="auth-toolbar-row">
+          <span class="toolbar-label">Способ подтверждения аккаунта:</span>
+          <button type="button" class="preset-btn active" data-rb-mode="default">По умолчанию (Passkey + Google + Apple)</button>
+          <button type="button" class="preset-btn" data-rb-mode="password">Логин и пароль (без повтора)</button>
+          <button type="button" class="preset-btn" data-rb-mode="all">Пароль + Passkey + OAuth</button>
+        </div>
+      </div>
+
+      <div class="frame frame-900">
+        <div class="truck-slot" data-placement="right" data-dim="0.9"></div>
+        <div class="wizard-scrim"></div>
+        <main class="wizard-main">
+          <header class="wizard-header">
+            <div class="logo-slot" data-size="24" data-dark="true"></div>
+            <span class="wizard-tag">Первый запуск</span>
+          </header>
+
+          <div class="step-ind">
+            <span class="wizard-tag">Шаг 3 из 4</span>
+            <div class="step-bars" aria-hidden="true">
+              <span class="step-bar active"></span>
+              <span class="step-bar active"></span>
+              <span class="step-bar active"></span>
+              <span class="step-bar"></span>
+            </div>
+          </div>
+
+          <section class="wizard-body">
+            <div>
+              <h1 class="h1-brand" style="margin-bottom:8px">Назначьте Root Admin</h1>
+              <p class="lead-p">
+                Введите токен инициализации и войдите в аккаунт, чтобы подтвердить его и назначить Root Admin.
+              </p>
+            </div>
+
+            <div id="rb-form-root" style="max-width:440px">
+              <!-- Rendered dynamically by script below -->
+            </div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         6. ROOT ADMIN · 4 ГОТОВО
+         ================================================================ -->
+    <section class="board" id="ra-4">
+      <div class="board-head">
+        <h2 class="board-title">6. Root Admin · 4 Готово</h2>
+      </div>
+      <div class="frame frame-900">
+        <div class="truck-slot" data-placement="right" data-dim="0.9"></div>
+        <div class="wizard-scrim"></div>
+        <main class="wizard-main">
+          <header class="wizard-header">
+            <div class="logo-slot" data-size="24" data-dark="true"></div>
+            <span class="wizard-tag">Первый запуск</span>
+          </header>
+
+          <div class="step-ind">
+            <span class="wizard-tag">Шаг 4 из 4</span>
+            <div class="step-bars" aria-hidden="true">
+              <span class="step-bar active"></span>
+              <span class="step-bar active"></span>
+              <span class="step-bar active"></span>
+              <span class="step-bar active"></span>
+            </div>
+          </div>
+
+          <section class="wizard-body">
+            <div class="success-badge" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#071209" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+            </div>
+
+            <div>
+              <h1 class="h1-brand" style="margin-bottom:8px">Root Admin готов</h1>
+              <p class="lead-p">Установка готова к работе. Что сделать дальше:</p>
+            </div>
+
+            <ol class="next-list">
+              <li class="next-item">
+                <span class="next-num">1</span>
+                <span>Создайте администратора для повседневной работы</span>
+              </li>
+              <li class="next-item">
+                <span class="next-num">2</span>
+                <span>Добавьте первые контейнеры с датчиками</span>
+              </li>
+              <li class="next-item">
+                <span class="next-num">3</span>
+                <span>Добавьте технику для планирования вывоза</span>
+              </li>
+            </ol>
+
+            <div class="btn-row">
+              <a href="#login" class="btn-primary">
+                <span>Перейти ко входу</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </a>
+            </div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         7. ВХОД — ГИБКАЯ КОНФИГУРАЦИЯ AUTH (DEFAULT: GOOGLE + APPLE + PASSKEYS)
+         ================================================================ -->
+    <section class="board" id="login">
+      <div class="board-head">
+        <h2 class="board-title">7. Вход — гибкие способы авторизации</h2>
+        <span class="board-note">По умолчанию: Google, Apple и Passkeys. Переключайте методы, чтобы проверить любую конфигурацию.</span>
+      </div>
+
+      <div class="auth-toolbar">
+        <div class="auth-toolbar-row">
+          <span class="toolbar-label">Пресеты:</span>
+          <button type="button" class="preset-btn active" data-preset="default">По умолчанию (Google + Apple + Passkeys)</button>
+          <button type="button" class="preset-btn" data-preset="oauth-only">Только OAuth</button>
+          <button type="button" class="preset-btn" data-preset="passkey-only">Только Passkeys</button>
+          <button type="button" class="preset-btn" data-preset="password-only">Только пароль</button>
+          <button type="button" class="preset-btn" data-preset="all">Все методы</button>
+        </div>
+        <div class="auth-toolbar-row">
+          <span class="toolbar-label">Включено:</span>
+          <button type="button" class="toggle-chip on" data-auth-toggle="passkeys"><span class="dot"></span>Passkeys</button>
+          <button type="button" class="toggle-chip on" data-auth-toggle="google"><span class="dot"></span>Google</button>
+          <button type="button" class="toggle-chip on" data-auth-toggle="apple"><span class="dot"></span>Apple</button>
+          <button type="button" class="toggle-chip" data-auth-toggle="password"><span class="dot"></span>Пароль</button>
+          <button type="button" class="toggle-chip" data-auth-toggle="sms"><span class="dot"></span>SMS-код</button>
+          <span style="flex:1"></span>
+          <button type="button" class="toggle-chip" id="login-theme-toggle"><span class="dot"></span>Светлая тема</button>
+        </div>
+      </div>
+
+      <div class="frame frame-900" id="login-frame">
+        <div class="truck-slot" data-placement="center" data-dim="0.35"></div>
+        <main class="login-stage">
+          <div class="login-card" id="login-card-root"></div>
+        </main>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         8. КОД ИЗ SMS
+         ================================================================ -->
+    <section class="board" id="sms">
+      <div class="board-head">
+        <h2 class="board-title">8. Код из SMS</h2>
+      </div>
+      <div class="frame frame-900">
+        <div class="truck-slot" data-placement="center" data-dim="0.35"></div>
+        <main class="login-stage">
+          <form class="login-card" onsubmit="event.preventDefault()">
+            <a href="#login" style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:#A9B2AA;text-decoration:none">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+              Назад
+            </a>
+            <div>
+              <h1 class="login-title" style="text-align:left;margin-bottom:6px">Введите код</h1>
+              <p style="margin:0;font-size:14.5px;line-height:1.5;color:#A9B2AA">Отправили 6-значный код на +7 *** *** 12 34</p>
+            </div>
+
+            <div class="form-col">
+              <div class="otp-grid" id="otp-grid">
+                <input class="otp-cell" inputmode="numeric" maxlength="1" value="4" aria-label="Цифра 1" />
+                <input class="otp-cell" inputmode="numeric" maxlength="1" value="8" aria-label="Цифра 2" />
+                <input class="otp-cell" inputmode="numeric" maxlength="1" value="2" aria-label="Цифра 3" />
+                <input class="otp-cell" inputmode="numeric" maxlength="1" value="" aria-label="Цифра 4" />
+                <input class="otp-cell" inputmode="numeric" maxlength="1" value="" aria-label="Цифра 5" />
+                <input class="otp-cell" inputmode="numeric" maxlength="1" value="" aria-label="Цифра 6" />
+              </div>
+              <span class="af-hint">Повторная отправка через 0:40</span>
+            </div>
+
+            <button type="submit" class="btn-primary full">Подтвердить</button>
+            <a href="#sms" class="link-accent" style="align-self:center">Отправить код на email</a>
+          </form>
+        </main>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         9. UI-КИТ — APPLE-STYLE FLOATING INPUTS & BUTTONS
+         ================================================================ -->
+    <section class="board" id="components">
+      <div class="board-head">
+        <h2 class="board-title">9. UI-кит — минималистичные поля (как на сайтах Apple) и кнопки</h2>
+        <span class="board-note">Кликните по полям, чтобы увидеть плавный переход floating label</span>
+      </div>
+      <div class="frame">
+        <div class="comp-board">
+          <div class="comp-col">
+            <h3 class="comp-heading">Floating Input — состояния</h3>
+            <div>
+              <span class="comp-tag">1. Пустое (Default)</span>
+              <div class="af-field">
+                <input id="c-empty" class="af-input" type="text" placeholder=" " />
+                <label class="af-label" for="c-empty">Email или телефон</label>
+              </div>
+            </div>
+            <div>
+              <span class="comp-tag">2. В фокусе (пустое)</span>
+              <div class="af-field">
+                <input id="c-focus" class="af-input is-focused" type="text" placeholder=" " />
+                <label class="af-label" for="c-focus">Email или телефон</label>
+              </div>
+            </div>
+            <div>
+              <span class="comp-tag">3. В фокусе + заполнено</span>
+              <div class="af-field">
+                <input id="c-filled" class="af-input is-focused" type="text" placeholder=" " value="admin@almaty-tbo.kz" />
+                <label class="af-label" for="c-filled">Email или телефон</label>
+              </div>
+            </div>
+            <div>
+              <span class="comp-tag">4. Ошибка</span>
+              <div class="af-field">
+                <input id="c-err" class="af-input is-error" type="text" placeholder=" " value="admin@" />
+                <label class="af-label" for="c-err">Email или телефон</label>
+              </div>
+              <div class="af-error" style="margin-top:5px">Введите корректный email</div>
+            </div>
+            <div>
+              <span class="comp-tag">5. Неактивное</span>
+              <div class="af-field">
+                <input id="c-dis" class="af-input" type="text" placeholder=" " value="readonly@openkoqis.org" disabled />
+                <label class="af-label" for="c-dis">Email</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="comp-col">
+            <h3 class="comp-heading">Buttons — основные</h3>
+            <div>
+              <span class="comp-tag">Primary</span>
+              <button type="button" class="btn-primary full">Войти</button>
+            </div>
+            <div>
+              <span class="comp-tag">Primary · Loading</span>
+              <button type="button" class="btn-primary full" disabled>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="animation:okSpin .8s linear infinite"><path d="M12 3a9 9 0 1 1-9 9" /></svg>
+                Входим…
+              </button>
+            </div>
+            <div>
+              <span class="comp-tag">Secondary</span>
+              <button type="button" class="btn-secondary full">Назад</button>
+            </div>
+          </div>
+
+          <div class="comp-col">
+            <h3 class="comp-heading">Auth — Passkeys &amp; OAuth</h3>
+            <div>
+              <span class="comp-tag">Passkey (Primary)</span>
+              <button type="button" class="btn-primary full" id="demo-pk-p"></button>
+            </div>
+            <div>
+              <span class="comp-tag">Passkey (Secondary)</span>
+              <button type="button" class="btn-oauth" id="demo-pk-s"></button>
+            </div>
+            <div>
+              <span class="comp-tag">Google</span>
+              <button type="button" class="btn-oauth" id="demo-google"></button>
+            </div>
+            <div>
+              <span class="comp-tag">Apple</span>
+              <button type="button" class="btn-oauth" id="demo-apple"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let svgUid = 0;
+
+    function logoMarkup(size = 26, dark = true) {
+      const iw = Math.round((size * 56) / 36);
+      const fs = Math.round(size * 0.8);
+      const gap = Math.round(size * 0.4);
+      const ink = dark ? '#F2F5F1' : '#111612';
+      return `
+        <div class="ok-logo" role="img" aria-label="OpenKoqis" style="gap:${gap}px">
+          <svg viewBox="0 0 56 36" width="${iw}" height="${size}" aria-hidden="true" style="display:block;flex:none">
+            <rect x="0" y="3" width="35" height="23" rx="4" fill="#4CD137" />
+            <path d="M37 10 H46.5 L55 18.5 V26 H37 Z" fill="#4CD137" />
+            <circle cx="10" cy="29.5" r="5.5" fill="#4CD137" />
+            <circle cx="45" cy="29.5" r="5.5" fill="#4CD137" />
+          </svg>
+          <span class="ok-logo-text" style="font-size:${fs}px">
+            <span style="color:${ink}">open</span><span style="color:#4CD137">koqis</span>
+          </span>
+        </div>
+      `;
+    }
+
+    function truckMarkup({ placement = 'center', dim = 1, animate = false } = {}) {
+      const id = ++svgUid;
+      const cx = placement === 'right' ? '70%' : '50%';
+      const w = placement === 'right' ? 'min(820px, 64%)' : 'min(980px, 92%)';
+      const cls = animate ? 'truck-wrap truck-anim' : 'truck-wrap truck-static';
+      return `
+        <div class="${cls}" style="opacity:${dim}">
+          <div class="truck-haze t-haze" style="background:radial-gradient(ellipse 55% 50% at ${cx} 80%, rgba(255,240,205,0.12), rgba(255,240,205,0) 70%)"></div>
+          <svg class="truck-svg" viewBox="0 0 800 560" aria-hidden="true" style="left:${cx};width:${w}">
+            <defs>
+              <filter id="okBlur${id}" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16" /></filter>
+              <filter id="okBlurS${id}" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="5" /></filter>
+              <linearGradient id="okBeam${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1CF" stop-opacity="0.5" /><stop offset="1" stop-color="#FFF1CF" stop-opacity="0" /></linearGradient>
+              <radialGradient id="okFloor${id}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF1CF" stop-opacity="0.3" /><stop offset="1" stop-color="#FFF1CF" stop-opacity="0" /></radialGradient>
+            </defs>
+            <ellipse class="t-beam" cx="400" cy="530" rx="380" ry="46" fill="url(#okFloor${id})" />
+            <polygon class="t-beam" points="252,350 304,350 350,560 110,560" fill="url(#okBeam${id})" />
+            <polygon class="t-beam" points="496,350 548,350 690,560 450,560" fill="url(#okBeam${id})" />
+            <g fill="#080A09">
+              <rect x="185" y="52" width="430" height="28" rx="8" />
+              <rect x="165" y="70" width="470" height="330" rx="16" />
+              <rect x="228" y="178" width="344" height="244" rx="20" />
+              <rect x="184" y="196" width="20" height="70" rx="6" />
+              <rect x="596" y="196" width="20" height="70" rx="6" />
+              <rect x="236" y="436" width="64" height="64" rx="10" fill="#050605" />
+              <rect x="500" y="436" width="64" height="64" rx="10" fill="#050605" />
+              <rect x="210" y="404" width="380" height="36" rx="10" fill="#0A0C0B" />
+            </g>
+            <rect x="252" y="198" width="296" height="112" rx="12" fill="#0B0E0C" />
+            <path d="M300 302 L384 268 M416 302 L500 268" stroke="#1A1F1B" stroke-width="4" stroke-linecap="round" />
+            <rect x="322" y="328" width="156" height="62" rx="8" fill="#0B0E0C" />
+            <path d="M334 342 H466 M334 356 H466 M334 370 H466" stroke="#1E2420" stroke-width="3" stroke-linecap="round" />
+            <rect x="246" y="332" width="64" height="36" rx="10" fill="#0F1210" />
+            <rect x="490" y="332" width="64" height="36" rx="10" fill="#0F1210" />
+            <g class="t-rim" fill="none" stroke="#3A423C" stroke-width="2">
+              <rect x="185" y="52" width="430" height="28" rx="8" />
+              <rect x="165" y="70" width="470" height="330" rx="16" />
+              <rect x="228" y="178" width="344" height="244" rx="20" />
+              <rect x="252" y="198" width="296" height="112" rx="12" />
+              <rect x="210" y="404" width="380" height="36" rx="10" />
+              <rect x="184" y="196" width="20" height="70" rx="6" />
+              <rect x="596" y="196" width="20" height="70" rx="6" />
+              <path d="M204 212 H228 M596 212 H572" />
+              <path d="M60 500 H740" stroke="#1F2521" />
+            </g>
+            <g class="t-amber" fill="#FFB547">
+              <rect x="337" y="184" width="14" height="6" rx="3" />
+              <rect x="361" y="184" width="14" height="6" rx="3" />
+              <rect x="393" y="184" width="14" height="6" rx="3" />
+              <rect x="425" y="184" width="14" height="6" rx="3" />
+              <rect x="449" y="184" width="14" height="6" rx="3" />
+            </g>
+            <g class="t-lamp">
+              <circle cx="278" cy="350" r="50" fill="#FFE9B8" filter="url(#okBlur${id})" />
+              <circle cx="522" cy="350" r="50" fill="#FFE9B8" filter="url(#okBlur${id})" />
+              <rect x="252" y="338" width="52" height="24" rx="7" fill="#FFF6DD" />
+              <rect x="496" y="338" width="52" height="24" rx="7" fill="#FFF6DD" />
+            </g>
+            <g class="t-led">
+              <circle cx="532" cy="216" r="10" fill="#4CD137" filter="url(#okBlurS${id})" />
+              <circle cx="532" cy="216" r="4.5" fill="#7FE06C" />
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    const ICONS = {
+      passkey: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4"/><path d="M18 5l2 2"/><path d="M15 8l2 2"/></svg>`,
+      google: `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.14-4.06 1.14-3.12 0-5.77-2.11-6.72-4.95H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28V6.62H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.99-3.1z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.1C6.23 6.88 8.88 4.77 12 4.77z"/></svg>`,
+      apple: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>`,
+      eye: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>`
+    };
+
+    /* Static slots */
+    document.querySelectorAll('.logo-slot').forEach(el => {
+      el.innerHTML = logoMarkup(Number(el.dataset.size || 26), el.dataset.dark !== 'false');
+    });
+    document.querySelectorAll('.truck-slot').forEach(el => {
+      el.innerHTML = truckMarkup({
+        placement: el.dataset.placement || 'center',
+        dim: Number(el.dataset.dim || 1),
+        animate: false
+      });
+    });
+
+    /* Loading Board */
+    function mountLoading() {
+      const stage = document.getElementById('loading-stage');
+      stage.innerHTML = '';
+      requestAnimationFrame(() => {
+        stage.innerHTML = `
+          ${truckMarkup({ placement: 'center', dim: 1, animate: true })}
+          <div class="loading-center">
+            ${logoMarkup(34, true)}
+          </div>
+        `;
+      });
+    }
+    mountLoading();
+    document.getElementById('replay-loading').addEventListener('click', mountLoading);
+
+    /* Component demo buttons */
+    document.getElementById('demo-pk-p').innerHTML = `${ICONS.passkey}<span>Войти с помощью Passkey</span>`;
+    document.getElementById('demo-pk-s').innerHTML = `${ICONS.passkey}<span>Войти с помощью Passkey</span>`;
+    document.getElementById('demo-google').innerHTML = `${ICONS.google}<span>Войти через Google</span>`;
+    document.getElementById('demo-apple').innerHTML = `${ICONS.apple}<span>Войти через Apple</span>`;
+
+    /* =====================================================================
+       ROOT ADMIN MODE B (Initialization Token + live account verification)
+       ===================================================================== */
+    let rbMode = 'default';
+
+    function renderModeB() {
+      const root = document.getElementById('rb-form-root');
+      const showPass = rbMode === 'password' || rbMode === 'all';
+      const showAlt = rbMode === 'default' || rbMode === 'all';
+
+      let html = `<form class="form-stack" onsubmit="event.preventDefault()">`;
+
+      // Always require Initialization Token
+      html += `
+        <div class="af-field">
+          <input id="rb-token" class="af-input" type="text" placeholder=" " autocomplete="off" />
+          <label class="af-label" for="rb-token">Токен инициализации</label>
+        </div>
+      `;
+
+      // Password verification (Login + single Password, NO confirmation field)
+      if (showPass) {
+        html += `
+          <div class="af-field">
+            <input id="rb-login" class="af-input" type="text" placeholder=" " value="admin.city" autocomplete="username" />
+            <label class="af-label" for="rb-login">Логин</label>
+          </div>
+          <div class="af-field">
+            <input id="rb-pass" class="af-input has-right" type="password" placeholder=" " autocomplete="current-password" />
+            <label class="af-label" for="rb-pass">Пароль</label>
+            <button type="button" class="af-eye" data-toggle-pass="rb-pass" aria-label="Показать пароль">${ICONS.eye}</button>
+          </div>
+          <a href="#ra-4" class="btn-primary full">Подтвердить и назначить</a>
+        `;
+      }
+
+      // Passwordless / OAuth / Passkey verification
+      if (showAlt) {
+        if (showPass) {
+          html += `<div class="divider">или подтвердите через</div>`;
+        }
+        const pkCls = showPass ? 'btn-oauth' : 'btn-primary full';
+        html += `
+          <div class="auth-group">
+            <a href="#ra-4" class="${pkCls}" style="text-decoration:none">${ICONS.passkey}<span>Подтвердить через Passkey</span></a>
+            ${!showPass ? `<div class="divider">или</div>` : ''}
+            <a href="#ra-4" class="btn-oauth" style="text-decoration:none">${ICONS.google}<span>Войти через Google</span></a>
+            <a href="#ra-4" class="btn-oauth" style="text-decoration:none">${ICONS.apple}<span>Войти через Apple</span></a>
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="btn-row" style="margin-top:4px">
+          <a href="#ra-2" class="btn-secondary">Назад</a>
+        </div>
+      </form>`;
+
+      root.innerHTML = html;
+      bindPasswordToggles(root);
+    }
+
+    document.querySelectorAll('[data-rb-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        rbMode = btn.dataset.rbMode;
+        document.querySelectorAll('[data-rb-mode]').forEach(b => b.classList.toggle('active', b === btn));
+        renderModeB();
+      });
+    });
+
+    /* =====================================================================
+       FLEXIBLE LOGIN BOARD
+       ===================================================================== */
+    const authState = {
+      passkeys: true,
+      google: true,
+      apple: true,
+      password: false,
+      sms: false,
+      light: false
+    };
+
+    const PRESETS = {
+      default: { passkeys: true, google: true, apple: true, password: false, sms: false },
+      'oauth-only': { passkeys: false, google: true, apple: true, password: false, sms: false },
+      'passkey-only': { passkeys: true, google: false, apple: false, password: false, sms: false },
+      'password-only': { passkeys: false, google: false, apple: false, password: true, sms: false },
+      all: { passkeys: true, google: true, apple: true, password: true, sms: true }
+    };
+
+    function renderLoginCard() {
+      const frame = document.getElementById('login-frame');
+      frame.classList.toggle('is-light', authState.light);
+
+      const root = document.getElementById('login-card-root');
+      const hasOAuth = authState.google || authState.apple;
+      const hasPrimaryForm = authState.password || (authState.sms && !authState.password);
+      const anyEnabled = authState.passkeys || hasOAuth || authState.password || authState.sms;
+
+      let subtitle = '';
+      if (!anyEnabled) {
+        subtitle = 'Нет активных способов входа';
+      } else if (!authState.password && !authState.sms && authState.passkeys && !hasOAuth) {
+        subtitle = 'Touch ID, Face ID или ключ безопасности';
+      }
+
+      let html = `
+        <div class="login-header">
+          ${logoMarkup(24, !authState.light)}
+          <h1 class="login-title">Вход</h1>
+          ${subtitle ? `<p class="login-sub">${subtitle}</p>` : ''}
+        </div>
+      `;
+
+      if (!anyEnabled) {
+        html += `<div class="empty-auth-notice">Включите хотя бы один способ входа выше.</div>`;
+        root.innerHTML = html;
+        return;
+      }
+
+      if (authState.password) {
+        html += `
+          <form class="form-stack" onsubmit="event.preventDefault()">
+            <div class="af-field">
+              <input id="li-id" class="af-input" type="text" placeholder=" " autocomplete="username" />
+              <label class="af-label" for="li-id">Email, телефон или логин</label>
+            </div>
+            <div class="af-field">
+              <input id="li-pass" class="af-input has-right" type="password" placeholder=" " autocomplete="current-password" />
+              <label class="af-label" for="li-pass">Пароль</label>
+              <button type="button" class="af-eye" data-toggle-pass="li-pass" aria-label="Показать пароль">${ICONS.eye}</button>
+            </div>
+            <button type="submit" class="btn-primary full">Войти</button>
+            <a href="#sms" class="link-accent" style="align-self:center">Забыли пароль?</a>
+          </form>
+        `;
+      } else if (authState.sms) {
+        html += `
+          <form class="form-stack" onsubmit="event.preventDefault()">
+            <div class="af-field">
+              <input id="li-phone" class="af-input" type="tel" placeholder=" " autocomplete="tel" />
+              <label class="af-label" for="li-phone">Номер телефона (+7)</label>
+            </div>
+            <a href="#sms" class="btn-primary full">Получить код</a>
+          </form>
+        `;
+      }
+
+      if (authState.passkeys) {
+        if (hasPrimaryForm) html += `<div class="divider">или</div>`;
+        const pkClass = hasPrimaryForm ? 'btn-oauth' : 'btn-primary full';
+        html += `
+          <div class="auth-group">
+            <button type="button" class="${pkClass}">
+              ${ICONS.passkey}
+              <span>Войти с помощью Passkey</span>
+            </button>
+          </div>
+        `;
+      }
+
+      if (hasOAuth) {
+        if (hasPrimaryForm && !authState.passkeys) {
+          html += `<div class="divider">или</div>`;
+        } else if (!hasPrimaryForm && authState.passkeys) {
+          html += `<div class="divider">или</div>`;
+        }
+        html += `<div class="auth-group">`;
+        if (authState.google) {
+          html += `<button type="button" class="btn-oauth">${ICONS.google}<span>Войти через Google</span></button>`;
+        }
+        if (authState.apple) {
+          html += `<button type="button" class="btn-oauth">${ICONS.apple}<span>Войти через Apple</span></button>`;
+        }
+        html += `</div>`;
+      }
+
+      if (authState.password && authState.sms) {
+        html += `
+          <div class="auth-group" style="margin-top:-6px">
+            <a href="#sms" class="btn-secondary full">Войти по SMS-коду</a>
+          </div>
+        `;
+      }
+
+      root.innerHTML = html;
+      bindPasswordToggles(root);
+    }
+
+    function syncToolbar() {
+      document.querySelectorAll('[data-auth-toggle]').forEach(btn => {
+        btn.classList.toggle('on', !!authState[btn.dataset.authToggle]);
+      });
+      document.getElementById('login-theme-toggle').classList.toggle('on', authState.light);
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        const p = PRESETS[btn.dataset.preset];
+        btn.classList.toggle('active', Object.keys(p).every(k => p[k] === authState[k]));
+      });
+    }
+
+    document.querySelectorAll('[data-auth-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        authState[btn.dataset.authToggle] = !authState[btn.dataset.authToggle];
+        syncToolbar();
+        renderLoginCard();
+      });
+    });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Object.assign(authState, PRESETS[btn.dataset.preset]);
+        syncToolbar();
+        renderLoginCard();
+      });
+    });
+
+    document.getElementById('login-theme-toggle').addEventListener('click', () => {
+      authState.light = !authState.light;
+      syncToolbar();
+      renderLoginCard();
+    });
+
+    /* Password eye buttons */
+    function bindPasswordToggles(scope = document) {
+      scope.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+        if (!btn.innerHTML.trim()) btn.innerHTML = ICONS.eye;
+        btn.onclick = () => {
+          const input = document.getElementById(btn.dataset.togglePass);
+          if (!input) return;
+          const show = input.type === 'password';
+          input.type = show ? 'text' : 'password';
+          btn.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
+        };
+      });
+    }
+
+    /* OTP input */
+    const otpCells = Array.from(document.querySelectorAll('#otp-grid .otp-cell'));
+    otpCells.forEach((cell, idx) => {
+      cell.addEventListener('input', e => {
+        const digits = e.target.value.replace(/\D/g, '');
+        if (!digits) { e.target.value = ''; return; }
+        if (digits.length > 1) {
+          digits.slice(0, otpCells.length - idx).split('').forEach((ch, offset) => {
+            otpCells[idx + offset].value = ch;
+          });
+          otpCells[Math.min(idx + digits.length, otpCells.length - 1)].focus();
+        } else {
+          e.target.value = digits;
+          if (idx < otpCells.length - 1) otpCells[idx + 1].focus();
+        }
+      });
+      cell.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && !cell.value && idx > 0) otpCells[idx - 1].focus();
+      });
+    });
+
+    bindPasswordToggles();
+    renderModeB();
+    syncToolbar();
+    renderLoginCard();
+  </script>
+</body>
+</html>

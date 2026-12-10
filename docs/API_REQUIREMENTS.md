@@ -28,13 +28,63 @@ These endpoints already exist in `OpenKoqis.Humans.HttpApi` and are mapped 1:1 i
 | `GET` | `/api/v1/roles` | `roles:read` | Paginated roles list (`PageResponse<RoleSummaryResponse>`) |
 | `GET` | `/api/v1/roles/{id}` | `roles:read` | Get role by ID |
 
-### Suggested Addition to Humans Module
+### Suggested Additions to Humans Module (Flexible Auth & Root Setup)
 
-| Method | Route | Auth | Request / Response |
+#### 1.1 Bootstrap Auth Capabilities (`GET /api/v1/auth/options`)
+
+| Method | Route | Auth | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/auth/root/status` | Anonymous | **200 OK**: `{ "isRootConfigured": true \| false }` |
+| `GET` | `/api/v1/auth/options` | Anonymous | Returns Root Admin setup state/mode and the list of enabled authentication methods for this deployment. |
+| `GET` | `/api/v1/auth/root/status` | Anonymous | *(Legacy/minimal alternative)* **200 OK**: `{ "isRootConfigured": true \| false }` |
 
-**Why it is needed**: The client must show the `/setup/root-admin` wizard **only** when no Root Admin exists yet, and block that route once configured. Currently there is no anonymous endpoint to check this state without attempting `POST /api/v1/auth/root`.
+**Why it is needed**:
+1. The client must show `/setup/root-admin` **only** when no Root Admin exists yet, and choose between **Mode A** (`CreateLocal`: login + password) and **Mode B** (`LinkExternal`: login only, without password confirmation or exposing Identity Provider internals).
+2. Each deployment can flexibly enable or disable auth methods (e.g., **Google + Apple + Passkeys** by default with no password login, OAuth-only, Passkeys-only, Password-only, or any combination). The Login UI renders strictly from this server-provided configuration.
+
+**`GET /api/v1/auth/options` (Response)**:
+```json
+{
+  "rootAdmin": {
+    "isConfigured": true,
+    "mode": "CreateLocal"
+  },
+  "methods": {
+    "password": false,
+    "passkeys": true,
+    "smsOtp": false,
+    "oauthProviders": [
+      {
+        "id": "google",
+        "type": "google",
+        "displayName": "Google"
+      },
+      {
+        "id": "apple",
+        "type": "apple",
+        "displayName": "Apple"
+      }
+    ]
+  }
+}
+```
+
+- `rootAdmin.mode`:
+  - `"CreateLocal"` — Step 3 collects `setupToken` (initialization token), `login`, `fullName`, and `password` (+ password confirmation).
+  - `"LinkExternal"` — Step 3 collects `setupToken` (initialization token) and requires live authentication of the target account (single `password` without repeat confirmation, Passkey assertion, or OAuth sign-in) to prove the account is working before assigning Root Admin, without exposing Identity Provider details in the UI.
+
+#### 1.2 Flexible Sign-In Endpoints
+
+Depending on which methods are enabled in `GET /api/v1/auth/options`:
+
+| Method | Route | Auth | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/auth/sign-in` | Anonymous | Password sign-in (`{ login, password }`) → `TokensResponse` (when `methods.password === true`). |
+| `POST` | `/api/v1/auth/passkeys/sign-in/options` | Anonymous | Returns WebAuthn `PublicKeyCredentialRequestOptions` + `challengeId` (when `methods.passkeys === true`). |
+| `POST` | `/api/v1/auth/passkeys/sign-in/verify` | Anonymous | Verifies WebAuthn assertion (`{ challengeId, credential }`) → `TokensResponse`. |
+| `GET` | `/api/v1/auth/oauth/{providerId}/authorize` | Anonymous | Starts OAuth/OIDC authorization flow (e.g. `google`, `apple`) with `redirectUri` & PKCE `codeChallenge`. |
+| `POST` | `/api/v1/auth/oauth/{providerId}/exchange` | Anonymous | Exchanges OAuth authorization `code` + `codeVerifier` → `TokensResponse`. |
+| `POST` | `/api/v1/auth/otp/sms/request` | Anonymous | Sends 6-digit SMS code to phone number (when `methods.smsOtp === true`). |
+| `POST` | `/api/v1/auth/otp/sms/verify` | Anonymous | Verifies `{ phoneNumber, code }` → `TokensResponse`. |
 
 ---
 
