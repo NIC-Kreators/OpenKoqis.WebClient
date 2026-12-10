@@ -1,19 +1,16 @@
 <template>
   <div class="root-admin-page">
-    <!-- Truck backdrop on the right with linear gradient shading -->
     <div class="truck-backdrop">
       <TruckSilhouette placement="right" :dim="0.9" />
       <div class="gradient-overlay" />
     </div>
 
     <main class="wizard-container">
-      <!-- Wizard Header -->
       <header class="wizard-header">
         <OpenKoqisLogo :dark="true" :size="26" />
         <span class="first-launch-tag">Первый запуск</span>
       </header>
 
-      <!-- Step Indicator -->
       <div class="step-indicator">
         <span class="step-label">Шаг {{ currentStep }} из 4</span>
         <div class="step-bars" aria-hidden="true">
@@ -24,20 +21,15 @@
         </div>
       </div>
 
-      <!-- ================= STEP 1: WELCOME ================= -->
+      <!-- STEP 1: WELCOME -->
       <section v-if="currentStep === 1" class="step-content anim-fade">
         <h1 class="step-title">Добро пожаловать в&nbsp;OpenKoqis</h1>
         <p class="step-paragraph">
-          Открытая платформа для умного вывоза мусора. Датчики в контейнерах сообщают, насколько они заполнены, а TruckBrain строит маршруты для мусоровозов.
+          Открытая платформа для мониторинга заполненности контейнеров и управления вывозом ТБО.
         </p>
         <p class="step-paragraph">
-          Сначала создадим Root Admin — главный аккаунт этой установки. Это займёт пару минут.
+          На сервере ещё не настроен Root Admin — главный аккаунт этой установки. Создайте его, используя токен настройки из конфигурации сервера.
         </p>
-
-        <div class="truckbrain-status-pill">
-          <span class="pulse-indicator" aria-hidden="true" />
-          <span>TruckBrain включён — маршруты доступны</span>
-        </div>
 
         <footer class="wizard-footer">
           <button type="button" class="action-btn-primary" @click="currentStep = 2">
@@ -49,7 +41,7 @@
         </footer>
       </section>
 
-      <!-- ================= STEP 2: WHO IS ROOT ================= -->
+      <!-- STEP 2: WHO IS ROOT -->
       <section v-else-if="currentStep === 2" class="step-content anim-fade">
         <div class="title-group">
           <h1 class="step-title">Кто такой Root Admin</h1>
@@ -83,7 +75,7 @@
             </span>
             <div class="feature-texts">
               <strong class="feature-name">Управляет администраторами</strong>
-              <span class="feature-desc">Создаёт других администраторов и раздаёт им права.</span>
+              <span class="feature-desc">Создаёт других пользователей, роли и раздаёт права доступа.</span>
             </div>
           </li>
 
@@ -96,7 +88,7 @@
             </span>
             <div class="feature-texts">
               <strong class="feature-name">Его важно защитить</strong>
-              <span class="feature-desc">Если этот аккаунт взломают, под угрозой окажется вся система. Используйте надёжный пароль и никому его не передавайте.</span>
+              <span class="feature-desc">Используйте надёжный пароль и никому его не передавайте.</span>
             </div>
           </li>
 
@@ -127,99 +119,81 @@
         </footer>
       </section>
 
-      <!-- ================= STEP 3: CREATE / CONNECT ACCOUNT ================= -->
+      <!-- STEP 3: CREATE ROOT ADMIN (POST /api/v1/auth/root) -->
       <section v-else-if="currentStep === 3" class="step-content anim-fade">
-        <!-- Mode Switcher Tab (Режим А vs Режим Б) -->
-        <div class="mode-select-bar">
-          <button
-            type="button"
-            class="mode-select-btn"
-            :class="{ 'is-active': setupMode === 'mode_a' }"
-            @click="setupMode = 'mode_a'"
-          >
-            Режим А: Создать локально
-          </button>
-          <button
-            type="button"
-            class="mode-select-btn"
-            :class="{ 'is-active': setupMode === 'mode_b' }"
-            @click="setupMode = 'mode_b'"
-          >
-            Режим Б: Keycloak / Внешняя IdP
-          </button>
-        </div>
-
-        <!-- Mode A: Создание аккаунта -->
-        <div v-if="setupMode === 'mode_a'" class="form-wrapper">
+        <div class="form-wrapper">
           <div class="title-group">
             <h1 class="step-title">Создайте Root Admin</h1>
             <p class="step-paragraph">
-              OpenKoqis создаст новый аккаунт. Логин и пароль задаёте вы.
+              Укажите токен первоначальной настройки сервера и данные нового аккаунта.
             </p>
           </div>
 
+          <div v-if="errorMessage" class="error-banner" role="alert">
+            {{ errorMessage }}
+          </div>
+
           <form class="step-form" @submit.prevent="submitRootAdmin">
-            <!-- Login -->
+            <!-- Setup Token -->
             <div class="form-field">
-              <label for="ra-login" class="field-label">Логин</label>
+              <label for="ra-token" class="field-label">Токен настройки (Setup Token)</label>
               <input
-                id="ra-login"
-                v-model="modeAForm.login"
+                id="ra-token"
+                v-model="form.setupToken"
                 type="text"
+                placeholder="Вставьте токен из логов OpenKoqis.Api"
+                autocomplete="off"
                 class="form-input"
                 required
               />
-              <span class="field-hint">Латиница, цифры, точка и дефис</span>
             </div>
 
-            <!-- Email & Phone -->
+            <!-- Login & Full Name -->
             <div class="fields-row">
               <div class="form-field flex-1">
-                <label for="ra-email" class="field-label">Email</label>
+                <label for="ra-login" class="field-label">Логин</label>
                 <input
-                  id="ra-email"
-                  v-model="modeAForm.email"
-                  type="email"
+                  id="ra-login"
+                  v-model="form.login"
+                  type="text"
+                  placeholder="root"
+                  autocomplete="username"
+                  class="form-input"
+                  required
+                />
+                <span class="field-hint">Латиница, цифры, точка и дефис</span>
+              </div>
+
+              <div class="form-field flex-1">
+                <label for="ra-fullname" class="field-label">Полное имя</label>
+                <input
+                  id="ra-fullname"
+                  v-model="form.fullName"
+                  type="text"
+                  placeholder="Имя Фамилия"
+                  autocomplete="name"
                   class="form-input"
                   required
                 />
               </div>
-
-              <div class="form-field flex-1">
-                <label for="ra-phone" class="field-label">Телефон</label>
-                <div class="phone-input-group">
-                  <button type="button" class="country-prefix-btn" aria-label="Код страны: Казахстан, +7">
-                    <span>KZ +7</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </button>
-                  <input
-                    id="ra-phone"
-                    v-model="modeAForm.phone"
-                    type="tel"
-                    placeholder="700 000 00 00"
-                    class="form-input phone-field"
-                    required
-                  />
-                </div>
-              </div>
             </div>
 
-            <!-- Password with live strength criteria -->
+            <!-- Password -->
             <div class="form-field">
               <label for="ra-pass" class="field-label">Пароль</label>
               <div class="input-with-toggle">
                 <input
                   id="ra-pass"
-                  v-model="modeAForm.password"
+                  v-model="form.password"
                   :type="isPassShown ? 'text' : 'password'"
-                  class="form-input is-focused-demo"
+                  autocomplete="new-password"
+                  class="form-input"
                   required
                 />
                 <button
                   type="button"
                   class="toggle-btn"
+                  :aria-label="isPassShown ? 'Скрыть пароль' : 'Показать пароль'"
                   @click="isPassShown = !isPassShown"
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -229,7 +203,6 @@
                 </button>
               </div>
 
-              <!-- Strength Bars -->
               <div class="strength-meter-row">
                 <div class="strength-bars">
                   <span class="bar" :class="{ 'is-ok': passwordStrength >= 1 }" />
@@ -237,12 +210,9 @@
                   <span class="bar" :class="{ 'is-ok': passwordStrength >= 3 }" />
                   <span class="bar" :class="{ 'is-ok': passwordStrength >= 4 }" />
                 </div>
-                <span class="strength-label">
-                  Надёжность: {{ strengthText }}
-                </span>
+                <span class="strength-label">Надёжность: {{ strengthText }}</span>
               </div>
 
-              <!-- 4 Rule Checkmarks -->
               <ul class="password-rules-grid">
                 <li class="rule-item" :class="{ 'is-checked': ruleLen }">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" :stroke="ruleLen ? '#4CD137' : '#6F7A70'" stroke-width="2.4" stroke-linecap="round">
@@ -280,12 +250,13 @@
               <label for="ra-pass2" class="field-label">Повторите пароль</label>
               <input
                 id="ra-pass2"
-                v-model="modeAForm.confirmPass"
+                v-model="form.confirmPass"
                 :type="isPassShown ? 'text' : 'password'"
+                autocomplete="new-password"
                 class="form-input"
                 required
               />
-              <span v-if="modeAForm.password && modeAForm.password === modeAForm.confirmPass" class="match-badge">
+              <span v-if="form.password && form.password === form.confirmPass" class="match-badge">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
                   <path d="M5 12l5 5 9-10" />
                 </svg>
@@ -297,111 +268,19 @@
               <button type="button" class="action-btn-secondary" @click="currentStep = 2">
                 Назад
               </button>
-              <button type="submit" class="action-btn-primary" :disabled="isSubmitting">
+              <button
+                type="submit"
+                class="action-btn-primary"
+                :disabled="isSubmitting || !canSubmit"
+              >
                 <span>{{ isSubmitting ? 'Создание…' : 'Создать Root Admin' }}</span>
-              </button>
-            </footer>
-          </form>
-        </div>
-
-        <!-- Mode B: Подключение через Keycloak -->
-        <div v-else class="form-wrapper">
-          <div class="title-group">
-            <h1 class="step-title">Подключите Root Admin</h1>
-            <p class="step-paragraph">
-              Аккаунты этой установки хранятся во внешней системе учётных записей. OpenKoqis не создаёт новый аккаунт, а подключает существующий.
-            </p>
-          </div>
-
-          <form class="step-form" @submit.prevent="submitRootAdmin">
-            <div class="form-field">
-              <label for="rb-login" class="field-label">Логин во внешней системе</label>
-              <div class="input-with-icon">
-                <input
-                  id="rb-login"
-                  v-model="modeBForm.login"
-                  type="text"
-                  class="form-input is-success"
-                  required
-                />
-                <svg class="field-check-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="2.4" stroke-linecap="round">
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-              </div>
-
-              <!-- Found User Card -->
-              <div class="found-user-card">
-                <span class="user-avatar-initials">AC</span>
-                <div class="user-info-text">
-                  <strong class="user-id-name">{{ modeBForm.login }}</strong>
-                  <span class="user-id-status">Найден во внешней системе учётных записей (Keycloak)</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- External Password Notice -->
-            <div class="keycloak-notice-card">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9B2AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="10" width="16" height="11" rx="2.5" />
-                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-              </svg>
-              <p class="notice-desc">
-                Пароль управляется в системе учётных записей вашей организации. Здесь его задавать не нужно.
-              </p>
-            </div>
-
-            <!-- Contact info -->
-            <div class="section-subheading">
-              <span class="subheading-title">Контактные данные</span>
-              <span class="subheading-desc">Их можно использовать для входа и восстановления доступа.</span>
-            </div>
-
-            <div class="fields-row">
-              <div class="form-field flex-1">
-                <label for="rb-email" class="field-label">Email</label>
-                <input
-                  id="rb-email"
-                  v-model="modeBForm.email"
-                  type="email"
-                  class="form-input"
-                  required
-                />
-              </div>
-
-              <div class="form-field flex-1">
-                <label for="rb-phone" class="field-label">Телефон</label>
-                <div class="phone-input-group">
-                  <button type="button" class="country-prefix-btn">
-                    <span>KZ +7</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </button>
-                  <input
-                    id="rb-phone"
-                    v-model="modeBForm.phone"
-                    type="tel"
-                    placeholder="700 000 00 00"
-                    class="form-input phone-field"
-                    required
-                  />
-                </div>
-              </div>
-            </div>
-
-            <footer class="wizard-footer">
-              <button type="button" class="action-btn-secondary" @click="currentStep = 2">
-                Назад
-              </button>
-              <button type="submit" class="action-btn-primary" :disabled="isSubmitting">
-                <span>{{ isSubmitting ? 'Подключение…' : 'Подключить Root Admin' }}</span>
               </button>
             </footer>
           </form>
         </div>
       </section>
 
-      <!-- ================= STEP 4: DONE ================= -->
+      <!-- STEP 4: DONE -->
       <section v-else-if="currentStep === 4" class="step-content anim-fade">
         <div class="success-icon-badge" aria-hidden="true">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#08130A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
@@ -411,27 +290,27 @@
 
         <h1 class="step-title">Root Admin создан</h1>
         <p class="step-paragraph">
-          Установка готова к работе. Что сделать дальше:
+          Установка готова к работе. Вы автоматически вошли в систему.
         </p>
 
         <ol class="next-steps-list">
           <li class="next-step-item">
             <span class="step-num">1</span>
-            <span>Создайте администратора для повседневной работы</span>
+            <span>Создайте роли и пользователей для повседневной работы</span>
           </li>
           <li class="next-step-item">
             <span class="step-num">2</span>
-            <span>Добавьте первые контейнеры с датчиками</span>
+            <span>Подключите контейнеры и датчики</span>
           </li>
           <li class="next-step-item">
             <span class="step-num">3</span>
-            <span>Добавьте мусоровозы, чтобы TruckBrain строил маршруты</span>
+            <span>Перейдите в панель мониторинга</span>
           </li>
         </ol>
 
         <footer class="wizard-footer">
-          <NuxtLink to="/login" class="action-btn-primary">
-            <span>Перейти ко входу</span>
+          <NuxtLink to="/dashboard" class="action-btn-primary">
+            <span>Перейти в панель управления</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
@@ -444,33 +323,27 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useAuth } from '~/composables/useAuth'
+
+const { createRootAdmin } = useAuth()
 
 const currentStep = ref(1)
-const setupMode = ref<'mode_a' | 'mode_b'>('mode_a')
 const isPassShown = ref(false)
 const isSubmitting = ref(false)
+const errorMessage = ref<string | null>(null)
 
-// Mode A Form
-const modeAForm = ref({
-  login: 'root',
-  email: 'admin@example.com',
-  phone: '700 000 00 01',
-  password: 'Musor-Route-2026',
-  confirmPass: 'Musor-Route-2026'
+const form = ref({
+  setupToken: '',
+  login: '',
+  fullName: '',
+  password: '',
+  confirmPass: ''
 })
 
-// Mode B Form
-const modeBForm = ref({
-  login: 'admin.city',
-  email: 'admin.city@astana.gov.kz',
-  phone: '701 450 12 34'
-})
-
-// Live password strength calculations
-const ruleLen = computed(() => modeAForm.value.password.length >= 12)
-const ruleCase = computed(() => /[a-z]/.test(modeAForm.value.password) && /[A-Z]/.test(modeAForm.value.password))
-const ruleDigit = computed(() => /\d/.test(modeAForm.value.password))
-const ruleSpecial = computed(() => /[^a-zA-Z0-9]/.test(modeAForm.value.password))
+const ruleLen = computed(() => form.value.password.length >= 12)
+const ruleCase = computed(() => /[a-z]/.test(form.value.password) && /[A-Z]/.test(form.value.password))
+const ruleDigit = computed(() => /\d/.test(form.value.password))
+const ruleSpecial = computed(() => /[^a-zA-Z0-9]/.test(form.value.password))
 
 const passwordStrength = computed(() => {
   let score = 0
@@ -488,12 +361,37 @@ const strengthText = computed(() => {
   return 'слабая'
 })
 
-const submitRootAdmin = () => {
+const canSubmit = computed(() => {
+  return (
+    form.value.setupToken.trim().length > 0 &&
+    form.value.login.trim().length > 0 &&
+    form.value.fullName.trim().length > 0 &&
+    ruleLen.value &&
+    form.value.password === form.value.confirmPass
+  )
+})
+
+const submitRootAdmin = async () => {
+  errorMessage.value = null
+  if (form.value.password !== form.value.confirmPass) {
+    errorMessage.value = 'Пароли не совпадают.'
+    return
+  }
+
   isSubmitting.value = true
-  setTimeout(() => {
-    isSubmitting.value = false
+  try {
+    await createRootAdmin({
+      setupToken: form.value.setupToken.trim(),
+      login: form.value.login.trim(),
+      fullName: form.value.fullName.trim(),
+      password: form.value.password
+    })
     currentStep.value = 4
-  }, 600)
+  } catch (err: unknown) {
+    errorMessage.value = err instanceof Error ? err.message : 'Не удалось создать Root Admin.'
+  } finally {
+    isSubmitting.value = false
+  }
 }
 </script>
 
@@ -545,7 +443,6 @@ const submitRootAdmin = () => {
   color: #A9B2AA;
 }
 
-/* Step Indicator */
 .step-indicator {
   display: flex;
   flex-direction: column;
@@ -573,7 +470,6 @@ const submitRootAdmin = () => {
   background: #4CD137;
 }
 
-/* Step Content */
 .step-content {
   flex-grow: 1;
   display: flex;
@@ -603,28 +499,15 @@ const submitRootAdmin = () => {
   max-width: 520px;
 }
 
-.truckbrain-status-pill {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid #243026;
-  background: rgba(76, 209, 55, 0.08);
+.error-banner {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(201, 58, 43, 0.14);
+  border: 1px solid rgba(201, 58, 43, 0.4);
+  color: #FF8A7E;
   font-size: 14px;
-  color: #C3CBC4;
 }
 
-.pulse-indicator {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #4CD137;
-  animation: okBlink 2.4s ease-in-out infinite;
-}
-
-/* Features List (Step 2) */
 .root-features-list {
   margin: 0;
   padding: 0;
@@ -678,35 +561,6 @@ const submitRootAdmin = () => {
   color: #A9B2AA;
 }
 
-/* Mode Switcher Bar (Step 3) */
-.mode-select-bar {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: 12px;
-  background: rgba(14, 17, 15, 0.9);
-  border: 1px solid #1F2521;
-  gap: 4px;
-  align-self: flex-start;
-}
-
-.mode-select-btn {
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: none;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  background: transparent;
-  color: #A9B2AA;
-  transition: all 0.15s ease;
-}
-.mode-select-btn.is-active {
-  background: #1B2A1C;
-  color: #4CD137;
-  font-weight: 600;
-}
-
-/* Forms (Step 3) */
 .step-form {
   display: flex;
   flex-direction: column;
@@ -743,13 +597,9 @@ const submitRootAdmin = () => {
   outline: none;
   transition: all 0.15s ease;
 }
-.form-input:focus,
-.form-input.is-focused-demo {
+.form-input:focus {
   border-color: #4CD137;
   box-shadow: 0 0 0 4px rgba(76, 209, 55, 0.2);
-}
-.form-input.is-success {
-  border-color: #4CD137;
 }
 
 .fields-row {
@@ -761,33 +611,7 @@ const submitRootAdmin = () => {
   flex: 1 1 220px;
 }
 
-.phone-input-group {
-  display: flex;
-  gap: 8px;
-}
-
-.country-prefix-btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 52px;
-  padding: 0 12px;
-  border-radius: 12px;
-  border: 1px solid #2F3631;
-  background: #0E110F;
-  color: #F2F5F1;
-  font: 500 15px var(--font-sans);
-  cursor: pointer;
-}
-
-.phone-field {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.input-with-toggle,
-.input-with-icon {
+.input-with-toggle {
   position: relative;
 }
 
@@ -807,13 +631,6 @@ const submitRootAdmin = () => {
   cursor: pointer;
 }
 
-.field-check-icon {
-  position: absolute;
-  right: 16px;
-  top: 16px;
-}
-
-/* Password Strength & Rules */
 .strength-meter-row {
   display: flex;
   align-items: center;
@@ -872,80 +689,6 @@ const submitRootAdmin = () => {
   color: #7FE06C;
 }
 
-/* Keycloak Card (Mode B) */
-.found-user-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: rgba(76, 209, 55, 0.08);
-  border: 1px solid #243026;
-}
-
-.user-avatar-initials {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #1B2A1C;
-  color: #7FE06C;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.user-info-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.user-id-name {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.user-id-status {
-  font-size: 13px;
-  color: #A9B2AA;
-}
-
-.keycloak-notice-card {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  padding: 16px;
-  border-radius: 12px;
-  background: rgba(14, 17, 15, 0.8);
-  border: 1px solid #1F2521;
-}
-
-.notice-desc {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.55;
-  color: #C3CBC4;
-}
-
-.section-subheading {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.subheading-title {
-  font-size: 15px;
-  font-weight: 600;
-}
-.subheading-desc {
-  font-size: 13px;
-  color: #8F998F;
-}
-
-/* Step 4 (Done) */
 .success-icon-badge {
   width: 72px;
   height: 72px;
@@ -992,7 +735,6 @@ const submitRootAdmin = () => {
   font-size: 13px;
 }
 
-/* Footer & Buttons */
 .wizard-footer {
   display: flex;
   gap: 12px;

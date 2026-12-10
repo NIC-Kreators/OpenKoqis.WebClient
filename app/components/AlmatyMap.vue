@@ -92,17 +92,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from 'vue'
-import type { Container } from '~/types/waste'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import type { Container, WasteRoute } from '~/types/waste'
 
 const props = withDefaults(
   defineProps<{
     containers: Container[]
+    route?: WasteRoute | null
     selectedBin?: Container | null
     dark?: boolean
     manualDetourBinIds?: string[]
   }>(),
   {
+    route: null,
     selectedBin: null,
     dark: true,
     manualDetourBinIds: () => []
@@ -125,14 +127,13 @@ let markersLayer: any = null
 let routePolylineLayer: any = null
 let depotMarker: any = null
 
-const districts = [
-  { id: 'all', name: 'Все районы' },
-  { id: 'Медеуский район', name: 'Медеуский' },
-  { id: 'Бостандыкский район', name: 'Бостандыкский' },
-  { id: 'Алмалинский район', name: 'Алмалинский' },
-  { id: 'Ауэзовский район', name: 'Ауэзовский' },
-  { id: 'Жетысуский район', name: 'Жетысуский' }
-]
+const districts = computed(() => {
+  const unique = Array.from(new Set(props.containers.map(c => c.district))).sort()
+  return [
+    { id: 'all', name: 'Все районы' },
+    ...unique.map(d => ({ id: d, name: d.replace(' район', '') }))
+  ]
+})
 
 const isDistrictActive = (distId: string) => {
   if (distId === 'all') {
@@ -152,7 +153,7 @@ const toggleDistrict = (distId: string) => {
       selectedDistricts.value = next.length > 0 ? next : ['all']
     } else {
       selectedDistricts.value.push(distId)
-      const realDistricts = districts.filter(d => d.id !== 'all').map(d => d.id)
+      const realDistricts = districts.value.filter(d => d.id !== 'all').map(d => d.id)
       if (realDistricts.every(d => selectedDistricts.value.includes(d))) {
         selectedDistricts.value = ['all']
       }
@@ -245,8 +246,15 @@ const switchTileLayer = (mode: 'dark' | 'standard' | 'topo') => {
 
 const addDepotMarker = () => {
   if (!mapInstance || !L) return
+  if (depotMarker) {
+    mapInstance.removeLayer(depotMarker)
+    depotMarker = null
+  }
 
-  const depotCoords = [43.2750, 76.8850] // Автобаза «Тартып»
+  const depot = props.route?.truck.depot
+  if (!depot) return
+
+  const depotCoords: [number, number] = [depot.lat, depot.lon]
   const depotIcon = L.divIcon({
     className: 'custom-depot-icon',
     html: `
@@ -257,15 +265,15 @@ const addDepotMarker = () => {
           <circle cx="5.5" cy="18.5" r="2.5" />
           <circle cx="18.5" cy="18.5" r="2.5" />
         </svg>
-        <span class="depot-label">Депо «Тартып»</span>
+        <span class="depot-label">Депо</span>
       </div>
     `,
-    iconSize: [120, 36],
-    iconAnchor: [60, 18]
+    iconSize: [100, 36],
+    iconAnchor: [50, 18]
   })
 
   depotMarker = L.marker(depotCoords, { icon: depotIcon })
-    .bindPopup('<b>Автобаза мусоровозов «Тартып»</b><br>Точка старта и финиша маршрутов CVRP<br>Алматы, пр. Рыскулова 57')
+    .bindPopup(`<b>${depot.name}</b><br>Точка старта и финиша маршрута`)
     .addTo(mapInstance)
 }
 
@@ -281,8 +289,8 @@ const renderMarkers = () => {
   filtered.forEach(bin => {
     let colorClass = 'pin-normal'
     if (bin.status === 'Cleaning') colorClass = 'pin-cleaning'
-    else if (bin.currentFillPct >= 85) colorClass = 'pin-critical'
-    else if (bin.currentFillPct >= 60) colorClass = 'pin-warning'
+    else if (bin.fillLevelPct >= 85) colorClass = 'pin-critical'
+    else if (bin.fillLevelPct >= 60) colorClass = 'pin-warning'
 
     const isSel = props.selectedBin?.id === bin.id
     const isDetour = props.manualDetourBinIds?.includes(bin.id)
@@ -291,7 +299,7 @@ const renderMarkers = () => {
       <div class="osm-bin-pin ${colorClass} ${isSel ? 'is-selected' : ''} ${isDetour ? 'is-detour-stop' : ''}">
         <div class="pin-ring"></div>
         <div class="pin-core">
-          <span class="pin-val">${bin.currentFillPct}%</span>
+          <span class="pin-val">${bin.fillLevelPct}%</span>
         </div>
         <div class="pin-sub-tag">${bin.name}${isDetour ? ' (Заезд)' : ''}</div>
       </div>
@@ -316,47 +324,14 @@ const renderMarkers = () => {
         <span>${bin.address}</span><br>
         <span>Район: ${bin.district}</span><br>
         <div style="margin-top: 6px; font-weight: 600">
-          Заполнение: <span style="color: ${bin.currentFillPct >= 85 ? '#C93A2B' : '#2F7A22'}">${bin.currentFillPct}%</span> (${bin.currentDistCm} см)
+          Заполнение: <span style="color: ${bin.fillLevelPct >= 85 ? '#C93A2B' : '#2F7A22'}">${bin.fillLevelPct}%</span>
         </div>
         <div>Статус: <b>${bin.status}</b></div>
-        <div style="font-size: 11px; color: #666; margin-top: 4px">ESP32: ${bin.sensor.deviceId.slice(0, 16)}…</div>
       </div>
     `)
 
     markersLayer.addLayer(marker)
   })
-}
-
-function solveTspOrder(
-  start: [number, number],
-  points: Array<{ lat: number; lon: number; bin: Container }>
-): Array<{ lat: number; lon: number; bin: Container }> {
-  if (points.length <= 1) return points
-  const remaining = [...points]
-  const ordered: Array<{ lat: number; lon: number; bin: Container }> = []
-  let currLat = start[0]
-  let currLon = start[1]
-
-  while (remaining.length > 0) {
-    let bestIdx = 0
-    let bestDist = Infinity
-    for (let i = 0; i < remaining.length; i++) {
-      const p = remaining[i]
-      if (!p) continue
-      const dist = Math.hypot(p.lat - currLat, p.lon - currLon)
-      if (dist < bestDist) {
-        bestDist = dist
-        bestIdx = i
-      }
-    }
-    const nextPoint = remaining.splice(bestIdx, 1)[0]
-    if (nextPoint) {
-      ordered.push(nextPoint)
-      currLat = nextPoint.lat
-      currLon = nextPoint.lon
-    }
-  }
-  return ordered
 }
 
 const drawRoute = () => {
@@ -367,31 +342,20 @@ const drawRoute = () => {
     routePolylineLayer = null
   }
 
-  const visibleContainers = selectedDistricts.value.includes('all')
-    ? props.containers
-    : props.containers.filter(c => selectedDistricts.value.includes(c.district))
+  if (!props.route || props.route.stops.length === 0) return
 
-  // Route candidates: ONLY containers with >= 60% OR explicitly requested via manualDetourBinIds
-  const candidates = visibleContainers.filter(
-    c => c.currentFillPct >= 60 || (props.manualDetourBinIds && props.manualDetourBinIds.includes(c.id))
-  )
+  const visibleStops = selectedDistricts.value.includes('all')
+    ? props.route.stops
+    : props.route.stops.filter(s => selectedDistricts.value.includes(s.district))
 
-  // If no containers need pickup, route polyline is NOT drawn at all!
-  if (candidates.length === 0) return
+  if (visibleStops.length === 0) return
 
-  const depotCoords: [number, number] = [43.2750, 76.8850] // Автобаза «Тартып»
-
-  const candidatePoints = candidates.map(c => ({
-    lat: c.lat,
-    lon: c.lon,
-    bin: c
-  }))
-
-  const orderedPoints = solveTspOrder(depotCoords, candidatePoints)
+  const depot = props.route.truck.depot
+  const depotCoords: [number, number] = [depot.lat, depot.lon]
 
   const latLngs: Array<[number, number]> = [
     depotCoords,
-    ...orderedPoints.map(p => [p.lat, p.lon] as [number, number]),
+    ...visibleStops.map(s => [s.lat, s.lon] as [number, number]),
     depotCoords
   ]
 
@@ -406,11 +370,11 @@ const drawRoute = () => {
   }).addTo(mapInstance)
 
   const districtNames = selectedDistricts.value.includes('all')
-    ? 'Все районы Алматы'
+    ? 'Все районы'
     : selectedDistricts.value.map(d => d.replace(' район', '')).join(', ')
 
   routePolylineLayer.bindTooltip(
-    `<b>Трасса CVRP (${districtNames}):</b><br>Точек: ${orderedPoints.length} баков + Депо «Тартып»`,
+    `<b>Маршрут (${districtNames}):</b><br>Точек: ${visibleStops.length} · ${props.route.distanceKm} км`,
     { sticky: true }
   )
 }
@@ -453,6 +417,17 @@ watch(
       drawRoute()
     }
   }
+)
+
+watch(
+  () => props.route,
+  () => {
+    addDepotMarker()
+    if (showRoutePolyline.value) {
+      drawRoute()
+    }
+  },
+  { deep: true }
 )
 
 watch(
