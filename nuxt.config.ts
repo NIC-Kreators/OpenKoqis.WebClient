@@ -6,7 +6,8 @@ export default defineNuxtConfig({
     public: {
       apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:5000',
       useMockApi: process.env.NUXT_PUBLIC_USE_MOCK_API !== 'false',
-      mockRootConfigured: process.env.NUXT_PUBLIC_MOCK_ROOT_CONFIGURED !== 'false'
+      mockRootConfigured: process.env.NUXT_PUBLIC_MOCK_ROOT_CONFIGURED !== 'false',
+      mockRootMode: process.env.NUXT_PUBLIC_MOCK_ROOT_MODE || 'CreateLocal'
     }
   },
   app: {

@@ -15,8 +15,10 @@ export function useApi(): IOpenKoqisApi {
   const useMock = Boolean(config.public.useMockApi)
 
   if (useMock) {
+    const mode = config.public.mockRootMode === 'LinkExternal' ? 'LinkExternal' : 'CreateLocal'
     apiInstance = new MockOpenKoqisApi({
-      initialRootConfigured: Boolean(config.public.mockRootConfigured)
+      initialRootConfigured: Boolean(config.public.mockRootConfigured),
+      rootAdminMode: mode
     })
   } else {
     apiInstance = new HttpOpenKoqisApi({

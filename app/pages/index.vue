@@ -1,38 +1,68 @@
 <template>
-  <div class="index-redirect">
-    <div class="redirect-card">
-      <OpenKoqisLogo :dark="true" :size="32" />
-      <div class="redirect-text">
-        <span>Загрузка OpenKoqis…</span>
-      </div>
+  <div class="loading-page">
+    <TruckBackdrop mode="video" :dim="1" @video-ended="proceed" />
+
+    <div class="loading-brand">
+      <OpenKoqisLogo :dark="true" :size="34" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// Redirects are handled by app/middleware/auth-setup.global.ts
+import { onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuth } from '~/composables/useAuth'
+
+const router = useRouter()
+const { authOptions, isAuthenticated } = useAuth()
+
+let redirected = false
+let fallbackTimer: ReturnType<typeof setTimeout> | null = null
+
+const proceed = () => {
+  if (redirected) return
+  redirected = true
+  if (fallbackTimer) {
+    clearTimeout(fallbackTimer)
+    fallbackTimer = null
+  }
+
+  if (!authOptions.value.rootAdmin.isConfigured) {
+    void router.replace('/setup/root-admin')
+    return
+  }
+  void router.replace(isAuthenticated.value ? '/dashboard' : '/login')
+}
+
+onMounted(() => {
+  if (!import.meta.client) return
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  fallbackTimer = setTimeout(proceed, reducedMotion ? 600 : 3600)
+})
+
+onUnmounted(() => {
+  if (fallbackTimer) clearTimeout(fallbackTimer)
+})
 </script>
 
 <style scoped>
-.index-redirect {
+.loading-page {
+  position: relative;
+  width: 100%;
   min-height: 100vh;
   background: #050605;
-  color: #F2F5F1;
+  overflow: hidden;
+}
+
+.loading-brand {
+  position: absolute;
+  top: 14%;
+  left: 0;
+  right: 0;
+  z-index: 2;
   display: flex;
-  align-items: center;
   justify-content: center;
-  font-family: var(--font-sans);
-}
-
-.redirect-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-}
-
-.redirect-text {
-  font-size: 15px;
-  color: #A9B2AA;
+  opacity: 0;
+  animation: okFade 0.8s ease-out 0.7s forwards;
 }
 </style>
