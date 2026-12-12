@@ -766,6 +766,123 @@
     .frame.is-light .divider::after { background: #E4E8E5; }
     .frame.is-light .link-accent { color: #227818; }
 
+    /* Anti-Password Shaming & Invite Setup */
+    .rec-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(7, 18, 9, 0.18);
+      color: #071209;
+      margin-left: 4px;
+    }
+    .shame-link {
+      border: none;
+      background: transparent;
+      color: var(--dark-subtle);
+      font: 500 12.5px var(--font-sans);
+      cursor: pointer;
+      padding: 6px;
+      align-self: center;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.15s ease;
+    }
+    .shame-link:hover { color: #FF8A7E; }
+    .frame.is-light .shame-link { color: #7C857E; }
+    .frame.is-light .shame-link:hover { color: #B91C1C; }
+
+    .shame-alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(242, 169, 59, 0.12);
+      border: 1px solid rgba(242, 169, 59, 0.38);
+      color: #FCD34D;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .frame.is-light .shame-alert {
+      background: #FFFBEB;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+
+    .auth-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: rgba(5, 6, 5, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .auth-modal-backdrop.open { display: flex; }
+    .auth-modal-box {
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      border-radius: 18px;
+      background: #111513;
+      border: 1px solid rgba(242, 169, 59, 0.4);
+      color: var(--dark-text);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .frame.is-light .auth-modal-box {
+      background: #FFFFFF;
+      color: #111612;
+      border-color: #F59E0B;
+    }
+    .auth-modal-title {
+      margin: 0;
+      font-family: var(--font-brand);
+      font-size: 17px;
+      line-height: 1.3;
+    }
+    .auth-modal-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--dark-text-2);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .frame.is-light .auth-modal-list { color: #3E4840; }
+    .shame-check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .shame-check input { width: 16px; height: 16px; accent-color: var(--danger); }
+
+    .pw-rules {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      font-size: 11.5px;
+      color: var(--dark-muted);
+    }
+    .pw-rule {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pw-rule.met { color: var(--green-light); }
+    .pw-match-err { font-size: 12px; color: #FF8A7E; }
+    .pw-match-ok { font-size: 12px; color: var(--green-light); }
+
     /* OTP Board */
     .otp-grid {
       display: grid;
@@ -838,8 +955,10 @@
       <a href="#ra-3b">Root · 3B</a>
       <a href="#ra-4">Root · 4</a>
       <a href="#login">Вход</a>
-      <a href="#sms">SMS-код</a>
+      <a href="#email-code">Email-код</a>
+      <a href="#invite-setup">Приглашение</a>
       <a href="#components">UI-кит</a>
+      <a href="./user-management.html" style="font-weight:600;color:#216616">Пользователи →</a>
     </div>
   </nav>
 
@@ -993,14 +1112,14 @@
     </section>
 
     <!-- ================================================================
-         4. ROOT ADMIN · 3 РЕЖИМ А (СОЗДАЁМ + ТОКЕН ИНИЦИАЛИЗАЦИИ)
+         4. ROOT ADMIN · 3 РЕЖИМ А (СОЗДАЁМ БЕЗ ПАРОЛЯ → ИНВАЙТ / PASSKEY)
          ================================================================ -->
     <section class="board" id="ra-3a">
       <div class="board-head">
         <h2 class="board-title">4. Root Admin · 3 Режим А (создаём новый аккаунт)</h2>
-        <span class="board-note">Токен инициализации + минималистичные floating-label инпуты</span>
+        <span class="board-note">Без пароля — сервер создаёт Root Admin и возвращает инвайт для настройки Passkey / способа входа на следующем шаге</span>
       </div>
-      <div class="frame frame-tall">
+      <div class="frame frame-900">
         <div class="truck-slot" data-placement="right" data-dim="0.9"></div>
         <div class="wizard-scrim"></div>
         <main class="wizard-main">
@@ -1022,7 +1141,7 @@
           <section class="wizard-body">
             <div>
               <h1 class="h1-brand" style="margin-bottom:8px">Создайте Root Admin</h1>
-              <p class="lead-p">Введите токен инициализации сервера и данные нового аккаунта.</p>
+              <p class="lead-p">Введите токен инициализации и данные аккаунта. Способ входа (Passkey или другой) вы настроите на следующем шаге.</p>
             </div>
 
             <form class="form-stack" style="max-width:460px" onsubmit="event.preventDefault()">
@@ -1041,42 +1160,22 @@
                 <div class="form-col">
                   <div class="af-field">
                     <input id="ra-name" class="af-input" type="text" placeholder=" " autocomplete="name" />
-                    <label class="af-label" for="ra-name">Имя</label>
+                    <label class="af-label" for="ra-name">Полное имя</label>
                   </div>
                 </div>
               </div>
 
-              <div class="form-col">
-                <div class="af-field">
-                  <input id="ra-pass" class="af-input has-right" type="password" placeholder=" " value="OpenKoqis#2026" autocomplete="new-password" />
-                  <label class="af-label" for="ra-pass">Пароль</label>
-                  <button type="button" class="af-eye" data-toggle-pass="ra-pass" aria-label="Показать пароль"></button>
-                </div>
-                <div class="strength-bar-wrap">
-                  <div class="strength-bars">
-                    <span class="s-bar ok"></span>
-                    <span class="s-bar ok"></span>
-                    <span class="s-bar ok"></span>
-                    <span class="s-bar ok"></span>
-                  </div>
-                  <span class="af-hint">Отличный пароль</span>
-                </div>
-              </div>
-
-              <div class="form-col">
-                <div class="af-field">
-                  <input id="ra-pass2" class="af-input" type="password" placeholder=" " value="OpenKoqis#2026" autocomplete="new-password" />
-                  <label class="af-label" for="ra-pass2">Повторите пароль</label>
-                </div>
-                <span class="af-ok">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5 9-10" /></svg>
-                  Пароли совпадают
-                </span>
+              <div class="af-field">
+                <input id="ra-email" class="af-input" type="email" placeholder=" " autocomplete="email" />
+                <label class="af-label" for="ra-email">Email (необязательно)</label>
               </div>
 
               <div class="btn-row">
                 <a href="#ra-2" class="btn-secondary">Назад</a>
-                <a href="#ra-4" class="btn-primary">Создать Root Admin</a>
+                <a href="#invite-setup" class="btn-primary">
+                  <span>Создать и настроить вход</span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </a>
               </div>
             </form>
           </section>
@@ -1200,30 +1299,31 @@
     </section>
 
     <!-- ================================================================
-         7. ВХОД — ГИБКАЯ КОНФИГУРАЦИЯ AUTH (DEFAULT: GOOGLE + APPLE + PASSKEYS)
+         7. ВХОД — PASSKEY-FIRST + АНТИ-ПАРОЛЬНЫЙ UX (GET /api/v1/auth/methods)
          ================================================================ -->
     <section class="board" id="login">
       <div class="board-head">
-        <h2 class="board-title">7. Вход — гибкие способы авторизации</h2>
-        <span class="board-note">По умолчанию: Google, Apple и Passkeys. Переключайте методы, чтобы проверить любую конфигурацию.</span>
+        <h2 class="board-title">7. Вход — Passkey-first и гибкие способы авторизации</h2>
+        <span class="board-note">Если пароль не единственный способ входа, он спрятан за предупреждением и отговаривающей модалкой. В режиме «Только пароль» — обычный вход без предупреждений.</span>
       </div>
 
       <div class="auth-toolbar">
         <div class="auth-toolbar-row">
           <span class="toolbar-label">Пресеты:</span>
-          <button type="button" class="preset-btn active" data-preset="default">По умолчанию (Google + Apple + Passkeys)</button>
-          <button type="button" class="preset-btn" data-preset="oauth-only">Только OAuth</button>
-          <button type="button" class="preset-btn" data-preset="passkey-only">Только Passkeys</button>
+          <button type="button" class="preset-btn active" data-preset="default">Passkey + Пароль + Email-код</button>
+          <button type="button" class="preset-btn" data-preset="passkey-oauth">Passkey + Google + Apple</button>
+          <button type="button" class="preset-btn" data-preset="sso-only">Только корп. SSO</button>
           <button type="button" class="preset-btn" data-preset="password-only">Только пароль</button>
-          <button type="button" class="preset-btn" data-preset="all">Все методы</button>
+          <button type="button" class="preset-btn" data-preset="passkey-only">Только Passkey</button>
         </div>
         <div class="auth-toolbar-row">
           <span class="toolbar-label">Включено:</span>
-          <button type="button" class="toggle-chip on" data-auth-toggle="passkeys"><span class="dot"></span>Passkeys</button>
-          <button type="button" class="toggle-chip on" data-auth-toggle="google"><span class="dot"></span>Google</button>
-          <button type="button" class="toggle-chip on" data-auth-toggle="apple"><span class="dot"></span>Apple</button>
-          <button type="button" class="toggle-chip" data-auth-toggle="password"><span class="dot"></span>Пароль</button>
-          <button type="button" class="toggle-chip" data-auth-toggle="sms"><span class="dot"></span>SMS-код</button>
+          <button type="button" class="toggle-chip on" data-auth-toggle="passkeys"><span class="dot"></span>Passkey</button>
+          <button type="button" class="toggle-chip on" data-auth-toggle="password"><span class="dot"></span>Пароль</button>
+          <button type="button" class="toggle-chip on" data-auth-toggle="emailCode"><span class="dot"></span>Email-код</button>
+          <button type="button" class="toggle-chip" data-auth-toggle="google"><span class="dot"></span>Google</button>
+          <button type="button" class="toggle-chip" data-auth-toggle="apple"><span class="dot"></span>Apple</button>
+          <button type="button" class="toggle-chip" data-auth-toggle="corpSso"><span class="dot"></span>Корп. SSO</button>
           <span style="flex:1"></span>
           <button type="button" class="toggle-chip" id="login-theme-toggle"><span class="dot"></span>Светлая тема</button>
         </div>
@@ -1234,15 +1334,36 @@
         <main class="login-stage">
           <div class="login-card" id="login-card-root"></div>
         </main>
+
+        <!-- Anti-password modal inside login frame -->
+        <div class="auth-modal-backdrop" id="login-shame-modal">
+          <div class="auth-modal-box">
+            <h3 class="auth-modal-title">⚠️ Вы правда хотите входить по паролю?</h3>
+            <ul class="auth-modal-list">
+              <li>Пароли легко украсть через фишинг и утечки.</li>
+              <li>Passkey (Touch ID / Face ID) работает за 1 секунду и никогда не утекает.</li>
+              <li>Вы можете удалить пароль в разделе «Вход и безопасность» сразу после входа.</li>
+            </ul>
+            <label class="shame-check">
+              <input type="checkbox" id="login-shame-cb" />
+              <span>Я понимаю риски и всё равно хочу ввести пароль</span>
+            </label>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+              <button type="button" class="btn-primary full" id="login-shame-use-pk">Войти через Passkey (Рекомендуется)</button>
+              <button type="button" class="shame-link" id="login-shame-proceed" disabled>Всё равно страдать с паролем</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ================================================================
-         8. КОД ИЗ SMS
+         8. ВХОД ПО КОДУ ИЗ EMAIL (2-STEP)
          ================================================================ -->
-    <section class="board" id="sms">
+    <section class="board" id="email-code">
       <div class="board-head">
-        <h2 class="board-title">8. Код из SMS</h2>
+        <h2 class="board-title">8. Вход по коду из Email</h2>
+        <span class="board-note">2-шаговый вход по одноразовому коду на почту (без пароля)</span>
       </div>
       <div class="frame frame-900">
         <div class="truck-slot" data-placement="center" data-dim="0.35"></div>
@@ -1253,8 +1374,8 @@
               Назад
             </a>
             <div>
-              <h1 class="login-title" style="text-align:left;margin-bottom:6px">Введите код</h1>
-              <p style="margin:0;font-size:14.5px;line-height:1.5;color:#A9B2AA">Отправили 6-значный код на +7 *** *** 12 34</p>
+              <h1 class="login-title" style="text-align:left;margin-bottom:6px">Проверьте почту</h1>
+              <p style="margin:0;font-size:14.5px;line-height:1.5;color:#A9B2AA">Отправили 6-значный код на <strong>b***@openkoqis.kz</strong></p>
             </div>
 
             <div class="form-col">
@@ -1266,13 +1387,47 @@
                 <input class="otp-cell" inputmode="numeric" maxlength="1" value="" aria-label="Цифра 5" />
                 <input class="otp-cell" inputmode="numeric" maxlength="1" value="" aria-label="Цифра 6" />
               </div>
-              <span class="af-hint">Повторная отправка через 0:40</span>
+              <span class="af-hint">Отправить повторно через 0:40</span>
             </div>
 
-            <button type="submit" class="btn-primary full">Подтвердить</button>
-            <a href="#sms" class="link-accent" style="align-self:center">Отправить код на email</a>
+            <button type="submit" class="btn-primary full">Подтвердить и войти</button>
           </form>
         </main>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         9. ПРИГЛАШЕНИЕ И ПЕРВИЧНАЯ НАСТРОЙКА ВХОДА (INVITE SETUP)
+         ================================================================ -->
+    <section class="board" id="invite-setup">
+      <div class="board-head">
+        <h2 class="board-title">9. Приглашение и первичная настройка входа</h2>
+        <span class="board-note">Администратор никогда не задаёт пароль — сотрудник открывает ссылку-приглашение и настраивает Passkey (рекомендуется) или пароль</span>
+      </div>
+      <div class="frame frame-900" id="invite-frame">
+        <div class="truck-slot" data-placement="center" data-dim="0.35"></div>
+        <main class="login-stage">
+          <div class="login-card" id="invite-card-root"></div>
+        </main>
+
+        <!-- Anti-password modal inside invite frame -->
+        <div class="auth-modal-backdrop" id="invite-shame-modal">
+          <div class="auth-modal-box">
+            <h3 class="auth-modal-title">⚠️ Зачем пароль в 2026 году?</h3>
+            <ul class="auth-modal-list">
+              <li>Passkey настраивается одним касанием Touch ID / Face ID.</li>
+              <li>Пароль придётся запоминать, а ещё его могут украсть злоумышленники.</li>
+            </ul>
+            <label class="shame-check">
+              <input type="checkbox" id="invite-shame-cb" />
+              <span>Я понимаю, что пароль менее безопасен, чем Passkey</span>
+            </label>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+              <button type="button" class="btn-primary full" id="invite-shame-use-pk">Настроить Passkey (Рекомендуется)</button>
+              <button type="button" class="shame-link" id="invite-shame-proceed" disabled>Всё равно задать пароль</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1571,23 +1726,25 @@
     });
 
     /* =====================================================================
-       FLEXIBLE LOGIN BOARD
+       FLEXIBLE LOGIN BOARD (PASSKEY-FIRST + ANTI-PASSWORD SHAMING)
        ===================================================================== */
     const authState = {
       passkeys: true,
-      google: true,
-      apple: true,
-      password: false,
-      sms: false,
-      light: false
+      password: true,
+      emailCode: true,
+      google: false,
+      apple: false,
+      corpSso: false,
+      light: false,
+      passwordUnlocked: false
     };
 
     const PRESETS = {
-      default: { passkeys: true, google: true, apple: true, password: false, sms: false },
-      'oauth-only': { passkeys: false, google: true, apple: true, password: false, sms: false },
-      'passkey-only': { passkeys: true, google: false, apple: false, password: false, sms: false },
-      'password-only': { passkeys: false, google: false, apple: false, password: true, sms: false },
-      all: { passkeys: true, google: true, apple: true, password: true, sms: true }
+      default: { passkeys: true, password: true, emailCode: true, google: false, apple: false, corpSso: false },
+      'passkey-oauth': { passkeys: true, password: false, emailCode: false, google: true, apple: true, corpSso: false },
+      'sso-only': { passkeys: false, password: false, emailCode: false, google: false, apple: false, corpSso: true },
+      'password-only': { passkeys: false, password: true, emailCode: false, google: false, apple: false, corpSso: false },
+      'passkey-only': { passkeys: true, password: false, emailCode: false, google: false, apple: false, corpSso: false }
     };
 
     function renderLoginCard() {
@@ -1595,15 +1752,17 @@
       frame.classList.toggle('is-light', authState.light);
 
       const root = document.getElementById('login-card-root');
-      const hasOAuth = authState.google || authState.apple;
-      const hasPrimaryForm = authState.password || (authState.sms && !authState.password);
-      const anyEnabled = authState.passkeys || hasOAuth || authState.password || authState.sms;
+      const hasOAuth = authState.google || authState.apple || authState.corpSso;
+      const passwordIsOnly = authState.password && !authState.passkeys && !authState.emailCode && !hasOAuth;
+      const anyEnabled = authState.passkeys || hasOAuth || authState.password || authState.emailCode;
 
       let subtitle = '';
       if (!anyEnabled) {
         subtitle = 'Нет активных способов входа';
-      } else if (!authState.password && !authState.sms && authState.passkeys && !hasOAuth) {
+      } else if (authState.passkeys && !authState.password && !authState.emailCode && !hasOAuth) {
         subtitle = 'Touch ID, Face ID или ключ безопасности';
+      } else if (authState.corpSso && !authState.passkeys && !authState.password && !authState.emailCode && !authState.google && !authState.apple) {
+        subtitle = 'Единый вход вашей организации';
       }
 
       let html = `
@@ -1620,54 +1779,28 @@
         return;
       }
 
-      if (authState.password) {
-        html += `
-          <form class="form-stack" onsubmit="event.preventDefault()">
-            <div class="af-field">
-              <input id="li-id" class="af-input" type="text" placeholder=" " autocomplete="username" />
-              <label class="af-label" for="li-id">Email, телефон или логин</label>
-            </div>
-            <div class="af-field">
-              <input id="li-pass" class="af-input has-right" type="password" placeholder=" " autocomplete="current-password" />
-              <label class="af-label" for="li-pass">Пароль</label>
-              <button type="button" class="af-eye" data-toggle-pass="li-pass" aria-label="Показать пароль">${ICONS.eye}</button>
-            </div>
-            <button type="submit" class="btn-primary full">Войти</button>
-            <a href="#sms" class="link-accent" style="align-self:center">Забыли пароль?</a>
-          </form>
-        `;
-      } else if (authState.sms) {
-        html += `
-          <form class="form-stack" onsubmit="event.preventDefault()">
-            <div class="af-field">
-              <input id="li-phone" class="af-input" type="tel" placeholder=" " autocomplete="tel" />
-              <label class="af-label" for="li-phone">Номер телефона (+7)</label>
-            </div>
-            <a href="#sms" class="btn-primary full">Получить код</a>
-          </form>
-        `;
-      }
-
+      // 1. Recommended Primary CTA: Passkey first!
       if (authState.passkeys) {
-        if (hasPrimaryForm) html += `<div class="divider">или</div>`;
-        const pkClass = hasPrimaryForm ? 'btn-oauth' : 'btn-primary full';
         html += `
           <div class="auth-group">
-            <button type="button" class="${pkClass}">
+            <button type="button" class="btn-primary full">
               ${ICONS.passkey}
               <span>Войти с помощью Passkey</span>
+              <span class="rec-pill">Рекомендуется</span>
             </button>
           </div>
         `;
       }
 
+      // 2. SSO / OIDC providers
       if (hasOAuth) {
-        if (hasPrimaryForm && !authState.passkeys) {
-          html += `<div class="divider">или</div>`;
-        } else if (!hasPrimaryForm && authState.passkeys) {
-          html += `<div class="divider">или</div>`;
-        }
+        if (authState.passkeys) html += `<div class="divider">или</div>`;
         html += `<div class="auth-group">`;
+        if (authState.corpSso) {
+          const ssoCls = !authState.passkeys && !authState.google && !authState.apple && !authState.password && !authState.emailCode
+            ? 'btn-primary full' : 'btn-oauth';
+          html += `<button type="button" class="${ssoCls}"><span>Войти через корпоративный SSO</span></button>`;
+        }
         if (authState.google) {
           html += `<button type="button" class="btn-oauth">${ICONS.google}<span>Войти через Google</span></button>`;
         }
@@ -1677,17 +1810,235 @@
         html += `</div>`;
       }
 
-      if (authState.password && authState.sms) {
-        html += `
-          <div class="auth-group" style="margin-top:-6px">
-            <a href="#sms" class="btn-secondary full">Войти по SMS-коду</a>
-          </div>
-        `;
+      // 3. Email Code (2-step)
+      if (authState.emailCode) {
+        if (authState.passkeys || hasOAuth) html += `<div class="divider">или</div>`;
+        if (!authState.passkeys && !hasOAuth && !authState.password) {
+          html += `
+            <form class="form-stack" onsubmit="event.preventDefault()">
+              <div class="af-field">
+                <input id="li-email" class="af-input" type="email" placeholder=" " autocomplete="email" />
+                <label class="af-label" for="li-email">Email или логин</label>
+              </div>
+              <a href="#email-code" class="btn-primary full">Получить код на почту</a>
+            </form>
+          `;
+        } else {
+          html += `
+            <div class="auth-group">
+              <a href="#email-code" class="btn-secondary full" style="text-decoration:none">Войти по коду из Email</a>
+            </div>
+          `;
+        }
+      }
+
+      // 4. Password — normal ONLY if it is the single option; otherwise hidden behind shaming modal!
+      if (authState.password) {
+        if (passwordIsOnly) {
+          html += `
+            <form class="form-stack" onsubmit="event.preventDefault()">
+              <div class="af-field">
+                <input id="li-id" class="af-input" type="text" placeholder=" " autocomplete="username" />
+                <label class="af-label" for="li-id">Логин или Email</label>
+              </div>
+              <div class="af-field">
+                <input id="li-pass" class="af-input has-right" type="password" placeholder=" " autocomplete="current-password" />
+                <label class="af-label" for="li-pass">Пароль</label>
+                <button type="button" class="af-eye" data-toggle-pass="li-pass" aria-label="Показать пароль">${ICONS.eye}</button>
+              </div>
+              <button type="submit" class="btn-primary full">Войти</button>
+            </form>
+          `;
+        } else if (authState.passwordUnlocked) {
+          html += `
+            <div class="divider">вход по паролю</div>
+            <div class="shame-alert">
+              ⚠️ Пароль — наименее защищённый способ входа. После входа рекомендуем удалить его в разделе «Вход и безопасность».
+            </div>
+            <form class="form-stack" onsubmit="event.preventDefault()">
+              <div class="af-field">
+                <input id="li-id" class="af-input" type="text" placeholder=" " autocomplete="username" />
+                <label class="af-label" for="li-id">Логин или Email</label>
+              </div>
+              <div class="af-field">
+                <input id="li-pass" class="af-input has-right" type="password" placeholder=" " autocomplete="current-password" />
+                <label class="af-label" for="li-pass">Пароль</label>
+                <button type="button" class="af-eye" data-toggle-pass="li-pass" aria-label="Показать пароль">${ICONS.eye}</button>
+              </div>
+              <button type="submit" class="btn-secondary full">Войти по паролю</button>
+            </form>
+          `;
+        } else {
+          html += `
+            <button type="button" class="shame-link" id="btn-reveal-password">Войти по паролю (не рекомендуется)</button>
+          `;
+        }
       }
 
       root.innerHTML = html;
       bindPasswordToggles(root);
+
+      const revealBtn = document.getElementById('btn-reveal-password');
+      if (revealBtn) {
+        revealBtn.onclick = () => {
+          const modal = document.getElementById('login-shame-modal');
+          const cb = document.getElementById('login-shame-cb');
+          const proc = document.getElementById('login-shame-proceed');
+          cb.checked = false;
+          proc.disabled = true;
+          cb.onchange = () => { proc.disabled = !cb.checked; };
+          modal.classList.add('open');
+        };
+      }
     }
+
+    document.getElementById('login-shame-use-pk').onclick = () => {
+      document.getElementById('login-shame-modal').classList.remove('open');
+    };
+    document.getElementById('login-shame-proceed').onclick = () => {
+      document.getElementById('login-shame-modal').classList.remove('open');
+      authState.passwordUnlocked = true;
+      renderLoginCard();
+    };
+
+    /* =====================================================================
+       INVITE & FIRST-TIME SETUP BOARD
+       ===================================================================== */
+    let invitePasswordUnlocked = false;
+    function renderInviteCard() {
+      const root = document.getElementById('invite-card-root');
+      let html = `
+        <div class="login-header">
+          ${logoMarkup(24, true)}
+          <h1 class="login-title">Добро пожаловать!</h1>
+          <p class="login-sub">Приглашение для <strong>Emily Chen</strong> (@emily.chen) принято. Настройте способ входа.</p>
+        </div>
+
+        <div class="auth-group">
+          <button type="button" class="btn-primary full" id="invite-passkey-btn">
+            ${ICONS.passkey}
+            <span>Настроить Passkey</span>
+            <span class="rec-pill">Рекомендуется</span>
+          </button>
+        </div>
+      `;
+
+      if (invitePasswordUnlocked) {
+        html += `
+          <div class="divider">или пароль</div>
+          <div class="shame-alert">
+            ⚠️ Вы выбрали пароль. Вы сможете заменить его на Passkey и удалить пароль позже в профиле.
+          </div>
+          <form class="form-stack" id="inv-pass-form" onsubmit="event.preventDefault()">
+            <div class="form-col">
+              <div class="af-field">
+                <input id="inv-pass" class="af-input has-right" type="password" placeholder=" " autocomplete="new-password" />
+                <label class="af-label" for="inv-pass">Новый пароль</label>
+                <button type="button" class="af-eye" data-toggle-pass="inv-pass" aria-label="Показать пароль">${ICONS.eye}</button>
+              </div>
+              <div class="strength-bar-wrap">
+                <div class="strength-bars" id="inv-strength-bars">
+                  <span class="s-bar"></span><span class="s-bar"></span><span class="s-bar"></span><span class="s-bar"></span>
+                </div>
+                <span class="af-hint" id="inv-strength-label">Придумайте надёжный пароль</span>
+              </div>
+              <ul class="pw-rules" id="inv-pw-rules">
+                <li class="pw-rule" data-rule="len">○ Минимум 8 символов</li>
+                <li class="pw-rule" data-rule="case">○ Заглавная и строчная</li>
+                <li class="pw-rule" data-rule="num">○ Хотя бы 1 цифра</li>
+                <li class="pw-rule" data-rule="sym">○ Спецсимвол (!@#$)</li>
+              </ul>
+            </div>
+
+            <div class="form-col">
+              <div class="af-field">
+                <input id="inv-pass2" class="af-input" type="password" placeholder=" " autocomplete="new-password" />
+                <label class="af-label" for="inv-pass2">Повторите пароль</label>
+              </div>
+              <span id="inv-pass-match" class="af-hint"></span>
+            </div>
+
+            <button type="submit" class="btn-secondary full" id="inv-pass-submit" disabled>Сохранить пароль и войти</button>
+          </form>
+        `;
+      } else {
+        html += `<button type="button" class="shame-link" id="btn-invite-reveal-pass">Задать пароль (не рекомендуется)</button>`;
+      }
+
+      root.innerHTML = html;
+      bindPasswordToggles(root);
+
+      const invPass = document.getElementById('inv-pass');
+      const invPass2 = document.getElementById('inv-pass2');
+      if (invPass && invPass2) {
+        const validateInvitePassword = () => {
+          const v = invPass.value;
+          const v2 = invPass2.value;
+          const checks = {
+            len: v.length >= 8,
+            case: /[A-ZА-Я]/.test(v) && /[a-zа-я]/.test(v),
+            num: /\d/.test(v),
+            sym: /[^A-Za-zА-Яа-я0-9]/.test(v)
+          };
+          const score = Object.values(checks).filter(Boolean).length;
+          const rulesEl = document.getElementById('inv-pw-rules');
+          Object.entries(checks).forEach(([k, met]) => {
+            const li = rulesEl.querySelector(`[data-rule="${k}"]`);
+            if (li) {
+              li.classList.toggle('met', met);
+              li.textContent = (met ? '✓ ' : '○ ') + li.textContent.slice(2);
+            }
+          });
+          const bars = Array.from(document.querySelectorAll('#inv-strength-bars .s-bar'));
+          const barCls = score <= 1 ? 'bad' : (score <= 3 ? 'warn' : 'ok');
+          bars.forEach((b, i) => {
+            b.className = 's-bar' + (i < score ? ' ' + barCls : '');
+          });
+          const labels = ['Придумайте надёжный пароль', 'Слабый пароль — нельзя сохранить', 'Слабый пароль — добавьте требования', 'Почти готово — выполните все пункты', 'Надёжный пароль'];
+          document.getElementById('inv-strength-label').textContent = v ? labels[score] : labels[0];
+
+          const matchEl = document.getElementById('inv-pass-match');
+          const matched = v.length > 0 && v === v2;
+          if (!v2) {
+            matchEl.className = 'af-hint';
+            matchEl.textContent = '';
+          } else if (matched) {
+            matchEl.className = 'pw-match-ok';
+            matchEl.textContent = '✓ Пароли совпадают';
+          } else {
+            matchEl.className = 'pw-match-err';
+            matchEl.textContent = 'Пароли не совпадают';
+          }
+
+          document.getElementById('inv-pass-submit').disabled = !(score === 4 && matched);
+        };
+        invPass.addEventListener('input', validateInvitePassword);
+        invPass2.addEventListener('input', validateInvitePassword);
+        validateInvitePassword();
+      }
+
+      const invRev = document.getElementById('btn-invite-reveal-pass');
+      if (invRev) {
+        invRev.onclick = () => {
+          const modal = document.getElementById('invite-shame-modal');
+          const cb = document.getElementById('invite-shame-cb');
+          const proc = document.getElementById('invite-shame-proceed');
+          cb.checked = false;
+          proc.disabled = true;
+          cb.onchange = () => { proc.disabled = !cb.checked; };
+          modal.classList.add('open');
+        };
+      }
+    }
+
+    document.getElementById('invite-shame-use-pk').onclick = () => {
+      document.getElementById('invite-shame-modal').classList.remove('open');
+    };
+    document.getElementById('invite-shame-proceed').onclick = () => {
+      document.getElementById('invite-shame-modal').classList.remove('open');
+      invitePasswordUnlocked = true;
+      renderInviteCard();
+    };
 
     function syncToolbar() {
       document.querySelectorAll('[data-auth-toggle]').forEach(btn => {
@@ -1703,6 +2054,7 @@
     document.querySelectorAll('[data-auth-toggle]').forEach(btn => {
       btn.addEventListener('click', () => {
         authState[btn.dataset.authToggle] = !authState[btn.dataset.authToggle];
+        authState.passwordUnlocked = false;
         syncToolbar();
         renderLoginCard();
       });
@@ -1711,6 +2063,7 @@
     document.querySelectorAll('[data-preset]').forEach(btn => {
       btn.addEventListener('click', () => {
         Object.assign(authState, PRESETS[btn.dataset.preset]);
+        authState.passwordUnlocked = false;
         syncToolbar();
         renderLoginCard();
       });
@@ -1761,6 +2114,7 @@
     renderModeB();
     syncToolbar();
     renderLoginCard();
+    renderInviteCard();
   </script>
 </body>
 </html>

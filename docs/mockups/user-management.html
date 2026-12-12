@@ -1,0 +1,4739 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenKoqis — мокап: Default Layout и управление пользователями</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      --font-brand: 'Unbounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --green: #4CD137;
+      --green-hover: #3DB82A;
+      --green-light: #7FE06C;
+      --green-lime: #9CF279;
+      --green-dark-ink: #133A0D;
+      --amber: #F2A93B;
+      --danger: #E04F40;
+      --blue: #3B82F6;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      background: #F5F4EF;
+      color: #1F1E1D;
+      font: 14px/1.45 var(--font-sans);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      margin: 0;
+      padding: 0 0 96px;
+    }
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* =========================================================================
+       STICKY MOCKUP NAVIGATION BAR
+       ========================================================================= */
+    .mockup-nav {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(245, 244, 239, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #E2E0D8;
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .mockup-nav-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #1F1E1D;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mockup-nav-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #E4F5E0;
+      color: #216616;
+    }
+    .mockup-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .mockup-nav-links a {
+      text-decoration: none;
+      color: #4A4945;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .mockup-nav-links a:hover {
+      background: #E8E6DE;
+      color: #141413;
+    }
+    .mockup-nav-sep {
+      width: 1px;
+      height: 16px;
+      background: #D8D6CE;
+      margin: 0 4px;
+    }
+
+    /* =========================================================================
+       BOARDS LAYOUT & EXTERNAL DEV NOTES
+       ========================================================================= */
+    .boards {
+      max-width: 1504px;
+      margin: 0 auto;
+      padding: 36px 32px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .board-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .board-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #5C5B58;
+    }
+    .board-note {
+      font-size: 12px;
+      color: #7D7C78;
+    }
+
+    /* Technical reference box OUTSIDE the app UI */
+    .dev-notes {
+      background: #ECEAE2;
+      border: 1px solid #DFDDD3;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: #4A4945;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dev-notes-title {
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6B6A65;
+    }
+    .dev-notes ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .dev-notes code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #2B2A27;
+    }
+
+    /* Interactive Scenario Strip above Board 1 */
+    .scenario-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid #E2E0D8;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+    .scenario-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .scenario-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #5C5B58;
+    }
+    .seg-control {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: #F1F0EA;
+      border: 1px solid #E4E2DA;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #55544F;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: #141413;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .seg-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #A0A09A;
+    }
+    .seg-btn.active .seg-dot.green { background: var(--green); }
+    .seg-btn.active .seg-dot.blue { background: var(--blue); }
+
+    /* =========================================================================
+       APP FRAME & THEME TOKENS
+       ========================================================================= */
+    .frame {
+      width: 100%;
+      max-width: 1440px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 18px 42px rgba(0, 0, 0, 0.08);
+      position: relative;
+      font-family: var(--font-sans);
+    }
+
+    /* Light Theme (Default) */
+    .app-shell {
+      --bg-chrome: #ECEEF3;
+      --bg-app: #FFFFFF;
+      --bg-sidebar: var(--bg-chrome);
+      --bg-topbar: var(--bg-chrome);
+      --bg-surface: #FFFFFF;
+      --bg-surface-2: #F8F9FB;
+      --bg-hover: rgba(15, 23, 42, 0.055);
+      --bg-nav-active: #9CF279;
+      --text-nav-active: #0F290A;
+      --border: #E2E5EC;
+      --border-strong: #D1D5DB;
+      --text-1: #111827;
+      --text-2: #374151;
+      --text-3: #6B7280;
+      --text-4: #9CA3AF;
+      --btn-primary-bg: #8CE868;
+      --btn-primary-hover: #74DD4D;
+      --btn-primary-ink: #0F290A;
+      --badge-role-bg: #9CF279;
+      --badge-role-ink: #12330B;
+      --badge-root-bg: #18181B;
+      --badge-root-ink: #F4F4F5;
+      --badge-muted-bg: #F3F4F6;
+      --badge-muted-ink: #4B5563;
+      --badge-blue-bg: #EFF6FF;
+      --badge-blue-ink: #1D4ED8;
+      --badge-danger-bg: #FEF2F2;
+      --badge-danger-ink: #B91C1C;
+      --badge-amber-bg: #FFFBEB;
+      --badge-amber-ink: #B45309;
+      --input-bg: #FFFFFF;
+      --shadow-pop: 0 10px 30px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --backdrop: rgba(15, 23, 42, 0.36);
+
+      display: flex;
+      min-height: 760px;
+      background: var(--bg-chrome);
+      color: var(--text-1);
+      position: relative;
+    }
+
+    /* Dark Theme (aligned with app/assets/css/main.css + GitLab seamless chrome) */
+    .app-shell.theme-dark {
+      --bg-chrome: #050706;
+      --bg-app: #0E1210;
+      --bg-sidebar: var(--bg-chrome);
+      --bg-topbar: var(--bg-chrome);
+      --bg-surface: #131815;
+      --bg-surface-2: #171D19;
+      --bg-hover: rgba(255, 255, 255, 0.065);
+      --bg-nav-active: rgba(76, 209, 55, 0.16);
+      --text-nav-active: #7FE06C;
+      --border: #232A25;
+      --border-strong: #323B35;
+      --text-1: #F2F5F1;
+      --text-2: #C3CBC4;
+      --text-3: #8F9990;
+      --text-4: #667067;
+      --btn-primary-bg: #4CD137;
+      --btn-primary-hover: #3DB82A;
+      --btn-primary-ink: #071705;
+      --badge-role-bg: rgba(76, 209, 55, 0.16);
+      --badge-role-ink: #8CE868;
+      --badge-root-bg: rgba(242, 169, 59, 0.16);
+      --badge-root-ink: #F2A93B;
+      --badge-muted-bg: rgba(255, 255, 255, 0.07);
+      --badge-muted-ink: #C3CBC4;
+      --badge-blue-bg: rgba(59, 130, 246, 0.16);
+      --badge-blue-ink: #93C5FD;
+      --badge-danger-bg: rgba(224, 79, 64, 0.15);
+      --badge-danger-ink: #FCA5A5;
+      --badge-amber-bg: rgba(242, 169, 59, 0.15);
+      --badge-amber-ink: #FCD34D;
+      --input-bg: #0B0E0C;
+      --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px #2F3631;
+      --backdrop: rgba(0, 0, 0, 0.62);
+    }
+
+    /* =========================================================================
+       LEFT SIDEBAR (GITLAB-STYLE, COLLAPSIBLE, SEAMLESS CHROME)
+       ========================================================================= */
+    .sidebar {
+      width: 248px;
+      flex: none;
+      background: var(--bg-chrome);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      user-select: none;
+      position: relative;
+      z-index: 10;
+    }
+    .app-shell.is-collapsed .sidebar {
+      width: 68px;
+    }
+
+    .sidebar-brand {
+      height: 56px;
+      padding: 0 14px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .app-shell.is-collapsed .sidebar-brand {
+      padding: 0 10px;
+      justify-content: center;
+    }
+
+    .ok-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .ok-logo-text {
+      font-family: var(--font-brand);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .app-shell.is-collapsed .ok-logo-text {
+      display: none;
+    }
+
+    .sidebar-toggle-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      flex: none;
+    }
+    .sidebar-toggle-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+    .nav-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nav-section-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-4);
+      padding: 0 10px 6px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .app-shell.is-collapsed .nav-section-label {
+      height: 1px;
+      padding: 0;
+      margin: 4px 10px 8px;
+      background: var(--border);
+      color: transparent;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+    }
+    .nav-item.active {
+      background: var(--bg-nav-active);
+      color: var(--text-nav-active);
+      font-weight: 600;
+    }
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      stroke-width: 1.9;
+    }
+    .nav-item-text {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-shell.is-collapsed .nav-item {
+      justify-content: center;
+      padding: 10px 0;
+    }
+    .app-shell.is-collapsed .nav-item-text {
+      display: none;
+    }
+
+    /* Tooltip on collapsed sidebar hover */
+    .app-shell.is-collapsed .nav-item::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%) translateX(-4px);
+      background: #18181B;
+      color: #F4F4F5;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 7px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      z-index: 40;
+    }
+    .app-shell.is-collapsed .nav-item:hover::after {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .sidebar-footer {
+      padding: 10px;
+    }
+    .collapse-footer-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .collapse-footer-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+    }
+    .app-shell.is-collapsed .collapse-footer-btn {
+      justify-content: center;
+      padding: 8px 0;
+    }
+    .app-shell.is-collapsed .collapse-footer-text {
+      display: none;
+    }
+
+    /* =========================================================================
+       RIGHT COLUMN: TOPBAR + MAIN WORKSPACE
+       ========================================================================= */
+    .main-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-chrome);
+    }
+
+    .topbar {
+      height: 56px;
+      background: var(--bg-chrome);
+      padding: 0 28px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .breadcrumbs .crumb-sep {
+      color: var(--text-4);
+    }
+    .breadcrumbs .crumb-current {
+      color: var(--text-1);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+    .lang-wrap {
+      position: relative;
+    }
+    .lang-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .lang-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+      border-color: var(--border);
+    }
+    .lang-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 156px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow-pop);
+      padding: 5px;
+      z-index: 60;
+      display: none;
+    }
+    .lang-dropdown.open {
+      display: block;
+    }
+    .lang-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 10px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+    .lang-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+    }
+    .lang-item.active {
+      background: var(--bg-nav-active);
+      color: var(--text-nav-active);
+      font-weight: 600;
+    }
+
+    /* Notifications Bell & Alerts Popover */
+    .notif-wrap {
+      position: relative;
+    }
+    .notif-btn {
+      position: relative;
+    }
+    .notif-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      border: 2px solid var(--bg-chrome);
+    }
+    .notif-badge.hidden { display: none; }
+    .notif-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 340px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-pop);
+      z-index: 65;
+      display: none;
+      overflow: hidden;
+    }
+    .notif-popover.open { display: block; }
+    .notif-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .notif-head-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .notif-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .notif-item {
+      display: flex;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+      text-align: left;
+      width: 100%;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      background: transparent;
+    }
+    .notif-item:last-child { border-bottom: none; }
+    .notif-item:hover { background: var(--bg-hover); }
+    .notif-item.unread { background: rgba(224, 79, 64, 0.045); }
+    .notif-sev {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex: none;
+    }
+    .notif-sev.critical { background: var(--danger); }
+    .notif-sev.warning { background: var(--amber); }
+    .notif-sev.info { background: var(--blue); }
+    .notif-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-1);
+      line-height: 1.3;
+    }
+    .notif-item.read .notif-item-title {
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .notif-item-desc {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .notif-item-time {
+      font-size: 11px;
+      color: var(--text-4);
+      margin-top: 4px;
+    }
+    .notif-foot {
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      text-align: center;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+    }
+
+    .user-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-1);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .user-trigger:hover {
+      background: var(--bg-hover);
+      border-color: var(--border);
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      flex: none;
+    }
+    .avatar-top {
+      background: #93C5FD;
+      color: #0F294A;
+    }
+    .user-trigger-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+    .user-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 244px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-pop);
+      padding: 6px;
+      z-index: 60;
+      display: none;
+    }
+    .user-dropdown.open {
+      display: block;
+    }
+    .user-dd-head {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .user-dd-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+    .user-dd-login {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+    .dd-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .dd-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+    }
+    .dd-item.danger {
+      color: var(--danger);
+    }
+    .dd-item.danger:hover {
+      background: var(--badge-danger-bg);
+    }
+    .dd-item:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .dd-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    /* =========================================================================
+       WORKSPACE CONTENT
+       ========================================================================= */
+    .workspace {
+      flex: 1;
+      background: var(--bg-app);
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-top-left-radius: 18px;
+      padding: 28px 34px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+    }
+    .page-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+    }
+    .btn-primary:hover {
+      background: var(--btn-primary-hover);
+    }
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-2);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+    .btn-danger:hover {
+      background: #C93D2E;
+    }
+    .btn-sm {
+      height: 31px;
+      padding: 0 11px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+
+    /* Sub-tabs */
+    .subtabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .subtab {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 9px 14px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.14s ease;
+    }
+    .subtab:hover {
+      color: var(--text-1);
+    }
+    .subtab.active {
+      color: var(--text-1);
+      font-weight: 600;
+    }
+    .subtab.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--green);
+      border-radius: 2px 2px 0 0;
+    }
+    .subtab-count {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--badge-muted-bg);
+      color: var(--text-3);
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 340px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-4);
+      pointer-events: none;
+    }
+    .input-ctrl, .select-ctrl {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
+      color: var(--text-1);
+      font-size: 13px;
+      padding: 0 12px;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .search-box .input-ctrl {
+      width: 100%;
+      padding-left: 34px;
+    }
+    .input-ctrl:focus, .select-ctrl:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(76, 209, 55, 0.2);
+    }
+    .status-pills {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .status-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .status-pill.active {
+      background: var(--bg-surface);
+      color: var(--text-1);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* =========================================================================
+       DATA TABLE
+       ========================================================================= */
+    .card-table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: visible;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .data-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+      background: var(--bg-surface-2);
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table th:first-child { border-top-left-radius: 11px; }
+    .data-table th:last-child { border-top-right-radius: 11px; text-align: right; }
+
+    .data-table td {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 13.5px;
+      color: var(--text-1);
+    }
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+    .data-table tbody tr {
+      transition: background 0.12s ease;
+    }
+    .data-table tbody tr.is-clickable {
+      cursor: pointer;
+    }
+    .data-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    /* Clean Row Quick Actions (replaces noisy "Actions v" button) */
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .row-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .row-icon-btn.always-visible,
+    .data-table tbody tr:hover .row-icon-btn,
+    .user-card:hover .row-icon-btn {
+      opacity: 1;
+    }
+    .row-icon-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-1);
+    }
+    .row-icon-btn.danger:hover {
+      background: var(--badge-danger-bg);
+      border-color: transparent;
+      color: var(--danger);
+    }
+
+    /* Variant 2: User Card Grid */
+    .users-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .user-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      position: relative;
+    }
+    .user-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    .user-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .user-card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .user-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Variant 3: Master-Detail Split View */
+    .split-wrap {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      min-height: 430px;
+    }
+    .split-list {
+      border-right: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      overflow-y: auto;
+    }
+    .split-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .split-item:last-child { border-bottom: none; }
+    .split-item:hover { background: var(--bg-hover); }
+    .split-item.active {
+      background: var(--bg-surface);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+    .split-detail {
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .split-detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .detail-kv-label {
+      font-size: 11.5px;
+      color: var(--text-3);
+      margin-bottom: 3px;
+    }
+    .detail-kv-val {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-1);
+    }
+    .purge-note {
+      font-size: 12px;
+      color: var(--badge-danger-ink);
+      background: var(--badge-danger-bg);
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.35;
+    }
+    .view-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-surface);
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+
+    .user-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .user-cell-info {
+      min-width: 0;
+    }
+    .user-cell-name {
+      font-weight: 600;
+      color: var(--text-1);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .user-cell-sub {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 1px;
+    }
+
+    .login-cell {
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .badge-role { background: var(--badge-role-bg); color: var(--badge-role-ink); }
+    .badge-root { background: var(--badge-root-bg); color: var(--badge-root-ink); font-size: 11px; padding: 2px 7px; }
+    .badge-muted { background: var(--badge-muted-bg); color: var(--badge-muted-ink); }
+    .badge-blue { background: var(--badge-blue-bg); color: var(--badge-blue-ink); }
+    .badge-danger { background: var(--badge-danger-bg); color: var(--badge-danger-ink); }
+    .badge-amber { background: var(--badge-amber-bg); color: var(--badge-amber-ink); }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .status-dot::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .status-dot.deleted::before {
+      background: var(--danger);
+    }
+
+    .actions-cell {
+      text-align: right;
+      position: relative;
+    }
+    .actions-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .actions-trigger:hover {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-1);
+    }
+    .row-menu {
+      position: absolute;
+      right: 18px;
+      top: calc(100% - 6px);
+      width: 224px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow-pop);
+      padding: 5px;
+      z-index: 50;
+      display: none;
+      text-align: left;
+    }
+    .row-menu.open {
+      display: block;
+    }
+
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .page-btn {
+      height: 28px;
+      min-width: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .page-btn.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+      font-weight: 700;
+    }
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    /* =========================================================================
+       ROLES ACCESS TAGS
+       ========================================================================= */
+    .access-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .access-pill {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--badge-muted-bg);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       MODALS & SLIDE-OVER DRAWERS
+       ========================================================================= */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--backdrop);
+      backdrop-filter: blur(3px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .overlay.open { display: flex; }
+    .overlay.drawer-mode {
+      justify-content: flex-end;
+      padding: 0;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-pop);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-card {
+      width: 100%;
+      max-width: 540px;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-pop);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .modal-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-3);
+      font-weight: 400;
+    }
+    .field .input-ctrl, .field .select-ctrl {
+      width: 100%;
+    }
+    .field .input-ctrl:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: var(--bg-surface-2);
+    }
+
+    /* Account Picker List (External Directory mode) */
+    .account-picker {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-surface-2);
+    }
+    .account-picker-search {
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    .account-picker-list {
+      max-height: 176px;
+      overflow-y: auto;
+    }
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .account-row:last-child { border-bottom: none; }
+    .account-row:hover:not(.disabled) { background: var(--bg-hover); }
+    .account-row.selected {
+      background: var(--badge-blue-bg);
+      box-shadow: inset 3px 0 0 var(--blue);
+    }
+    .account-row.disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .account-row-login {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+    .account-row-sub {
+      font-size: 11.5px;
+      color: var(--text-3);
+    }
+
+    /* Permission Matrix */
+    .perm-matrix {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .perm-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    .perm-row:last-child { border-bottom: none; }
+    .perm-res {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-1);
+      min-width: 84px;
+    }
+    .perm-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: flex-end;
+    }
+    .perm-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-3);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+    .perm-chip.from-role {
+      background: var(--badge-muted-bg);
+      border-color: var(--border-strong);
+      color: var(--text-2);
+      cursor: default;
+    }
+    .perm-chip.dedicated {
+      background: var(--badge-role-bg);
+      border-color: var(--green);
+      color: var(--badge-role-ink);
+      font-weight: 600;
+    }
+
+    /* Simple Role Mode Checkboxes */
+    .mode-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .mode-switch-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .mode-switch-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-1);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .simple-access-box {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+    }
+    .simple-group-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-3);
+      margin-bottom: 8px;
+    }
+    .check-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 22px;
+    }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-1);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--text-1);
+      cursor: pointer;
+      margin: 0;
+    }
+    .simple-custom-note {
+      font-size: 12px;
+      color: var(--text-3);
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--green-hover);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      white-space: nowrap;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* Placeholder screen for other sidebar tabs */
+    .placeholder-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 48px 24px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      background: var(--bg-surface-2);
+      gap: 12px;
+    }
+    .placeholder-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--badge-role-bg);
+      color: var(--badge-role-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Account Security Page & Invite Box */
+    .sec-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 780px;
+    }
+    .sec-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sec-card.warn-border {
+      border-color: rgba(242, 169, 59, 0.55);
+    }
+    .sec-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .sec-card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-card-desc {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-3);
+      line-height: 1.45;
+    }
+    .cred-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .cred-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface-2);
+    }
+    .cred-row:last-child { border-bottom: none; }
+    .cred-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cred-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--badge-role-bg);
+      color: var(--badge-role-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .shame-banner {
+      padding: 13px 15px;
+      border-radius: 10px;
+      background: var(--badge-amber-bg);
+      color: var(--badge-amber-ink);
+      border: 1px solid rgba(242, 169, 59, 0.4);
+      font-size: 13px;
+      line-height: 1.48;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .shame-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .invite-box {
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .invite-link-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .invite-code-pill {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-1);
+      display: inline-block;
+    }
+    .btn-reluctant {
+      border: none;
+      background: transparent;
+      color: var(--text-4);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 6px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .btn-reluctant:hover { color: var(--danger); }
+    .btn-reluctant:disabled { opacity: 0.4; cursor: not-allowed; text-decoration: none; }
+
+    .pw-meter-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+    }
+    .pw-bars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .pw-bar {
+      height: 4px;
+      border-radius: 3px;
+      background: var(--border-strong);
+      transition: background 0.15s ease;
+    }
+    .pw-bar.bad { background: var(--danger); }
+    .pw-bar.warn { background: var(--amber); }
+    .pw-bar.ok { background: var(--green); }
+    .pw-rules-grid {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .pw-rules-grid li.met { color: var(--green-hover); font-weight: 500; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      z-index: 100;
+      background: #18181B;
+      color: #F4F4F5;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+      display: none;
+      align-items: center;
+      gap: 9px;
+    }
+    .toast.show { display: inline-flex; }
+
+    /* =========================================================================
+       BOARD 3: SIDE-BY-SIDE COMPARISON
+       ========================================================================= */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    @media (max-width: 1080px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+    .compare-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E0D8;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 14px 32px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+    .compare-head {
+      padding: 16px 22px;
+      border-bottom: 1px solid #E5E7EB;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #F9FAFB;
+    }
+    .compare-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .compare-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Mockup Navigation -->
+  <nav class="mockup-nav">
+    <div class="mockup-nav-title">
+      <span>OpenKoqis — Мокапы интерфейса</span>
+      <span class="mockup-nav-badge">Default Layout + Пользователи</span>
+    </div>
+    <div class="mockup-nav-links">
+      <a href="#interactive">1. Интерактивный прототип</a>
+      <a href="#collapsed">2. Свёрнутое меню · Dark</a>
+      <a href="#create-flows">3. Режимы добавления</a>
+      <span class="mockup-nav-sep"></span>
+      <a href="./main-dashboard.html">Главная →</a>
+      <a href="./auth-and-loading.html">← Мокап входа</a>
+    </div>
+  </nav>
+
+  <main class="boards">
+
+    <!-- =======================================================================
+         BOARD 1: INTERACTIVE DEFAULT LAYOUT & USER MANAGEMENT
+         ======================================================================= -->
+    <section class="board" id="interactive">
+      <div class="board-head">
+        <h2 class="board-title">01 · Default Layout (GitLab-style) и Управление пользователями</h2>
+        <span class="board-note">Переключайте режим учётных записей, тему и ширину бокового меню над фреймом</span>
+      </div>
+
+      <!-- Scenario Controls (Outside App UI) -->
+      <div class="scenario-bar">
+        <div class="scenario-group">
+          <span class="scenario-label">Учётные записи:</span>
+          <div class="seg-control" id="idp-switch">
+            <button type="button" class="seg-btn active" data-idp="off">
+              <span class="seg-dot green"></span>
+              Встроенные (инвайт)
+            </button>
+            <button type="button" class="seg-btn" data-idp="on">
+              <span class="seg-dot blue"></span>
+              Корп. каталог
+            </button>
+          </div>
+
+          <span class="scenario-label" style="margin-left:6px">Методы входа:</span>
+          <div class="seg-control" id="auth-methods-switch">
+            <button type="button" class="seg-btn active" data-am="passkey-pass">Passkey + Пароль</button>
+            <button type="button" class="seg-btn" data-am="password-only">Только пароль</button>
+            <button type="button" class="seg-btn" data-am="sso-only">Только SSO</button>
+          </div>
+        </div>
+
+        <div class="scenario-group">
+          <button type="button" class="seg-btn" id="btn-jump-account" style="background:#E4F5E0;color:#1A5311;font-weight:600;border-radius:8px;padding:6px 12px">Мой профиль и безопасность →</button>
+
+          <div class="seg-control" id="sidebar-switch">
+            <button type="button" class="seg-btn active" data-collapsed="false">Меню</button>
+            <button type="button" class="seg-btn" data-collapsed="true">Свёрнуто</button>
+          </div>
+
+          <div class="seg-control" id="theme-switch">
+            <button type="button" class="seg-btn active" data-theme="light">Светлая</button>
+            <button type="button" class="seg-btn" data-theme="dark">Тёмная</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive App Frame -->
+      <div class="frame">
+        <div class="app-shell" id="live-app">
+
+          <!-- LEFT SIDEBAR -->
+          <aside class="sidebar">
+            <div class="sidebar-brand">
+              <div class="ok-logo" aria-label="OpenKoqis">
+                <svg viewBox="0 0 56 36" width="34" height="22" aria-hidden="true" style="flex:none">
+                  <rect x="0" y="3" width="35" height="23" rx="4" fill="#4CD137" />
+                  <path d="M37 10 H46.5 L55 18.5 V26 H37 Z" fill="#4CD137" />
+                  <circle cx="10" cy="29.5" r="5.5" fill="#4CD137" />
+                  <circle cx="45" cy="29.5" r="5.5" fill="#4CD137" />
+                </svg>
+                <span class="ok-logo-text"><span style="color:var(--text-1)">open</span><span style="color:#4CD137">koqis</span></span>
+              </div>
+            </div>
+
+            <nav class="sidebar-nav" id="sidebar-nav">
+              <div class="nav-section">
+                <div class="nav-section-label">Обзор</div>
+                <button type="button" class="nav-item" data-nav="main" data-tooltip="Главная">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                  </svg>
+                  <span class="nav-item-text">Главная</span>
+                </button>
+                <button type="button" class="nav-item" data-nav="dashboards" data-tooltip="Метрики">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+                  </svg>
+                  <span class="nav-item-text">Метрики</span>
+                </button>
+              </div>
+
+              <div class="nav-section">
+                <div class="nav-section-label">Операции</div>
+                <button type="button" class="nav-item" data-nav="bins" data-tooltip="Контейнеры">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                  </svg>
+                  <span class="nav-item-text">Контейнеры</span>
+                </button>
+                <button type="button" class="nav-item" data-nav="devices" data-tooltip="Устройства">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>
+                  </svg>
+                  <span class="nav-item-text">Устройства</span>
+                </button>
+                <button type="button" class="nav-item" data-nav="drivers" data-tooltip="Водители">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
+                  </svg>
+                  <span class="nav-item-text">Водители</span>
+                </button>
+                <button type="button" class="nav-item" data-nav="driver-view" data-tooltip="Режим водителя">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                  </svg>
+                  <span class="nav-item-text">Режим водителя</span>
+                </button>
+              </div>
+
+              <div class="nav-section">
+                <div class="nav-section-label">Управление</div>
+                <button type="button" class="nav-item active" data-nav="users" data-tooltip="Пользователи">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                  <span class="nav-item-text">Пользователи</span>
+                </button>
+                <button type="button" class="nav-item" data-nav="settings" data-tooltip="Настройки">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <span class="nav-item-text">Настройки</span>
+                </button>
+              </div>
+            </nav>
+
+            <div class="sidebar-footer">
+              <button type="button" class="collapse-footer-btn" id="btn-collapse-footer" title="Свернуть или развернуть меню">
+                <svg id="collapse-footer-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transition:transform 0.2s ease">
+                  <path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/>
+                </svg>
+                <span class="collapse-footer-text">Свернуть меню</span>
+              </button>
+            </div>
+          </aside>
+
+          <!-- MAIN COLUMN -->
+          <div class="main-col">
+            <!-- TOPBAR -->
+            <header class="topbar">
+              <div class="topbar-left">
+                <div class="breadcrumbs" id="breadcrumbs">
+                  <span>OpenKoqis</span>
+                  <span class="crumb-sep">/</span>
+                  <span>Управление</span>
+                  <span class="crumb-sep">/</span>
+                  <span class="crumb-current">Пользователи</span>
+                </div>
+              </div>
+
+              <div class="topbar-right">
+                <div class="notif-wrap">
+                  <button type="button" class="icon-btn notif-btn" id="notif-menu-btn" title="Уведомления и оповещения">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                    </svg>
+                    <span class="notif-badge" id="notif-badge">3</span>
+                  </button>
+                  <div class="notif-popover" id="notif-popover">
+                    <div class="notif-head">
+                      <span class="notif-head-title">Уведомления</span>
+                      <button type="button" class="link-btn" id="notif-read-all">Прочитать все</button>
+                    </div>
+                    <div class="notif-list" id="notif-list"></div>
+                    <div class="notif-foot">
+                      <button type="button" class="link-btn" id="notif-open-all">Все оповещения →</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="lang-wrap">
+                  <button type="button" class="lang-btn" id="lang-menu-btn" title="Выбрать язык">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
+                    </svg>
+                    <span id="lang-current-code">RU</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-3)">
+                      <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                  </button>
+                  <div class="lang-dropdown" id="lang-dropdown">
+                    <button type="button" class="lang-item active" data-lang="RU" data-lang-label="Русский"><span>Русский</span><span style="font-size:11px;opacity:0.7">RU</span></button>
+                    <button type="button" class="lang-item" data-lang="EN" data-lang-label="English"><span>English</span><span style="font-size:11px;opacity:0.7">EN</span></button>
+                    <button type="button" class="lang-item" data-lang="KZ" data-lang-label="Қазақша"><span>Қазақша</span><span style="font-size:11px;opacity:0.7">KZ</span></button>
+                  </div>
+                </div>
+
+                <button type="button" class="icon-btn" id="topbar-theme-btn" title="Переключить тему">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                  </svg>
+                </button>
+
+                <button type="button" class="user-trigger" id="user-menu-btn">
+                  <span class="avatar avatar-top">БК</span>
+                  <span class="user-trigger-name">Бексултан Куандыков</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-3)">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </button>
+
+                <div class="user-dropdown" id="user-dropdown">
+                  <div class="user-dd-head">
+                    <div class="user-dd-name">Бексултан Куандыков</div>
+                    <div class="user-dd-login">@beksultan.k · Администратор</div>
+                  </div>
+                  <button type="button" class="dd-item" id="dd-my-profile">Мой профиль</button>
+                  <div class="dd-sep"></div>
+                  <button type="button" class="dd-item danger" id="dd-signout">Выйти</button>
+                </div>
+              </div>
+            </header>
+
+            <!-- DYNAMIC WORKSPACE -->
+            <div class="workspace" id="workspace-root"></div>
+          </div>
+
+          <!-- ADD USER MODAL -->
+          <div class="overlay" id="modal-add-user">
+            <div class="modal-card">
+              <div class="modal-head">
+                <div>
+                  <h3 class="modal-title" id="add-modal-title">Добавить пользователя</h3>
+                  <p class="modal-sub" id="add-modal-sub"></p>
+                </div>
+                <button type="button" class="icon-btn" data-close="modal-add-user" aria-label="Закрыть">✕</button>
+              </div>
+              <form id="form-add-user" class="modal-body"></form>
+              <div class="modal-foot" id="add-modal-foot">
+                <button type="button" class="btn btn-secondary" data-close="modal-add-user">Отмена</button>
+                <button type="submit" form="form-add-user" class="btn btn-primary">Добавить</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ANTI-PASSWORD SHAMING MODAL -->
+          <div class="overlay" id="modal-password-shame">
+            <div class="modal-card" style="max-width:480px">
+              <div class="modal-head">
+                <div>
+                  <h3 class="modal-title">⚠️ Вы точно хотите использовать пароль?</h3>
+                  <p class="modal-sub">Пароли — самый ненадёжный и устаревший способ входа</p>
+                </div>
+                <button type="button" class="icon-btn" data-close="modal-password-shame" aria-label="Закрыть">✕</button>
+              </div>
+              <div class="modal-body">
+                <div class="shame-banner">
+                  <strong>Почему мы отговариваем от паролей:</strong>
+                  <ul class="shame-list" style="color:inherit">
+                    <li>Пароли легко украсть через фишинговые сайты или утечки баз данных.</li>
+                    <li>Их приходится придумывать, запоминать и регулярно менять.</li>
+                    <li>Passkey (Touch ID / Face ID / ключ) работает за 1 секунду и защищён от фишинга.</li>
+                  </ul>
+                </div>
+                <label class="check-label" style="font-size:13px">
+                  <input type="checkbox" id="shame-confirm-cb" />
+                  <span>Я понимаю, что пароль снижает безопасность моего аккаунта</span>
+                </label>
+              </div>
+              <div class="modal-foot" style="justify-content:space-between">
+                <button type="button" class="btn-reluctant" id="shame-proceed-btn" disabled>Всё равно хочу пароль</button>
+                <button type="button" class="btn btn-primary" id="shame-use-passkey-btn">Настроить Passkey (Рекомендуется)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RE-AUTHENTICATION (SUDO MODE) MODAL -->
+          <div class="overlay" id="modal-reauth">
+            <div class="modal-card" style="max-width:430px">
+              <div class="modal-head">
+                <div>
+                  <h3 class="modal-title">Подтвердите, что это вы</h3>
+                  <p class="modal-sub">Для изменения способов входа требуется свежее подтверждение личности</p>
+                </div>
+                <button type="button" class="icon-btn" data-close="modal-reauth" aria-label="Закрыть">✕</button>
+              </div>
+              <div class="modal-body" id="reauth-body"></div>
+              <div class="modal-foot">
+                <button type="button" class="btn btn-secondary" data-close="modal-reauth">Отмена</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- EDIT USER SLIDE-OVER DRAWER -->
+          <div class="overlay drawer-mode" id="drawer-edit-user">
+            <div class="drawer-card">
+              <div class="modal-head">
+                <div>
+                  <h3 class="modal-title" id="drawer-user-title">Редактирование пользователя</h3>
+                  <p class="modal-sub" id="drawer-user-sub"></p>
+                </div>
+                <button type="button" class="icon-btn" data-close="drawer-edit-user" aria-label="Закрыть">✕</button>
+              </div>
+              <div class="subtabs" style="padding: 0 22px;" id="drawer-tabs">
+                <button type="button" class="subtab active" data-drawer-tab="profile">Профиль</button>
+                <button type="button" class="subtab" data-drawer-tab="access">Роль и доступ</button>
+              </div>
+              <div class="modal-body" id="drawer-body"></div>
+              <div class="modal-foot">
+                <button type="button" class="btn btn-secondary" data-close="drawer-edit-user">Отмена</button>
+                <button type="button" class="btn btn-primary" id="drawer-save-btn">Сохранить</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ROLE ACCESSES MODAL (VIEW / CREATE / EDIT) -->
+          <div class="overlay" id="modal-role-editor">
+            <div class="modal-card" style="max-width:580px">
+              <div class="modal-head">
+                <div>
+                  <h3 class="modal-title" id="role-modal-title">Права роли</h3>
+                  <p class="modal-sub" id="role-modal-sub"></p>
+                </div>
+                <button type="button" class="icon-btn" data-close="modal-role-editor" aria-label="Закрыть">✕</button>
+              </div>
+              <div class="modal-body" id="role-modal-body"></div>
+              <div class="modal-foot">
+                <button type="button" class="btn btn-secondary" data-close="modal-role-editor">Отмена</button>
+                <button type="button" class="btn btn-primary" id="save-role-modal-btn">Сохранить</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- DELETE ROLE CONFIRM MODAL -->
+          <div class="overlay" id="modal-delete-role">
+            <div class="modal-card" style="max-width:430px">
+              <div class="modal-head">
+                <div>
+                  <h3 class="modal-title">Удалить роль?</h3>
+                  <p class="modal-sub" id="del-role-sub"></p>
+                </div>
+                <button type="button" class="icon-btn" data-close="modal-delete-role">✕</button>
+              </div>
+              <div class="modal-body" id="del-role-body"></div>
+              <div class="modal-foot">
+                <button type="button" class="btn btn-secondary" data-close="modal-delete-role">Отмена</button>
+                <button type="button" class="btn btn-danger" id="confirm-delete-role-btn">Удалить</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+
+      <!-- External Developer Notes (kept outside the UI!) -->
+      <div class="dev-notes">
+        <div class="dev-notes-title">Справка для разработки (OpenKoqis.Humans.HttpApi)</div>
+        <ul>
+          <li><strong>Список пользователей:</strong> <code>GET /api/v1/users?search=&amp;roleId=&amp;isDeleted=&amp;page=&amp;pageSize=</code>. Удалённые пользователи — soft-delete (<code>DELETE /api/v1/users/{id}</code>, восстановление <code>POST /api/v1/users/{id}/restore</code>).</li>
+          <li><strong>Профиль и доступ:</strong> редактирование профиля — <code>PUT /api/v1/users/{id}/profile</code>; роль и индивидуальные права — <code>PUT /api/v1/users/{id}/access</code> (список ресурсов приходит из <code>GET /api/v1/resources</code>, актор может выдавать только покрытые своими правами).</li>
+          <li><strong>Создание пользователя (инвайт):</strong> администратор никогда не задаёт пароль — <code>POST /api/v1/users</code> возвращает <code>{ user, invite: { flowId, code, expiresAt } }</code>. В режиме внешнего каталога (<code>IsIdentityCreationAllowed = false</code>) выбирается аккаунт из <code>GET /api/v1/identities?term=</code>.</li>
+          <li><strong>Мой профиль и безопасность:</strong> отдельная страница для саморедактирования — <code>GET /api/v1/auth/credentials</code> + <code>GET /api/v1/auth/methods</code>, добавление/удаление Passkey (<code>/credentials/passkey/*</code>), удаление пароля (<code>DELETE /credentials/password</code> при <code>canRemovePassword === true</code>), и sudo-модалка при <code>403 AuthFlow.ReauthenticationRequired</code> (окно 15 минут).</li>
+          <li><strong>Роли:</strong> <code>GET/POST/PUT /api/v1/roles</code>; «Простой» режим в модалке — фронтенд-маппер (чекбокс <em>Только чтение</em> + разделы) в канонические права <code>resource:permission</code>, «Расширенный» режим даёт точное редактирование матрицы; удаление роли с назначенными пользователями требует подтверждения и <code>DELETE /api/v1/roles/{id}?force=true</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         BOARD 2: COLLAPSED SIDEBAR + DARK THEME SNAPSHOT
+         ======================================================================= -->
+    <section class="board" id="collapsed">
+      <div class="board-head">
+        <h2 class="board-title">02 · Свёрнутая боковая панель (68px) и тёмная тема</h2>
+        <span class="board-note">Наведите на иконки слева, чтобы увидеть всплывающие подсказки</span>
+      </div>
+
+      <div class="frame">
+        <div class="app-shell theme-dark is-collapsed" style="min-height: 500px;">
+          <aside class="sidebar">
+            <div class="sidebar-brand">
+              <div class="ok-logo">
+                <svg viewBox="0 0 56 36" width="32" height="20" aria-hidden="true">
+                  <rect x="0" y="3" width="35" height="23" rx="4" fill="#4CD137" />
+                  <path d="M37 10 H46.5 L55 18.5 V26 H37 Z" fill="#4CD137" />
+                  <circle cx="10" cy="29.5" r="5.5" fill="#4CD137" />
+                  <circle cx="45" cy="29.5" r="5.5" fill="#4CD137" />
+                </svg>
+              </div>
+            </div>
+            <nav class="sidebar-nav">
+              <div class="nav-section">
+                <div class="nav-section-label">Обзор</div>
+                <button type="button" class="nav-item" data-tooltip="Главная">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Метрики">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                </button>
+              </div>
+              <div class="nav-section">
+                <div class="nav-section-label">Операции</div>
+                <button type="button" class="nav-item" data-tooltip="Контейнеры">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Устройства">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Водители">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Режим водителя">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </button>
+              </div>
+              <div class="nav-section">
+                <div class="nav-section-label">Управление</div>
+                <button type="button" class="nav-item active" data-tooltip="Пользователи">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </button>
+              </div>
+            </nav>
+          </aside>
+
+          <div class="main-col">
+            <header class="topbar">
+              <div class="breadcrumbs">
+                <span>OpenKoqis</span><span class="crumb-sep">/</span><span class="crumb-current">Пользователи</span>
+              </div>
+              <div class="topbar-right">
+                <div class="icon-btn notif-btn" style="cursor:default">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                  </svg>
+                  <span class="notif-badge">3</span>
+                </div>
+                <div class="lang-btn" style="cursor:default">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
+                  </svg>
+                  <span>RU</span>
+                </div>
+                <div class="user-trigger" style="cursor:default">
+                  <span class="avatar avatar-top">БК</span>
+                  <span class="user-trigger-name">Бексултан Куандыков</span>
+                </div>
+              </div>
+            </header>
+
+            <div class="workspace">
+              <div class="page-header">
+                <h1 class="page-title">Пользователи</h1>
+                <button type="button" class="btn btn-primary">+ Добавить пользователя</button>
+              </div>
+
+              <div class="card-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Пользователь</th>
+                      <th>Логин</th>
+                      <th>Роль</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="user-cell">
+                          <span class="avatar" style="background:rgba(59,130,246,0.22);color:#93C5FD">БК</span>
+                          <div class="user-cell-info">
+                            <div class="user-cell-name">Бексултан Куандыков</div>
+                            <div class="user-cell-sub">beksultan.k@openkoqis.kz</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span class="login-cell">@beksultan.k</span></td>
+                      <td><span class="badge badge-role">Администратор</span></td>
+                      <td class="actions-cell"><span class="row-icon-btn always-visible">⋯</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="user-cell">
+                          <span class="avatar" style="background:rgba(76,209,55,0.2);color:#7FE06C">SM</span>
+                          <div class="user-cell-info">
+                            <div class="user-cell-name">Sarah Mitchell</div>
+                            <div class="user-cell-sub">sarah.m@openkoqis.kz</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span class="login-cell">@sarah.m</span></td>
+                      <td><span class="badge badge-role">Диспетчер</span> <span class="badge badge-blue">+1 доп.</span></td>
+                      <td class="actions-cell"><span class="row-icon-btn always-visible">⋯</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="user-cell">
+                          <span class="avatar" style="background:rgba(242,169,59,0.2);color:#FCD34D">AK</span>
+                          <div class="user-cell-info">
+                            <div class="user-cell-name">Andrey Kirik</div>
+                            <div class="user-cell-sub">+7 701 555-20-02</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span class="login-cell">@andrey.kirik</span></td>
+                      <td><span class="badge badge-role">Водитель</span></td>
+                      <td class="actions-cell"><span class="row-icon-btn always-visible">⋯</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         BOARD 3: TWO ADD-USER MODES SIDE BY SIDE (CLEAN UI)
+         ======================================================================= -->
+    <section class="board" id="create-flows">
+      <div class="board-head">
+        <h2 class="board-title">03 · Диалог «Добавить пользователя» в двух режимах работы</h2>
+        <span class="board-note">Пользователь видит только понятные поля — без технических терминов</span>
+      </div>
+
+      <div class="compare-grid">
+        <!-- Local Mode (Invite) -->
+        <div class="compare-card">
+          <div class="compare-head">
+            <h3>Добавить пользователя</h3>
+            <span class="badge badge-role">Встроенные аккаунты (инвайт)</span>
+          </div>
+          <div class="compare-body">
+            <p class="modal-sub" style="margin:0">
+              Администратор не задаёт пароль — после создания формируется ссылка-приглашение, по которой сотрудник сам настроит Passkey или пароль.
+            </p>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label">Логин *</label>
+                <input class="input-ctrl" value="alex.rivera" readonly />
+              </div>
+              <div class="field">
+                <label class="field-label">Полное имя *</label>
+                <input class="input-ctrl" value="Alex Rivera" readonly />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label">Email</label>
+                <input class="input-ctrl" value="alex.rivera@openkoqis.kz" readonly />
+              </div>
+              <div class="field">
+                <label class="field-label">Роль</label>
+                <select class="select-ctrl" disabled><option>Диспетчер</option></select>
+              </div>
+            </div>
+            <div class="invite-box" style="padding:12px 14px">
+              <div style="font-size:12px;font-weight:600;color:#111827">После нажатия «Добавить» создастся приглашение:</div>
+              <div style="font-size:12px;color:#4B5563">Ссылка и одноразовый код · Действует 24 часа</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid #E5E7EB">
+              <span class="btn btn-secondary btn-sm">Отмена</span>
+              <span class="btn btn-primary btn-sm">Создать приглашение</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- External Directory Mode -->
+        <div class="compare-card">
+          <div class="compare-head">
+            <h3>Добавить пользователя</h3>
+            <span class="badge badge-blue">Корпоративный каталог</span>
+          </div>
+          <div class="compare-body">
+            <p class="modal-sub" style="margin:0">
+              Выберите существующую учётную запись сотрудника и назначьте роль в системе.
+            </p>
+            <div class="account-picker">
+              <div class="account-picker-search">
+                <input class="input-ctrl" value="emily" readonly style="width:100%;height:32px" />
+              </div>
+              <div class="account-picker-list">
+                <div class="account-row selected">
+                  <div>
+                    <div class="account-row-login">Emily Chen</div>
+                    <div class="account-row-sub">emily.chen</div>
+                  </div>
+                  <span class="badge badge-role">Свободна</span>
+                </div>
+                <div class="account-row disabled">
+                  <div>
+                    <div class="account-row-login">Sarah Mitchell</div>
+                    <div class="account-row-sub">sarah.m</div>
+                  </div>
+                  <span class="badge badge-muted">Уже добавлена</span>
+                </div>
+                <div class="account-row disabled">
+                  <div>
+                    <div class="account-row-login">Старый подрядчик</div>
+                    <div class="account-row-sub">old.contractor</div>
+                  </div>
+                  <span class="badge badge-danger">Отключена</span>
+                </div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label">Полное имя *</label>
+                <input class="input-ctrl" value="Emily Chen" readonly />
+              </div>
+              <div class="field">
+                <label class="field-label">Роль</label>
+                <select class="select-ctrl" disabled><option>Аналитик</option></select>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid #E5E7EB">
+              <span class="btn btn-secondary btn-sm">Отмена</span>
+              <span class="btn btn-primary btn-sm">Добавить</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dev-notes">
+        <div class="dev-notes-title">Справка для разработки (переключение режимов)</div>
+        <ul>
+          <li><strong>Встроенные аккаунты (<code>IsIdentityCreationAllowed = true</code>):</strong> поле пароля обязательно; при создании OpenKoqis создаёт (или повторно включает) учётную запись в Identity Provider.</li>
+          <li><strong>Корпоративный каталог (<code>IsIdentityCreationAllowed = false</code>):</strong> поле пароля скрыто, список учётных записей подгружается из <code>GET /api/v1/identities?term=</code>; недоступные записи (<code>isLinked: true</code> или <code>isEnabled: false</code>) заблокированы для выбора; в <code>POST /api/v1/users</code> передаётся <code>password: null</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       MOCK DATA (Accesses intentionally stay untranslated as canonical keys)
+       ========================================================================= */
+    const RESOURCES = [
+      { name: 'user',     permissions: ['read', 'create', 'edit', 'grant', 'delete'] },
+      { name: 'role',     permissions: ['read', 'create', 'edit', 'delete'] },
+      { name: 'identity', permissions: ['read'] },
+      { name: 'bin',      permissions: ['read', 'edit'] },
+      { name: 'device',   permissions: ['read', 'edit'] },
+      { name: 'alert',    permissions: ['read', 'resolve', 'delete'] },
+      { name: 'route',    permissions: ['read', 'edit'] },
+      { name: 'pickup',   permissions: ['read', 'create'] },
+      { name: 'forecast', permissions: ['read'] }
+    ];
+
+    let roles = [
+      {
+        id: 'role-user-admin',
+        name: 'Администратор',
+        accesses: ['user:read,create,edit,grant,delete', 'role:read,create,edit', 'identity:read'],
+        updatedAt: '5 дек 2026'
+      },
+      {
+        id: 'role-dispatcher',
+        name: 'Диспетчер',
+        accesses: ['bin:read,edit', 'device:read', 'alert:read,resolve', 'route:read,edit', 'pickup:read,create'],
+        updatedAt: '1 дек 2026'
+      },
+      {
+        id: 'role-driver',
+        name: 'Водитель',
+        accesses: ['bin:read,edit', 'route:read', 'pickup:read,create'],
+        updatedAt: '1 дек 2026'
+      },
+      {
+        id: 'role-analyst',
+        name: 'Аналитик',
+        accesses: ['bin:read', 'device:read', 'alert:read', 'route:read', 'forecast:read'],
+        updatedAt: '3 дек 2026'
+      }
+    ];
+
+    let users = [
+      {
+        id: 'u-root',
+        login: 'jean.admin',
+        fullName: 'Jean Admin',
+        email: 'jean.admin@openkoqis.kz',
+        phoneNumber: '+7 701 000-01-01',
+        isRoot: true,
+        roleId: null,
+        dedicatedAccess: ['*:*'],
+        deletedAt: null,
+        color: '#E2E8F0',
+        ink: '#334155'
+      },
+      {
+        id: 'u-beksultan',
+        login: 'beksultan.k',
+        fullName: 'Бексултан Куандыков',
+        email: 'beksultan.k@openkoqis.kz',
+        phoneNumber: '+7 777 321-44-55',
+        isRoot: false,
+        roleId: 'role-user-admin',
+        dedicatedAccess: [],
+        deletedAt: null,
+        color: '#93C5FD',
+        ink: '#0F294A'
+      },
+      {
+        id: 'u-sarah',
+        login: 'sarah.m',
+        fullName: 'Sarah Mitchell',
+        email: 'sarah.m@openkoqis.kz',
+        phoneNumber: '+7 707 555-12-34',
+        isRoot: false,
+        roleId: 'role-dispatcher',
+        dedicatedAccess: ['forecast:read'],
+        deletedAt: null,
+        color: '#D1FAE5',
+        ink: '#065F46'
+      },
+      {
+        id: 'u-andrey',
+        login: 'andrey.kirik',
+        fullName: 'Andrey Kirik',
+        email: 'andrey.kirik@openkoqis.kz',
+        phoneNumber: '+7 701 555-20-02',
+        isRoot: false,
+        roleId: 'role-driver',
+        dedicatedAccess: [],
+        deletedAt: null,
+        color: '#FEF3C7',
+        ink: '#92400E'
+      },
+      {
+        id: 'u-alex',
+        login: 'alex.rivera',
+        fullName: 'Alex Rivera',
+        email: 'alex.rivera@openkoqis.kz',
+        phoneNumber: null,
+        isRoot: false,
+        roleId: 'role-analyst',
+        dedicatedAccess: [],
+        deletedAt: null,
+        color: '#E0E7FF',
+        ink: '#3730A3'
+      },
+      {
+        id: 'u-john',
+        login: 'john.doe',
+        fullName: 'John Doe',
+        email: 'john.doe@openkoqis.kz',
+        phoneNumber: '+7 705 111-22-33',
+        isRoot: false,
+        roleId: 'role-driver',
+        dedicatedAccess: [],
+        deletedAt: '8 дек',
+        purgeAt: '7 янв',
+        purgeDaysLeft: 26,
+        color: '#F3F4F6',
+        ink: '#4B5563'
+      }
+    ];
+
+    const directoryAccounts = [
+      { id: 'acc-1', login: 'emily.chen', fullNameHint: 'Emily Chen', emailHint: 'emily.chen@openkoqis.kz', isEnabled: true, isLinked: false },
+      { id: 'acc-2', login: 'timur.k', fullNameHint: 'Тимур Касымов', emailHint: 'timur.k@openkoqis.kz', isEnabled: true, isLinked: false },
+      { id: 'acc-3', login: 'aigerim.n', fullNameHint: 'Айгерим Нурланова', emailHint: 'aigerim.n@openkoqis.kz', isEnabled: true, isLinked: false },
+      { id: 'acc-4', login: 'sarah.m', fullNameHint: 'Sarah Mitchell', emailHint: 'sarah.m@openkoqis.kz', isEnabled: true, isLinked: true },
+      { id: 'acc-5', login: 'old.contractor', fullNameHint: 'Старый подрядчик', emailHint: null, isEnabled: false, isLinked: false }
+    ];
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const state = {
+      externalDirectory: false,
+      theme: 'light',
+      collapsed: false,
+      activeNav: 'users',
+      usersSubtab: 'users',
+      search: '',
+      roleFilter: '',
+      showDeleted: false,
+      openRowMenuId: null,
+      editingUserId: null,
+      drawerTab: 'profile',
+      draftRoleId: null,
+      draftDedicated: new Set(),
+      selectedAccountId: 'acc-1',
+      directorySearchTerm: '',
+      deletingRoleId: null,
+      editingRoleId: null,
+      draftRoleName: '',
+      draftRoleAccesses: new Set(),
+      roleEditorMode: 'simple', // 'simple' | 'advanced'
+      usersView: 'table', // 'table' | 'cards' | 'split'
+      splitSelectedId: 'u-beksultan',
+      accountTab: 'security', // 'profile' | 'security'
+      authMethodsPreset: 'passkey-pass', // 'passkey-pass' | 'password-only' | 'sso-only'
+      sudoExpired: true,
+      pendingSecurityAction: null,
+      showPasswordForm: false,
+      shameIntent: null, // 'set-password' | 'change-password'
+      myCredentials: {
+        hasPassword: true,
+        passkeys: [
+          { id: 'pk-1', displayName: 'MacBook Pro · Touch ID', addedAt: '2 дек 2026' },
+          { id: 'pk-2', displayName: 'iPhone 16 · Face ID', addedAt: '5 дек 2026' }
+        ],
+        oidcProviders: ['Корпоративный вход (SSO)']
+      },
+      lang: 'RU'
+    };
+
+    function getAuthMethodsConfig() {
+      if (state.authMethodsPreset === 'password-only') {
+        return { password: true, passkey: false, emailCode: false, oidcProviders: [] };
+      }
+      if (state.authMethodsPreset === 'sso-only') {
+        return { password: false, passkey: false, emailCode: false, oidcProviders: ['Корпоративный вход (SSO)'] };
+      }
+      return { password: true, passkey: true, emailCode: true, oidcProviders: [] };
+    }
+
+    function isPasswordOnlyDeployment() {
+      const m = getAuthMethodsConfig();
+      return m.password && !m.passkey && !m.emailCode && m.oidcProviders.length === 0;
+    }
+
+    const notifications = [
+      {
+        id: 'n-1',
+        severity: 'critical',
+        title: 'Критическое переполнение: ALM-BIN-102',
+        desc: 'пр. Аль-Фараби, 77 · Заполнение 96%',
+        time: '4 мин назад',
+        read: false
+      },
+      {
+        id: 'n-2',
+        severity: 'critical',
+        title: 'Обнаружено задымление: ALM-BIN-108',
+        desc: 'ул. Тимирязева, 42 · Датчик зафиксировал дым',
+        time: '12 мин назад',
+        read: false
+      },
+      {
+        id: 'n-3',
+        severity: 'warning',
+        title: 'Превышено время очистки: ALM-BIN-104',
+        desc: 'пр. Достык, 89 · Статус «Очистка» более 45 мин',
+        time: '28 мин назад',
+        read: false
+      },
+      {
+        id: 'n-4',
+        severity: 'info',
+        title: 'Смена завершена: Маршрут #14',
+        desc: 'Вывезено 18 из 18 контейнеров',
+        time: '2 ч назад',
+        read: true
+      }
+    ];
+
+    const SIMPLE_DOMAINS = [
+      { id: 'users', label: 'Пользователи', resources: ['user', 'role', 'identity'] },
+      { id: 'bins',  label: 'Контейнеры',   resources: ['bin', 'device', 'alert'] },
+      { id: 'routes', label: 'Построение маршрутов', resources: ['route', 'pickup', 'forecast'] }
+    ];
+
+    /* =========================================================================
+       HELPERS
+       ========================================================================= */
+    function initials(name) {
+      return name.trim().split(/\s+/).slice(0, 2).map(s => s[0]?.toUpperCase() || '').join('') || '?';
+    }
+
+    function roleById(id) {
+      return roles.find(r => r.id === id) || null;
+    }
+
+    function roleUsersCount(roleId) {
+      return users.filter(u => !u.deletedAt && u.roleId === roleId).length;
+    }
+
+    function parseAccessSet(list) {
+      const set = new Set();
+      (list || []).forEach(entry => {
+        const [res, perms] = entry.split(':');
+        if (!res || !perms) return;
+        perms.split(',').forEach(p => set.add(`${res}:${p}`));
+      });
+      return set;
+    }
+
+    function serializeAccessSet(set) {
+      const map = new Map();
+      set.forEach(item => {
+        const [res, perm] = item.split(':');
+        if (!map.has(res)) map.set(res, []);
+        map.get(res).push(perm);
+      });
+      return Array.from(map.entries()).map(([res, perms]) => `${res}:${perms.join(',')}`);
+    }
+
+    function countPermissions(accesses) {
+      return parseAccessSet(accesses).size;
+    }
+
+    function renderPaginationBar(shown, total, hint = '', wrapped = false) {
+      const cls = wrapped ? 'view-footer-bar' : 'table-footer';
+      return `
+        <div class="${cls}">
+          <span>Показано ${shown} из ${total}${hint ? ' · ' + hint : ''}</span>
+          <div class="pagination">
+            <button type="button" class="page-btn" disabled>←</button>
+            <button type="button" class="page-btn active">1</button>
+            <button type="button" class="page-btn" disabled>→</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerHTML = `<span style="color:#4CD137">●</span> ${msg}`;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* =========================================================================
+       SHELL SYNC
+       ========================================================================= */
+    function syncShell() {
+      const app = document.getElementById('live-app');
+      app.classList.toggle('theme-dark', state.theme === 'dark');
+      app.classList.toggle('is-collapsed', state.collapsed);
+
+      const collapseIcon = document.getElementById('collapse-footer-icon');
+      if (collapseIcon) {
+        collapseIcon.style.transform = state.collapsed ? 'rotate(180deg)' : '';
+      }
+
+      document.getElementById('lang-current-code').textContent = state.lang;
+      document.querySelectorAll('#lang-dropdown .lang-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.lang === state.lang);
+      });
+
+      document.querySelectorAll('#idp-switch .seg-btn').forEach(b => {
+        b.classList.toggle('active', (b.dataset.idp === 'on') === state.externalDirectory);
+      });
+      document.querySelectorAll('#auth-methods-switch .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.am === state.authMethodsPreset);
+      });
+      document.querySelectorAll('#sidebar-switch .seg-btn').forEach(b => {
+        b.classList.toggle('active', (b.dataset.collapsed === 'true') === state.collapsed);
+      });
+      document.querySelectorAll('#theme-switch .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.theme === state.theme);
+      });
+
+      document.querySelectorAll('#sidebar-nav .nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === state.activeNav);
+      });
+
+      const bc = document.getElementById('breadcrumbs');
+      const labels = {
+        main: ['Обзор', 'Главная'],
+        dashboards: ['Обзор', 'Метрики'],
+        account: ['Аккаунт', state.accountTab === 'security' ? 'Вход и безопасность' : 'Мой профиль'],
+        users: ['Управление', state.usersSubtab === 'roles' ? 'Роли и права' : 'Пользователи'],
+        bins: ['Операции', 'Контейнеры'],
+        devices: ['Операции', 'Устройства'],
+        drivers: ['Операции', 'Водители'],
+        'driver-view': ['Операции', 'Режим водителя'],
+        settings: ['Управление', 'Настройки']
+      };
+      const [group, leaf] = labels[state.activeNav] || ['Раздел', ''];
+      bc.innerHTML = `<span>OpenKoqis</span><span class="crumb-sep">/</span><span>${group}</span><span class="crumb-sep">/</span><span class="crumb-current">${leaf}</span>`;
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const unread = notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('notif-badge');
+      badge.textContent = unread;
+      badge.classList.toggle('hidden', unread === 0);
+
+      const list = document.getElementById('notif-list');
+      list.innerHTML = notifications.map(n => `
+        <button type="button" class="notif-item ${n.read ? 'read' : 'unread'}" data-notif-id="${n.id}">
+          <span class="notif-sev ${n.severity}"></span>
+          <div>
+            <div class="notif-item-title">${n.title}</div>
+            <div class="notif-item-desc">${n.desc}</div>
+            <div class="notif-item-time">${n.time}</div>
+          </div>
+        </button>
+      `).join('');
+
+      list.querySelectorAll('[data-notif-id]').forEach(btn => {
+        btn.onclick = () => {
+          const item = notifications.find(x => x.id === btn.dataset.notifId);
+          if (item) {
+            item.read = true;
+            renderNotifications();
+            showToast(`Открыто: ${item.title}`);
+          }
+        };
+      });
+    }
+
+    /* =========================================================================
+       WORKSPACE RENDERING
+       ========================================================================= */
+    function renderWorkspace() {
+      syncShell();
+      const root = document.getElementById('workspace-root');
+
+      if (state.activeNav === 'account') {
+        renderAccountPage(root);
+        return;
+      }
+
+      if (state.activeNav !== 'users') {
+        const meta = {
+          main: { title: 'Главная', desc: 'Оперативная сводка на сегодня: активные тревоги, переполненные контейнеры, текущая смена и быстрые действия.' },
+          dashboards: { title: 'Метрики', desc: 'Аналитика и показатели: заполняемость по районам, соблюдение СанПиН, прогнозы на завтра и статистика вывозов.' },
+          bins: { title: 'Контейнеры', desc: 'Список, крупные карточки и карта контейнеров с уровнем заполнения.' },
+          devices: { title: 'Устройства', desc: 'Датчики контейнеров: заряд батареи, связь и привязка к площадкам.' },
+          drivers: { title: 'Водители', desc: 'Панель диспетчера: активные смены, экипажи на линии и маршруты.' },
+          'driver-view': { title: 'Режим водителя', desc: 'Текущее местоположение, навигация по точкам и отметка выгрузки.' },
+          settings: { title: 'Настройки', desc: 'Общие параметры системы и способы входа.' }
+        }[state.activeNav];
+
+        root.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">${meta.title}</h1>
+              <p class="page-subtitle">${meta.desc}</p>
+            </div>
+          </div>
+          <div class="placeholder-screen">
+            <div class="placeholder-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h6v6H9z"/></svg>
+            </div>
+            <div style="font-size:16px;font-weight:700;color:var(--text-1)">Раздел «${meta.title}»</div>
+            <div style="max-width:440px;font-size:13.5px;color:var(--text-3)">${meta.desc}</div>
+            <button type="button" class="btn btn-primary" id="back-to-users-btn" style="margin-top:6px">Вернуться в «Пользователи»</button>
+          </div>
+        `;
+        document.getElementById('back-to-users-btn').onclick = () => {
+          state.activeNav = 'users';
+          renderWorkspace();
+        };
+        return;
+      }
+
+      const activeCount = users.filter(u => !u.deletedAt).length;
+      const deletedCount = users.filter(u => u.deletedAt).length;
+
+      let html = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">${state.usersSubtab === 'roles' ? 'Роли и права' : 'Пользователи'}</h1>
+          </div>
+          <div style="display:flex;gap:8px">
+            ${state.usersSubtab === 'users'
+              ? '<button type="button" class="btn btn-primary" id="btn-open-add-user">+ Добавить пользователя</button>'
+              : '<button type="button" class="btn btn-primary" id="btn-add-role-demo">+ Создать роль</button>'}
+          </div>
+        </div>
+
+        <div class="subtabs">
+          <button type="button" class="subtab ${state.usersSubtab === 'users' ? 'active' : ''}" data-subtab="users">
+            Пользователи <span class="subtab-count">${activeCount}</span>
+          </button>
+          <button type="button" class="subtab ${state.usersSubtab === 'roles' ? 'active' : ''}" data-subtab="roles">
+            Роли и права <span class="subtab-count">${roles.length}</span>
+          </button>
+        </div>
+      `;
+
+      if (state.usersSubtab === 'users') {
+        const filtered = users.filter(u => {
+          if (Boolean(u.deletedAt) !== state.showDeleted) return false;
+          if (state.roleFilter === '__root__' && !u.isRoot) return false;
+          if (state.roleFilter === '__none__' && (u.isRoot || u.roleId)) return false;
+          if (state.roleFilter && state.roleFilter !== '__root__' && state.roleFilter !== '__none__' && u.roleId !== state.roleFilter) return false;
+          if (state.search.trim()) {
+            const q = state.search.trim().toLowerCase();
+            return (
+              u.fullName.toLowerCase().includes(q) ||
+              u.login.toLowerCase().includes(q) ||
+              (u.email || '').toLowerCase().includes(q)
+            );
+          }
+          return true;
+        });
+
+        html += `
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" class="input-ctrl" id="user-search-input" placeholder="Поиск по имени, логину или email..." value="${state.search}" />
+              </div>
+              <select class="select-ctrl" id="user-role-filter">
+                <option value="">Все роли</option>
+                <option value="__root__" ${state.roleFilter === '__root__' ? 'selected' : ''}>Главный администратор</option>
+                ${roles.map(r => `<option value="${r.id}" ${state.roleFilter === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}
+                <option value="__none__" ${state.roleFilter === '__none__' ? 'selected' : ''}>Без роли</option>
+              </select>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="status-pills" title="Варианты отображения списка">
+                <button type="button" class="status-pill ${state.usersView === 'table' ? 'active' : ''}" data-users-view="table">Список</button>
+                <button type="button" class="status-pill ${state.usersView === 'cards' ? 'active' : ''}" data-users-view="cards">Карточки</button>
+                <button type="button" class="status-pill ${state.usersView === 'split' ? 'active' : ''}" data-users-view="split">С деталями</button>
+              </div>
+              <div class="status-pills">
+                <button type="button" class="status-pill ${!state.showDeleted ? 'active' : ''}" data-deleted="false">Активные (${activeCount})</button>
+                <button type="button" class="status-pill ${state.showDeleted ? 'active' : ''}" data-deleted="true">Удалённые (${deletedCount})</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (state.usersView === 'table') {
+          html += `
+            <div class="card-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Пользователь</th>
+                    <th>Логин</th>
+                    <th>Роль</th>
+                    ${state.showDeleted ? '<th>Удаление</th>' : ''}
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered.length === 0 ? `
+                    <tr>
+                      <td colspan="${state.showDeleted ? 5 : 4}" style="text-align:center;padding:36px;color:var(--text-3)">
+                        Пользователи не найдены
+                      </td>
+                    </tr>
+                  ` : filtered.map(u => {
+                    const role = roleById(u.roleId);
+                    const dedCount = u.isRoot ? 0 : (u.dedicatedAccess || []).length;
+                    return `
+                      <tr class="${!u.deletedAt ? 'is-clickable' : ''}" ${!u.deletedAt ? `data-row-open="${u.id}"` : ''}>
+                        <td>
+                          <div class="user-cell">
+                            <span class="avatar" style="background:${u.color};color:${u.ink}">${initials(u.fullName)}</span>
+                            <div class="user-cell-info">
+                              <div class="user-cell-name">
+                                ${u.fullName}
+                                ${u.isRoot ? '<span class="badge badge-root">Главный админ</span>' : ''}
+                              </div>
+                              <div class="user-cell-sub">${u.email || u.phoneNumber || 'Нет контактов'}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td><span class="login-cell">@${u.login}</span></td>
+                        <td>
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                            ${u.isRoot
+                              ? '<span class="badge badge-muted">Полный доступ</span>'
+                              : (role ? `<span class="badge badge-role">${role.name}</span>` : '<span class="badge badge-muted">Без роли</span>')}
+                            ${dedCount > 0 ? `<span class="badge badge-blue">+${dedCount} доп.</span>` : ''}
+                          </div>
+                        </td>
+                        ${state.showDeleted ? `
+                          <td>
+                            <div class="status-dot deleted">Удалён ${u.deletedAt}</div>
+                            <div style="font-size:11.5px;color:var(--text-3);margin-top:2px">Удалится навсегда ${u.purgeAt} (через ${u.purgeDaysLeft} дн.)</div>
+                          </td>
+                        ` : ''}
+                        <td class="actions-cell">
+                          <div class="row-actions">
+                            ${!u.deletedAt ? `
+                              <button type="button" class="row-icon-btn" data-act="profile" data-uid="${u.id}" title="Редактировать профиль">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                              </button>
+                              ${!u.isRoot ? `
+                                <button type="button" class="row-icon-btn" data-act="access" data-uid="${u.id}" title="Настроить роль и доступ">
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                                </button>
+                              ` : ''}
+                              <button type="button" class="row-icon-btn always-visible" data-row-menu="${u.id}" title="Ещё">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                              </button>
+                            ` : `
+                              <button type="button" class="btn btn-secondary btn-sm" data-act="restore" data-uid="${u.id}">Восстановить</button>
+                            `}
+                          </div>
+                          ${!u.deletedAt ? `
+                            <div class="row-menu ${state.openRowMenuId === u.id ? 'open' : ''}">
+                              <button type="button" class="dd-item" data-act="profile" data-uid="${u.id}">Редактировать профиль</button>
+                              <button type="button" class="dd-item" data-act="access" data-uid="${u.id}" ${u.isRoot ? 'disabled' : ''}>Настроить роль и доступ</button>
+                              <div class="dd-sep"></div>
+                              <button type="button" class="dd-item danger" data-act="delete" data-uid="${u.id}" ${u.isRoot ? 'disabled title="Главного администратора нельзя удалить"' : ''}>Удалить пользователя</button>
+                            </div>
+                          ` : ''}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+              ${renderPaginationBar(filtered.length, state.showDeleted ? deletedCount : activeCount, 'Нажмите на строку для редактирования', false)}
+            </div>
+          `;
+        } else if (state.usersView === 'cards') {
+          html += filtered.length === 0
+            ? `<div class="placeholder-screen" style="padding:36px">Пользователи не найдены</div>`
+            : `<div class="users-card-grid">
+                ${filtered.map(u => {
+                  const role = roleById(u.roleId);
+                  const dedCount = u.isRoot ? 0 : (u.dedicatedAccess || []).length;
+                  return `
+                    <div class="user-card" ${!u.deletedAt ? `data-row-open="${u.id}"` : ''}>
+                      <div class="user-card-top">
+                        <div class="user-cell">
+                          <span class="avatar" style="width:38px;height:38px;font-size:13px;background:${u.color};color:${u.ink}">${initials(u.fullName)}</span>
+                          <div class="user-cell-info">
+                            <div class="user-cell-name">${u.fullName}</div>
+                            <div class="user-cell-sub">@${u.login}</div>
+                          </div>
+                        </div>
+                        ${u.isRoot ? '<span class="badge badge-root">Главный админ</span>' : ''}
+                      </div>
+                      <div class="user-card-meta">
+                        <span>${u.email || 'Email не указан'}</span>
+                        <span>${u.phoneNumber || 'Телефон не указан'}</span>
+                      </div>
+                      ${u.deletedAt ? `
+                        <div class="purge-note">
+                          <span>Удалён ${u.deletedAt} · Удалится навсегда ${u.purgeAt} (через ${u.purgeDaysLeft} дн.)</span>
+                        </div>
+                      ` : ''}
+                      <div class="user-card-foot">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                          ${u.isRoot
+                            ? '<span class="badge badge-muted">Полный доступ</span>'
+                            : (role ? `<span class="badge badge-role">${role.name}</span>` : '<span class="badge badge-muted">Без роли</span>')}
+                          ${dedCount > 0 ? `<span class="badge badge-blue">+${dedCount} доп.</span>` : ''}
+                        </div>
+                        ${!u.deletedAt ? `
+                          <div class="row-actions">
+                            <button type="button" class="row-icon-btn always-visible" data-act="profile" data-uid="${u.id}" title="Профиль">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                            </button>
+                            ${!u.isRoot ? `
+                              <button type="button" class="row-icon-btn always-visible danger" data-act="delete" data-uid="${u.id}" title="Удалить">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                              </button>
+                            ` : ''}
+                          </div>
+                        ` : `<button type="button" class="btn btn-secondary btn-sm" data-act="restore" data-uid="${u.id}">Восстановить</button>`}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              ${renderPaginationBar(filtered.length, state.showDeleted ? deletedCount : activeCount, '', true)}`;
+        } else {
+          // С ДЕТАЛЯМИ (Master-Detail)
+          const selected = filtered.find(u => u.id === state.splitSelectedId) || filtered[0] || null;
+          const selRole = selected ? roleById(selected.roleId) : null;
+          html += filtered.length === 0
+            ? `<div class="placeholder-screen" style="padding:36px">Пользователи не найдены</div>`
+            : `
+              <div class="split-wrap">
+                <div class="split-list">
+                  ${filtered.map(u => {
+                    const role = roleById(u.roleId);
+                    return `
+                      <div class="split-item ${selected && selected.id === u.id ? 'active' : ''}" data-split-pick="${u.id}">
+                        <span class="avatar" style="background:${u.color};color:${u.ink}">${initials(u.fullName)}</span>
+                        <div class="user-cell-info" style="flex:1">
+                          <div class="user-cell-name">${u.fullName}</div>
+                          <div class="user-cell-sub">@${u.login} · ${u.isRoot ? 'Главный админ' : (role ? role.name : 'Без роли')}</div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="split-detail">
+                  ${selected ? `
+                    <div class="split-detail-head">
+                      <div class="user-cell">
+                        <span class="avatar" style="width:46px;height:46px;font-size:15px;background:${selected.color};color:${selected.ink}">${initials(selected.fullName)}</span>
+                        <div>
+                          <div style="font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px">
+                            ${selected.fullName}
+                            ${selected.isRoot ? '<span class="badge badge-root">Главный админ</span>' : ''}
+                          </div>
+                          <div style="font-size:13px;color:var(--text-3)">@${selected.login}</div>
+                        </div>
+                      </div>
+                      <div style="display:flex;gap:8px">
+                        ${!selected.deletedAt ? `
+                          <button type="button" class="btn btn-secondary btn-sm" data-act="profile" data-uid="${selected.id}">Профиль</button>
+                          ${!selected.isRoot ? `<button type="button" class="btn btn-secondary btn-sm" data-act="access" data-uid="${selected.id}">Права доступа</button>` : ''}
+                          ${!selected.isRoot ? `<button type="button" class="btn btn-danger btn-sm" data-act="delete" data-uid="${selected.id}">Удалить</button>` : ''}
+                        ` : `<button type="button" class="btn btn-primary btn-sm" data-act="restore" data-uid="${selected.id}">Восстановить</button>`}
+                      </div>
+                    </div>
+
+                    ${selected.deletedAt ? `
+                      <div class="purge-note">
+                        <span>Пользователь удалён ${selected.deletedAt}. Будет удалён навсегда <strong>${selected.purgeAt}</strong> (через ${selected.purgeDaysLeft} дн.) — после этого восстановление невозможно.</span>
+                      </div>
+                    ` : ''}
+
+                    <div class="detail-kv-grid">
+                      <div>
+                        <div class="detail-kv-label">Email</div>
+                        <div class="detail-kv-val">${selected.email || '—'}</div>
+                      </div>
+                      <div>
+                        <div class="detail-kv-label">Телефон</div>
+                        <div class="detail-kv-val">${selected.phoneNumber || '—'}</div>
+                      </div>
+                      <div>
+                        <div class="detail-kv-label">Роль</div>
+                        <div class="detail-kv-val">
+                          ${selected.isRoot
+                            ? '<span class="badge badge-muted">Полный доступ</span>'
+                            : (selRole ? `<span class="badge badge-role">${selRole.name}</span>` : '<span class="badge badge-muted">Без роли</span>')}
+                        </div>
+                      </div>
+                      <div>
+                        <div class="detail-kv-label">Статус</div>
+                        <div class="detail-kv-val">
+                          ${selected.deletedAt ? `<span class="status-dot deleted">Удалён ${selected.deletedAt}</span>` : '<span class="status-dot">Активен</span>'}
+                        </div>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+              ${renderPaginationBar(filtered.length, state.showDeleted ? deletedCount : activeCount, '', true)}
+            `;
+        }
+      } else {
+        html += `
+          <div class="card-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Роль</th>
+                  <th>Пользователей</th>
+                  <th>Обновлена</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${roles.map(r => {
+                  const cnt = roleUsersCount(r.id);
+                  const permCount = countPermissions(r.accesses);
+                  const resCount = r.accesses.length;
+                  return `
+                    <tr class="is-clickable" data-edit-role="${r.id}">
+                      <td>
+                        <div class="user-cell-name">${r.name}</div>
+                        <div class="user-cell-sub">${resCount} ресурса · ${permCount} прав</div>
+                      </td>
+                      <td><span class="badge ${cnt > 0 ? 'badge-role' : 'badge-muted'}">${cnt}</span></td>
+                      <td style="color:var(--text-3);font-size:12.5px">${r.updatedAt}</td>
+                      <td class="actions-cell">
+                        <div class="row-actions">
+                          <button type="button" class="row-icon-btn" data-edit-role="${r.id}" title="Настроить роль и права">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                          </button>
+                          <button type="button" class="row-icon-btn danger" data-del-role="${r.id}" title="Удалить роль">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                          </button>
+                          <button type="button" class="row-icon-btn always-visible" data-row-menu="role-${r.id}" title="Ещё">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                          </button>
+                        </div>
+                        <div class="row-menu ${state.openRowMenuId === 'role-' + r.id ? 'open' : ''}">
+                          <button type="button" class="dd-item" data-edit-role="${r.id}">Настроить роль и права</button>
+                          <div class="dd-sep"></div>
+                          <button type="button" class="dd-item danger" data-del-role="${r.id}">Удалить роль</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+            ${renderPaginationBar(roles.length, roles.length, 'Нажмите на строку для настройки прав', false)}
+          </div>
+        `;
+      }
+
+      root.innerHTML = html;
+      bindWorkspaceEvents();
+    }
+
+    function bindWorkspaceEvents() {
+      document.querySelectorAll('[data-subtab]').forEach(btn => {
+        btn.onclick = () => {
+          state.usersSubtab = btn.dataset.subtab;
+          state.openRowMenuId = null;
+          renderWorkspace();
+        };
+      });
+
+      const searchEl = document.getElementById('user-search-input');
+      if (searchEl) {
+        searchEl.oninput = e => {
+          state.search = e.target.value;
+          renderWorkspace();
+          const next = document.getElementById('user-search-input');
+          if (next) {
+            next.focus();
+            next.setSelectionRange(next.value.length, next.value.length);
+          }
+        };
+      }
+
+      const roleSel = document.getElementById('user-role-filter');
+      if (roleSel) {
+        roleSel.onchange = e => {
+          state.roleFilter = e.target.value;
+          renderWorkspace();
+        };
+      }
+
+      document.querySelectorAll('[data-users-view]').forEach(btn => {
+        btn.onclick = () => {
+          state.usersView = btn.dataset.usersView;
+          state.openRowMenuId = null;
+          renderWorkspace();
+        };
+      });
+
+      document.querySelectorAll('[data-row-open]').forEach(el => {
+        el.onclick = () => openEditDrawer(el.dataset.rowOpen, 'profile');
+      });
+
+      document.querySelectorAll('[data-split-pick]').forEach(el => {
+        el.onclick = () => {
+          state.splitSelectedId = el.dataset.splitPick;
+          renderWorkspace();
+        };
+      });
+
+      document.querySelectorAll('[data-deleted]').forEach(btn => {
+        btn.onclick = () => {
+          state.showDeleted = btn.dataset.deleted === 'true';
+          state.openRowMenuId = null;
+          renderWorkspace();
+        };
+      });
+
+      const addBtn = document.getElementById('btn-open-add-user');
+      if (addBtn) addBtn.onclick = openAddUserModal;
+
+      const addRoleBtn = document.getElementById('btn-add-role-demo');
+      if (addRoleBtn) {
+        addRoleBtn.onclick = () => openRoleModal(null);
+      }
+
+      document.querySelectorAll('[data-edit-role]').forEach(el => {
+        el.onclick = e => {
+          e.stopPropagation();
+          state.openRowMenuId = null;
+          openRoleModal(el.dataset.editRole);
+        };
+      });
+
+      document.querySelectorAll('[data-row-menu]').forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const id = btn.dataset.rowMenu;
+          state.openRowMenuId = state.openRowMenuId === id ? null : id;
+          renderWorkspace();
+        };
+      });
+
+      document.querySelectorAll('[data-act]').forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const uid = btn.dataset.uid;
+          const act = btn.dataset.act;
+          state.openRowMenuId = null;
+          if (act === 'profile' || act === 'access') {
+            openEditDrawer(uid, act);
+          } else if (act === 'delete') {
+            const u = users.find(x => x.id === uid);
+            if (u && !u.isRoot) {
+              u.deletedAt = '12 дек';
+              u.purgeAt = '11 янв';
+              u.purgeDaysLeft = 30;
+              showToast(`Пользователь ${u.fullName} удалён (можно восстановить 30 дн.)`);
+              renderWorkspace();
+            }
+          } else if (act === 'restore') {
+            const u = users.find(x => x.id === uid);
+            if (u) {
+              u.deletedAt = null;
+              u.purgeAt = null;
+              u.purgeDaysLeft = null;
+              showToast(`Пользователь ${u.fullName} восстановлен`);
+              renderWorkspace();
+            }
+          }
+        };
+      });
+
+      document.querySelectorAll('[data-del-role]').forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          state.openRowMenuId = null;
+          openDeleteRoleModal(btn.dataset.delRole);
+        };
+      });
+    }
+
+    /* =========================================================================
+       SELF-EDITING PAGE: MY PROFILE & ACCOUNT SECURITY (auth-webclient-guide)
+       ========================================================================= */
+    function runWithSudo(actionFn) {
+      if (!state.sudoExpired) {
+        actionFn();
+        return;
+      }
+      state.pendingSecurityAction = actionFn;
+      const methods = getAuthMethodsConfig();
+      const body = document.getElementById('reauth-body');
+      body.innerHTML = `
+        <p style="margin:0;font-size:13.5px;color:var(--text-2)">
+          Последнее подтверждение было более 15 минут назад. Подтвердите личность, чтобы применить изменение.
+        </p>
+        ${methods.passkey && state.myCredentials.passkeys.length > 0 ? `
+          <button type="button" class="btn btn-primary" id="reauth-passkey-btn" style="width:100%">
+            Подтвердить через Passkey (Touch ID)
+          </button>
+        ` : ''}
+        ${methods.password && state.myCredentials.hasPassword ? `
+          <div class="field" style="margin-top:4px">
+            <label class="field-label">Или введите текущий пароль</label>
+            <div style="display:flex;gap:8px">
+              <input type="password" class="input-ctrl" id="reauth-pass-input" value="••••••••" style="flex:1" />
+              <button type="button" class="btn btn-secondary" id="reauth-pass-btn">Подтвердить</button>
+            </div>
+          </div>
+        ` : ''}
+      `;
+      document.getElementById('modal-reauth').classList.add('open');
+
+      const pkBtn = document.getElementById('reauth-passkey-btn');
+      if (pkBtn) {
+        pkBtn.onclick = () => {
+          state.sudoExpired = false;
+          document.getElementById('modal-reauth').classList.remove('open');
+          showToast('Личность подтверждена через Passkey');
+          const fn = state.pendingSecurityAction;
+          state.pendingSecurityAction = null;
+          if (fn) fn();
+        };
+      }
+      const pBtn = document.getElementById('reauth-pass-btn');
+      if (pBtn) {
+        pBtn.onclick = () => {
+          state.sudoExpired = false;
+          document.getElementById('modal-reauth').classList.remove('open');
+          showToast('Личность подтверждена');
+          const fn = state.pendingSecurityAction;
+          state.pendingSecurityAction = null;
+          if (fn) fn();
+        };
+      }
+    }
+
+    function openPasswordShameModal(intent) {
+      state.shameIntent = intent;
+      const cb = document.getElementById('shame-confirm-cb');
+      const proceed = document.getElementById('shame-proceed-btn');
+      cb.checked = false;
+      proceed.disabled = true;
+      cb.onchange = () => { proceed.disabled = !cb.checked; };
+      document.getElementById('modal-password-shame').classList.add('open');
+    }
+
+    document.getElementById('shame-use-passkey-btn').onclick = () => {
+      document.getElementById('modal-password-shame').classList.remove('open');
+      runWithSudo(() => {
+        state.myCredentials.passkeys.push({
+          id: 'pk-' + Date.now(),
+          displayName: 'Ключ безопасности · Passkey',
+          addedAt: '12 дек 2026'
+        });
+        showToast('Passkey добавлен! Теперь можно удалить пароль');
+        renderWorkspace();
+      });
+    };
+
+    document.getElementById('shame-proceed-btn').onclick = () => {
+      document.getElementById('modal-password-shame').classList.remove('open');
+      state.showPasswordForm = true;
+      renderWorkspace();
+    };
+
+    function renderStrongPasswordFields(submitLabel, submitClass, showCancel) {
+      return `
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Новый пароль *</label>
+            <input type="password" class="input-ctrl" id="self-new-pass" placeholder="Придумайте надёжный пароль" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label class="field-label">Повторите пароль *</label>
+            <input type="password" class="input-ctrl" id="self-new-pass2" placeholder="Повторите новый пароль" autocomplete="new-password" />
+            <span class="field-hint" id="self-pass-match"></span>
+          </div>
+        </div>
+        <div class="pw-meter-wrap">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px">
+            <span style="font-weight:600;color:var(--text-2)">Надёжность пароля</span>
+            <span id="self-pw-label" style="color:var(--text-3)">Выполните все требования ниже</span>
+          </div>
+          <div class="pw-bars" id="self-pw-bars">
+            <span class="pw-bar"></span><span class="pw-bar"></span><span class="pw-bar"></span><span class="pw-bar"></span>
+          </div>
+          <ul class="pw-rules-grid" id="self-pw-rules">
+            <li data-rule="len">○ Минимум 8 символов</li>
+            <li data-rule="case">○ Заглавная и строчная буквы</li>
+            <li data-rule="num">○ Хотя бы одна цифра</li>
+            <li data-rule="sym">○ Спецсимвол (!@#$%^&amp;*)</li>
+          </ul>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          ${showCancel ? '<button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-pass-form">Отмена</button>' : ''}
+          <button type="button" class="btn ${submitClass} btn-sm" id="btn-save-password" disabled>${submitLabel}</button>
+        </div>
+      `;
+    }
+
+    function bindStrongPasswordValidation(scope) {
+      const p1 = scope.querySelector('#self-new-pass');
+      const p2 = scope.querySelector('#self-new-pass2');
+      const saveBtn = scope.querySelector('#btn-save-password');
+      if (!p1 || !p2 || !saveBtn) return;
+
+      const check = () => {
+        const v = p1.value;
+        const v2 = p2.value;
+        const rules = {
+          len: v.length >= 8,
+          case: /[A-ZА-Я]/.test(v) && /[a-zа-я]/.test(v),
+          num: /\d/.test(v),
+          sym: /[^A-Za-zА-Яа-я0-9]/.test(v)
+        };
+        const score = Object.values(rules).filter(Boolean).length;
+        const list = scope.querySelector('#self-pw-rules');
+        Object.entries(rules).forEach(([k, met]) => {
+          const li = list.querySelector(`[data-rule="${k}"]`);
+          if (li) {
+            li.classList.toggle('met', met);
+            li.textContent = (met ? '✓ ' : '○ ') + li.textContent.slice(2);
+          }
+        });
+        const barCls = score <= 1 ? 'bad' : (score <= 3 ? 'warn' : 'ok');
+        scope.querySelectorAll('#self-pw-bars .pw-bar').forEach((b, i) => {
+          b.className = 'pw-bar' + (i < score ? ' ' + barCls : '');
+        });
+        const labels = ['Выполните все требования ниже', 'Слабый — нельзя сохранить', 'Слабый — добавьте требования', 'Почти готово', 'Надёжный пароль'];
+        const lbl = scope.querySelector('#self-pw-label');
+        lbl.textContent = v ? labels[score] : labels[0];
+        lbl.style.color = score === 4 ? 'var(--green-hover)' : (v ? 'var(--danger)' : 'var(--text-3)');
+
+        const matchEl = scope.querySelector('#self-pass-match');
+        const matched = v.length > 0 && v === v2;
+        if (!v2) {
+          matchEl.textContent = '';
+        } else if (matched) {
+          matchEl.textContent = '✓ Пароли совпадают';
+          matchEl.style.color = 'var(--green-hover)';
+        } else {
+          matchEl.textContent = 'Пароли не совпадают';
+          matchEl.style.color = 'var(--danger)';
+        }
+        saveBtn.disabled = !(score === 4 && matched);
+      };
+      p1.addEventListener('input', check);
+      p2.addEventListener('input', check);
+      check();
+    }
+
+    function renderAccountPage(root) {
+      const me = users.find(u => u.id === 'u-beksultan') || users[0];
+      const methods = getAuthMethodsConfig();
+      const passOnly = isPasswordOnlyDeployment();
+      const ssoOnly = !methods.password && !methods.passkey && methods.oidcProviders.length > 0;
+      const cred = state.myCredentials;
+
+      const totalMethodsCount = (cred.hasPassword && methods.password ? 1 : 0)
+        + (methods.passkey ? cred.passkeys.length : 0)
+        + methods.oidcProviders.length;
+      const canRemovePassword = cred.hasPassword && (cred.passkeys.length > 0 || methods.oidcProviders.length > 0);
+      const canRemovePasskey = totalMethodsCount > 1;
+
+      let content = '';
+      if (state.accountTab === 'profile') {
+        content = `
+          <div class="sec-grid">
+            <div class="sec-card">
+              <div class="sec-card-head">
+                <div class="user-cell">
+                  <span class="avatar" style="width:52px;height:52px;font-size:17px;background:${me.color};color:${me.ink}">${initials(me.fullName)}</span>
+                  <div>
+                    <h2 class="sec-card-title">${me.fullName} <span class="badge badge-role">Администратор</span></h2>
+                    <p class="sec-card-desc">@${me.login}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field-label">Полное имя *</label>
+                  <input type="text" class="input-ctrl" id="self-fullname" value="${me.fullName}" />
+                </div>
+                <div class="field">
+                  <label class="field-label">Логин <span class="field-hint">Нельзя изменить</span></label>
+                  <input type="text" class="input-ctrl" value="${me.login}" disabled />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field-label">Email</label>
+                  <input type="email" class="input-ctrl" id="self-email" value="${me.email || ''}" />
+                </div>
+                <div class="field">
+                  <label class="field-label">Телефон</label>
+                  <input type="tel" class="input-ctrl" id="self-phone" value="${me.phoneNumber || ''}" />
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end">
+                <button type="button" class="btn btn-primary" id="self-save-profile-btn">Сохранить профиль</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        let cards = '';
+
+        if (ssoOnly) {
+          cards = `
+            <div class="sec-card">
+              <div class="sec-card-head">
+                <div>
+                  <h2 class="sec-card-title">Корпоративный вход <span class="badge badge-blue">Активен</span></h2>
+                  <p class="sec-card-desc">Способы входа и пароли управляются вашей организацией. Локальные пароли и ключи отключены.</p>
+                </div>
+              </div>
+              <div class="cred-list">
+                ${methods.oidcProviders.map(p => `
+                  <div class="cred-row">
+                    <div class="cred-info">
+                      <span class="cred-ico" style="background:var(--badge-blue-bg);color:var(--badge-blue-ink)">SSO</span>
+                      <div>
+                        <div style="font-weight:600;font-size:13.5px">${p}</div>
+                        <div style="font-size:12px;color:var(--text-3)">Привязан к @${me.login}</div>
+                      </div>
+                    </div>
+                    <span class="badge badge-role">Подключён</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          // PASSKEYS CARD
+          if (methods.passkey) {
+            cards += `
+              <div class="sec-card">
+                <div class="sec-card-head">
+                  <div>
+                    <h2 class="sec-card-title">Passkeys <span class="badge badge-role">Рекомендуется</span></h2>
+                    <p class="sec-card-desc">Мгновенный и защищённый от фишинга вход по Touch ID, Face ID или аппаратному ключу.</p>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-add-passkey">+ Добавить Passkey</button>
+                </div>
+                ${cred.passkeys.length === 0 ? `
+                  <div style="padding:14px;border-radius:10px;background:var(--bg-surface-2);font-size:13px;color:var(--text-3)">
+                    Passkey ещё не добавлены. Добавьте его, чтобы входить без пароля.
+                  </div>
+                ` : `
+                  <div class="cred-list">
+                    ${cred.passkeys.map(pk => `
+                      <div class="cred-row">
+                        <div class="cred-info">
+                          <span class="cred-ico">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                          </span>
+                          <div>
+                            <div style="font-weight:600;font-size:13.5px">${pk.displayName}</div>
+                            <div style="font-size:12px;color:var(--text-3)">Добавлен ${pk.addedAt}</div>
+                          </div>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" data-rm-passkey="${pk.id}" ${!canRemovePasskey ? 'disabled title="Нельзя удалить последний способ входа"' : ''}>Удалить</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            `;
+          }
+
+          // PASSWORD CARD (with aggressive shaming unless password-only!)
+          if (methods.password) {
+            if (passOnly) {
+              cards += `
+                <div class="sec-card">
+                  <div class="sec-card-head">
+                    <div>
+                      <h2 class="sec-card-title">Пароль</h2>
+                      <p class="sec-card-desc">Используется для входа в вашу учётную запись.</p>
+                    </div>
+                  </div>
+                  ${renderStrongPasswordFields('Обновить пароль', 'btn-primary', false)}
+                </div>
+              `;
+            } else if (cred.hasPassword) {
+              cards += `
+                <div class="sec-card warn-border">
+                  <div class="sec-card-head">
+                    <div>
+                      <h2 class="sec-card-title">Пароль <span class="badge badge-danger">Не рекомендуется</span></h2>
+                      <p class="sec-card-desc">Пароль остаётся слабым звеном, пока он включён для вашего аккаунта.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-remove-password" ${!canRemovePassword ? 'disabled title="Сначала добавьте Passkey"' : ''}>Удалить пароль</button>
+                  </div>
+                  <div class="shame-banner">
+                    <strong>⚠️ Вы всё ещё используете пароль.</strong>
+                    <span>${canRemovePassword
+                      ? 'У вас уже настроен Passkey — удалите пароль, чтобы полностью защититься от фишинга и перебора.'
+                      : 'Добавьте хотя бы один Passkey выше, и вы сможете навсегда удалить пароль.'}</span>
+                  </div>
+                  ${state.showPasswordForm
+                    ? renderStrongPasswordFields('Сохранить пароль', 'btn-danger', true)
+                    : `<div><button type="button" class="btn-reluctant" id="btn-reluctant-change-pass">Всё равно сменить пароль (не рекомендуется)</button></div>`}
+                </div>
+              `;
+            } else {
+              cards += `
+                <div class="sec-card">
+                  <div class="sec-card-head">
+                    <div>
+                      <h2 class="sec-card-title">Пароль <span class="badge badge-role">Отключён</span></h2>
+                      <p class="sec-card-desc">Отлично! Вход по паролю отключён — ваш аккаунт защищён современным входом.</p>
+                    </div>
+                  </div>
+                  ${state.showPasswordForm ? `
+                    <div class="shame-banner">Вы точно уверены? После добавления пароля аккаунт снова станет уязвим к фишингу.</div>
+                    ${renderStrongPasswordFields('Всё равно задать пароль', 'btn-danger', true)}
+                  ` : `
+                    <div>
+                      <button type="button" class="btn-reluctant" id="btn-reluctant-set-pass">Всё равно задать пароль (не рекомендуется)</button>
+                    </div>
+                  `}
+                </div>
+              `;
+            }
+          }
+
+          // EMAIL CODE INFO
+          if (methods.emailCode) {
+            cards += `
+              <div class="sec-card">
+                <div class="sec-card-head">
+                  <div>
+                    <h2 class="sec-card-title">Вход по коду на Email <span class="badge badge-muted">Доступен</span></h2>
+                    <p class="sec-card-desc">Одноразовый 6-значный код отправляется на <strong>${me.email || 'ваш email'}</strong> как запасной способ входа.</p>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        content = `
+          <div class="sec-grid">
+            ${cards}
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:10px;border:1px dashed var(--border-strong);font-size:12px;color:var(--text-3)">
+              <span>Статус недавнего подтверждения личности: <strong>${state.sudoExpired ? 'истекло (>15 мин) — запросит подтверждение' : 'активно (подтверждено недавно)'}</strong></span>
+              <button type="button" class="link-btn" id="toggle-sudo-demo">${state.sudoExpired ? 'Сделать активным' : 'Симулировать >15 мин'}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Мой аккаунт</h1>
+            <p class="page-subtitle">Личные данные, Passkeys и параметры безопасности входа</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="back-from-account">← К пользователям</button>
+        </div>
+
+        <div class="subtabs">
+          <button type="button" class="subtab ${state.accountTab === 'profile' ? 'active' : ''}" data-acc-tab="profile">Профиль</button>
+          <button type="button" class="subtab ${state.accountTab === 'security' ? 'active' : ''}" data-acc-tab="security">Вход и безопасность</button>
+        </div>
+
+        ${content}
+      `;
+
+      document.getElementById('back-from-account').onclick = () => {
+        state.activeNav = 'users';
+        renderWorkspace();
+      };
+      root.querySelectorAll('[data-acc-tab]').forEach(btn => {
+        btn.onclick = () => {
+          state.accountTab = btn.dataset.accTab;
+          state.showPasswordForm = false;
+          renderWorkspace();
+        };
+      });
+
+      const saveProfBtn = document.getElementById('self-save-profile-btn');
+      if (saveProfBtn) {
+        saveProfBtn.onclick = () => {
+          const name = document.getElementById('self-fullname').value.trim();
+          if (name) me.fullName = name;
+          me.email = document.getElementById('self-email').value.trim() || null;
+          me.phoneNumber = document.getElementById('self-phone').value.trim() || null;
+          showToast('Личный профиль сохранён');
+          renderWorkspace();
+        };
+      }
+
+      const addPkBtn = document.getElementById('btn-add-passkey');
+      if (addPkBtn) {
+        addPkBtn.onclick = () => runWithSudo(() => {
+          const n = cred.passkeys.length + 1;
+          cred.passkeys.push({ id: 'pk-' + Date.now(), displayName: `Устройство #${n} · Passkey`, addedAt: '12 дек 2026' });
+          showToast('Passkey успешно добавлен');
+          renderWorkspace();
+        });
+      }
+
+      root.querySelectorAll('[data-rm-passkey]').forEach(btn => {
+        btn.onclick = () => runWithSudo(() => {
+          cred.passkeys = cred.passkeys.filter(p => p.id !== btn.dataset.rmPasskey);
+          showToast('Passkey удалён');
+          renderWorkspace();
+        });
+      });
+
+      const rmPassBtn = document.getElementById('btn-remove-password');
+      if (rmPassBtn) {
+        rmPassBtn.onclick = () => runWithSudo(() => {
+          cred.hasPassword = false;
+          state.showPasswordForm = false;
+          showToast('Пароль удалён! Теперь вход только по Passkey');
+          renderWorkspace();
+        });
+      }
+
+      const relChange = document.getElementById('btn-reluctant-change-pass');
+      if (relChange) relChange.onclick = () => openPasswordShameModal('change-password');
+
+      const relSet = document.getElementById('btn-reluctant-set-pass');
+      if (relSet) relSet.onclick = () => openPasswordShameModal('set-password');
+
+      const cancelPassForm = document.getElementById('btn-cancel-pass-form');
+      if (cancelPassForm) {
+        cancelPassForm.onclick = () => {
+          state.showPasswordForm = false;
+          renderWorkspace();
+        };
+      }
+
+      const savePassBtn = document.getElementById('btn-save-password');
+      if (savePassBtn) {
+        bindStrongPasswordValidation(root);
+        savePassBtn.onclick = () => {
+          if (savePassBtn.disabled) return;
+          runWithSudo(() => {
+            cred.hasPassword = true;
+            state.showPasswordForm = false;
+            showToast(passOnly ? 'Пароль обновлён' : 'Пароль задан (но Passkey всё равно лучше)');
+            renderWorkspace();
+          });
+        };
+      }
+
+      const toggleSudo = document.getElementById('toggle-sudo-demo');
+      if (toggleSudo) {
+        toggleSudo.onclick = () => {
+          state.sudoExpired = !state.sudoExpired;
+          renderWorkspace();
+        };
+      }
+    }
+
+    /* =========================================================================
+       ADD USER MODAL (INVITE FLOW — ADMINS NEVER SET PASSWORDS!)
+       ========================================================================= */
+    function openAddUserModal() {
+      const modal = document.getElementById('modal-add-user');
+      const title = document.getElementById('add-modal-title');
+      const sub = document.getElementById('add-modal-sub');
+      const foot = document.getElementById('add-modal-foot');
+      const form = document.getElementById('form-add-user');
+
+      title.textContent = 'Добавить пользователя';
+      sub.textContent = state.externalDirectory
+        ? 'Выберите существующую учётную запись сотрудника и назначьте роль'
+        : 'Заполните данные сотрудника — система создаст приглашение для настройки входа';
+
+      foot.innerHTML = `
+        <button type="button" class="btn btn-secondary" data-close="modal-add-user">Отмена</button>
+        <button type="submit" form="form-add-user" class="btn btn-primary">${state.externalDirectory ? 'Добавить' : 'Создать приглашение'}</button>
+      `;
+      foot.querySelector('[data-close]').onclick = () => modal.classList.remove('open');
+
+      renderAddUserForm(form);
+      modal.classList.add('open');
+    }
+
+    function renderAddUserForm(form) {
+      const matching = directoryAccounts.filter(acc => {
+        const q = state.directorySearchTerm.trim().toLowerCase();
+        if (!q) return true;
+        return acc.login.toLowerCase().includes(q) || (acc.fullNameHint || '').toLowerCase().includes(q);
+      });
+      const picked = directoryAccounts.find(i => i.id === state.selectedAccountId && i.isEnabled && !i.isLinked)
+        || matching.find(i => i.isEnabled && !i.isLinked);
+
+      if (state.externalDirectory) {
+        form.innerHTML = `
+          <div class="field">
+            <label class="field-label">Учётная запись *</label>
+            <div class="account-picker">
+              <div class="account-picker-search">
+                <input type="text" class="input-ctrl" id="dir-search-input" placeholder="Поиск по имени или логину..." value="${state.directorySearchTerm}" style="width:100%;height:32px" />
+              </div>
+              <div class="account-picker-list">
+                ${matching.map(item => {
+                  const unavailable = item.isLinked || !item.isEnabled;
+                  const selected = picked && picked.id === item.id;
+                  const badge = item.isLinked
+                    ? '<span class="badge badge-muted">Уже добавлена</span>'
+                    : (!item.isEnabled ? '<span class="badge badge-danger">Отключена</span>' : '<span class="badge badge-role">Свободна</span>');
+                  return `
+                    <div class="account-row ${unavailable ? 'disabled' : ''} ${selected ? 'selected' : ''}" data-pick-acc="${item.id}">
+                      <div>
+                        <div class="account-row-login">${item.fullNameHint}</div>
+                        <div class="account-row-sub">${item.login}</div>
+                      </div>
+                      ${badge}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label">Полное имя *</label>
+              <input type="text" class="input-ctrl" name="fullName" required value="${picked ? picked.fullNameHint : ''}" placeholder="Например, Emily Chen" />
+            </div>
+            <div class="field">
+              <label class="field-label">Email</label>
+              <input type="email" class="input-ctrl" name="email" value="${picked && picked.emailHint ? picked.emailHint : ''}" placeholder="name@openkoqis.kz" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label">Телефон</label>
+              <input type="tel" class="input-ctrl" name="phoneNumber" placeholder="+7 701 000-00-00" />
+            </div>
+            <div class="field">
+              <label class="field-label">Роль *</label>
+              <select class="select-ctrl" name="roleId">
+                ${roles.map(r => `<option value="${r.id}">${r.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="field-hint">Вход выполняется через единую корпоративную учётную запись — отдельный пароль задавать не нужно.</div>
+        `;
+
+        const s = form.querySelector('#dir-search-input');
+        s.oninput = e => {
+          state.directorySearchTerm = e.target.value;
+          renderAddUserForm(form);
+          const next = form.querySelector('#dir-search-input');
+          next.focus();
+          next.setSelectionRange(next.value.length, next.value.length);
+        };
+        form.querySelectorAll('[data-pick-acc]').forEach(row => {
+          row.onclick = () => {
+            const item = directoryAccounts.find(i => i.id === row.dataset.pickAcc);
+            if (!item || item.isLinked || !item.isEnabled) return;
+            state.selectedAccountId = item.id;
+            renderAddUserForm(form);
+          };
+        });
+      } else {
+        form.innerHTML = `
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label">Логин *</label>
+              <input type="text" class="input-ctrl" name="login" required placeholder="emily.chen" />
+            </div>
+            <div class="field">
+              <label class="field-label">Полное имя *</label>
+              <input type="text" class="input-ctrl" name="fullName" required placeholder="Emily Chen" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label">Email</label>
+              <input type="email" class="input-ctrl" name="email" placeholder="emily.chen@openkoqis.kz" />
+            </div>
+            <div class="field">
+              <label class="field-label">Телефон</label>
+              <input type="tel" class="input-ctrl" name="phoneNumber" placeholder="+7 701 000-00-00" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Роль *</label>
+            <select class="select-ctrl" name="roleId">
+              ${roles.map(r => `<option value="${r.id}">${r.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field-hint">Пароль администратором не задаётся: после создания вы получите одноразовую ссылку-приглашение, по которой сотрудник сам настроит Passkey или пароль.</div>
+        `;
+      }
+    }
+
+    document.getElementById('form-add-user').onsubmit = e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      let login = (fd.get('login') || '').toString().trim();
+
+      if (state.externalDirectory) {
+        const picked = directoryAccounts.find(i => i.id === state.selectedAccountId && i.isEnabled && !i.isLinked);
+        if (!picked) {
+          showToast('Выберите свободную учётную запись');
+          return;
+        }
+        login = picked.login;
+        picked.isLinked = true;
+      }
+
+      const fullName = (fd.get('fullName') || '').toString().trim();
+      const email = (fd.get('email') || '').toString().trim() || null;
+      const phoneNumber = (fd.get('phoneNumber') || '').toString().trim() || null;
+      const roleId = (fd.get('roleId') || '').toString() || null;
+
+      users.unshift({
+        id: 'u-' + Date.now(),
+        login,
+        fullName,
+        email,
+        phoneNumber,
+        isRoot: false,
+        roleId,
+        dedicatedAccess: [],
+        deletedAt: null,
+        color: '#DCFCE7',
+        ink: '#14532D'
+      });
+
+      if (state.externalDirectory) {
+        document.getElementById('modal-add-user').classList.remove('open');
+        showToast(`Пользователь ${fullName} добавлен`);
+        renderWorkspace();
+      } else {
+        // Show generated invite link & code
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const link = `https://openkoqis.kz/invite/${Math.random().toString(36).slice(2, 10)}`;
+        document.getElementById('add-modal-title').textContent = 'Приглашение создано';
+        document.getElementById('add-modal-sub').textContent = `Передайте ссылку сотруднику ${fullName} для первичной настройки входа`;
+        document.getElementById('form-add-user').innerHTML = `
+          <div class="invite-box">
+            <div class="field">
+              <label class="field-label">Ссылка-приглашение</label>
+              <div class="invite-link-row">
+                <input type="text" class="input-ctrl" value="${link}" readonly style="flex:1;font-family:var(--font-mono);font-size:12px" />
+                <button type="button" class="btn btn-primary btn-sm" id="copy-invite-btn">Скопировать</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <div>
+                <div class="field-hint" style="margin-bottom:4px">Одноразовый код</div>
+                <span class="invite-code-pill">${code.slice(0, 3)} ${code.slice(3)}</span>
+              </div>
+              <span class="badge badge-muted">Действует 24 часа</span>
+            </div>
+          </div>
+          <div class="field-hint">По ссылке сотрудник сможет сразу настроить Passkey (рекомендуется) без передачи паролей в мессенджерах.</div>
+        `;
+        document.getElementById('copy-invite-btn').onclick = () => showToast('Ссылка-приглашение скопирована');
+        const foot = document.getElementById('add-modal-foot');
+        foot.innerHTML = `<button type="button" class="btn btn-primary" id="close-invite-done">Готово</button>`;
+        document.getElementById('close-invite-done').onclick = () => {
+          document.getElementById('modal-add-user').classList.remove('open');
+        };
+        renderWorkspace();
+      }
+    };
+
+    /* =========================================================================
+       EDIT USER DRAWER (PROFILE + ROLE & DEDICATED ACCESS MATRIX)
+       ========================================================================= */
+    function openEditDrawer(userId, tab = 'profile') {
+      const u = users.find(x => x.id === userId);
+      if (!u) return;
+      state.editingUserId = userId;
+      state.drawerTab = tab;
+      state.draftRoleId = u.roleId;
+      state.draftDedicated = parseAccessSet(u.dedicatedAccess);
+
+      document.getElementById('drawer-user-title').textContent = u.fullName;
+      document.getElementById('drawer-user-sub').textContent = `@${u.login}`;
+      renderDrawerBody();
+      document.getElementById('drawer-edit-user').classList.add('open');
+    }
+
+    function renderDrawerBody() {
+      const u = users.find(x => x.id === state.editingUserId);
+      if (!u) return;
+
+      document.querySelectorAll('#drawer-tabs .subtab').forEach(t => {
+        t.classList.toggle('active', t.dataset.drawerTab === state.drawerTab);
+        t.disabled = t.dataset.drawerTab === 'access' && u.isRoot;
+      });
+
+      const body = document.getElementById('drawer-body');
+
+      if (state.drawerTab === 'profile') {
+        body.innerHTML = `
+          <div class="field">
+            <label class="field-label">Логин <span class="field-hint">Нельзя изменить</span></label>
+            <input type="text" class="input-ctrl" value="${u.login}" disabled />
+          </div>
+          <div class="field">
+            <label class="field-label">Полное имя *</label>
+            <input type="text" class="input-ctrl" id="edit-fullname" value="${u.fullName}" />
+          </div>
+          <div class="field">
+            <label class="field-label">Email</label>
+            <input type="email" class="input-ctrl" id="edit-email" value="${u.email || ''}" placeholder="name@openkoqis.kz" />
+          </div>
+          <div class="field">
+            <label class="field-label">Телефон</label>
+            <input type="tel" class="input-ctrl" id="edit-phone" value="${u.phoneNumber || ''}" placeholder="+7 701 000-00-00" />
+          </div>
+        `;
+      } else {
+        const role = roleById(state.draftRoleId);
+        const roleSet = parseAccessSet(role ? role.accesses : []);
+
+        body.innerHTML = `
+          <div class="field">
+            <label class="field-label">Роль</label>
+            <select class="select-ctrl" id="edit-role-select">
+              <option value="">Без роли (только индивидуальные права)</option>
+              ${roles.map(r => `<option value="${r.id}" ${state.draftRoleId === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label">
+              Права доступа
+              <span class="field-hint">Серые — от роли · Зелёные — выданы отдельно</span>
+            </label>
+            <div class="perm-matrix">
+              ${RESOURCES.map(res => `
+                <div class="perm-row">
+                  <span class="perm-res">${res.name}</span>
+                  <div class="perm-chips">
+                    ${res.permissions.map(p => {
+                      const key = `${res.name}:${p}`;
+                      const fromRole = roleSet.has(key);
+                      const isDed = !fromRole && state.draftDedicated.has(key);
+                      return `<span class="perm-chip ${fromRole ? 'from-role' : (isDed ? 'dedicated' : '')}" data-perm-key="${key}" title="${fromRole ? 'Входит в выбранную роль' : 'Нажмите, чтобы выдать или снять право'}">${p}</span>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <span class="field-hint" style="margin-top:4px">Вы можете выдавать только те права, которые есть у вас самих.</span>
+          </div>
+        `;
+
+        document.getElementById('edit-role-select').onchange = e => {
+          state.draftRoleId = e.target.value || null;
+          renderDrawerBody();
+        };
+
+        body.querySelectorAll('[data-perm-key]').forEach(chip => {
+          chip.onclick = () => {
+            if (chip.classList.contains('from-role')) return;
+            const key = chip.dataset.permKey;
+            if (state.draftDedicated.has(key)) state.draftDedicated.delete(key);
+            else state.draftDedicated.add(key);
+            renderDrawerBody();
+          };
+        });
+      }
+    }
+
+    document.querySelectorAll('#drawer-tabs .subtab').forEach(btn => {
+      btn.onclick = () => {
+        if (btn.disabled) return;
+        state.drawerTab = btn.dataset.drawerTab;
+        renderDrawerBody();
+      };
+    });
+
+    document.getElementById('drawer-save-btn').onclick = () => {
+      const u = users.find(x => x.id === state.editingUserId);
+      if (!u) return;
+
+      if (state.drawerTab === 'profile') {
+        const name = document.getElementById('edit-fullname').value.trim();
+        if (!name) return;
+        u.fullName = name;
+        u.email = document.getElementById('edit-email').value.trim() || null;
+        u.phoneNumber = document.getElementById('edit-phone').value.trim() || null;
+        showToast('Профиль сохранён');
+      } else {
+        u.roleId = state.draftRoleId;
+        u.dedicatedAccess = serializeAccessSet(state.draftDedicated);
+        showToast('Права доступа обновлены');
+      }
+
+      document.getElementById('drawer-edit-user').classList.remove('open');
+      renderWorkspace();
+    };
+
+    /* =========================================================================
+       ROLE ACCESSES MODAL (SIMPLE PRESET MAPPER + ADVANCED MATRIX)
+       ========================================================================= */
+    function inferSimpleState(accessSet) {
+      const activeDomains = new Set();
+      let hasWrite = false;
+      let isExactMatch = true;
+
+      SIMPLE_DOMAINS.forEach(dom => {
+        let domHasAny = false;
+        dom.resources.forEach(resName => {
+          const res = RESOURCES.find(r => r.name === resName);
+          if (!res) return;
+          res.permissions.forEach(p => {
+            if (accessSet.has(`${resName}:${p}`)) {
+              domHasAny = true;
+              if (p !== 'read') hasWrite = true;
+            }
+          });
+        });
+        if (domHasAny) activeDomains.add(dom.id);
+      });
+
+      const readonly = activeDomains.size > 0 && !hasWrite;
+
+      // Check if current accessSet matches the exact simple mapping
+      const expected = buildSimpleAccessSet(activeDomains, readonly);
+      if (expected.size !== accessSet.size) {
+        isExactMatch = false;
+      } else {
+        for (const k of expected) {
+          if (!accessSet.has(k)) { isExactMatch = false; break; }
+        }
+      }
+
+      return { readonly, activeDomains, isExactMatch };
+    }
+
+    function buildSimpleAccessSet(activeDomains, readonly) {
+      const next = new Set();
+      SIMPLE_DOMAINS.forEach(dom => {
+        if (!activeDomains.has(dom.id)) return;
+        dom.resources.forEach(resName => {
+          const res = RESOURCES.find(r => r.name === resName);
+          if (!res) return;
+          res.permissions.forEach(p => {
+            if (!readonly || p === 'read') {
+              next.add(`${resName}:${p}`);
+            }
+          });
+        });
+      });
+      return next;
+    }
+
+    function openRoleModal(roleId) {
+      const role = roleId ? roleById(roleId) : null;
+      state.editingRoleId = role ? role.id : null;
+      state.draftRoleName = role ? role.name : '';
+      state.draftRoleAccesses = parseAccessSet(role ? role.accesses : []);
+      state.roleEditorMode = 'simple';
+
+      document.getElementById('role-modal-title').textContent = role ? `Роль «${role.name}»` : 'Новая роль';
+      document.getElementById('role-modal-sub').textContent = role
+        ? 'Настройте название роли и уровень доступа'
+        : 'Укажите название роли и выберите доступ к разделам';
+
+      renderRoleModalBody();
+      document.getElementById('modal-role-editor').classList.add('open');
+    }
+
+    function renderRoleModalBody() {
+      const body = document.getElementById('role-modal-body');
+      const simple = inferSimpleState(state.draftRoleAccesses);
+
+      let modeContent = '';
+      if (state.roleEditorMode === 'simple') {
+        modeContent = `
+          <div class="simple-access-box">
+            <label class="check-label">
+              <input type="checkbox" id="simple-readonly-cb" ${simple.readonly ? 'checked' : ''} />
+              <span>Только чтение</span>
+            </label>
+
+            <div style="border-top:1px solid var(--border);padding-top:14px">
+              <div class="simple-group-title">Доступ к разделам</div>
+              <div class="check-grid">
+                ${SIMPLE_DOMAINS.map(dom => `
+                  <label class="check-label">
+                    <input type="checkbox" data-simple-domain="${dom.id}" ${simple.activeDomains.has(dom.id) ? 'checked' : ''} />
+                    <span>${dom.label}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            ${!simple.isExactMatch && state.draftRoleAccesses.size > 0 ? `
+              <div class="simple-custom-note">
+                <span>У роли настроены индивидуальные права. Изменение галочек применит стандартный набор.</span>
+                <button type="button" class="link-btn" id="jump-to-advanced-btn">Открыть расширенный →</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else {
+        modeContent = `
+          <div class="perm-matrix">
+            ${RESOURCES.map(res => `
+              <div class="perm-row">
+                <span class="perm-res">${res.name}</span>
+                <div class="perm-chips">
+                  ${res.permissions.map(p => {
+                    const key = `${res.name}:${p}`;
+                    const active = state.draftRoleAccesses.has(key);
+                    return `<span class="perm-chip ${active ? 'dedicated' : ''}" data-role-perm="${key}">${p}</span>`;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <span class="field-hint">Вы можете включать только те права, которые есть у вас самих.</span>
+        `;
+      }
+
+      body.innerHTML = `
+        <div class="field">
+          <label class="field-label">Название роли *</label>
+          <input type="text" class="input-ctrl" id="role-name-input" value="${state.draftRoleName}" placeholder="Например, Старший смены" />
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>Права доступа</span>
+            <div class="mode-switch">
+              <button type="button" class="mode-switch-btn ${state.roleEditorMode === 'simple' ? 'active' : ''}" data-role-mode="simple">Простой</button>
+              <button type="button" class="mode-switch-btn ${state.roleEditorMode === 'advanced' ? 'active' : ''}" data-role-mode="advanced">Расширенный</button>
+            </div>
+          </div>
+          ${modeContent}
+        </div>
+      `;
+
+      document.getElementById('role-name-input').oninput = e => {
+        state.draftRoleName = e.target.value;
+      };
+
+      body.querySelectorAll('[data-role-mode]').forEach(btn => {
+        btn.onclick = () => {
+          state.roleEditorMode = btn.dataset.roleMode;
+          renderRoleModalBody();
+        };
+      });
+
+      const jumpBtn = document.getElementById('jump-to-advanced-btn');
+      if (jumpBtn) {
+        jumpBtn.onclick = () => {
+          state.roleEditorMode = 'advanced';
+          renderRoleModalBody();
+        };
+      }
+
+      const readonlyCb = document.getElementById('simple-readonly-cb');
+      if (readonlyCb) {
+        readonlyCb.onchange = () => {
+          const domains = new Set();
+          body.querySelectorAll('[data-simple-domain]:checked').forEach(el => domains.add(el.dataset.simpleDomain));
+          state.draftRoleAccesses = buildSimpleAccessSet(domains, readonlyCb.checked);
+          renderRoleModalBody();
+        };
+      }
+
+      body.querySelectorAll('[data-simple-domain]').forEach(cb => {
+        cb.onchange = () => {
+          const domains = new Set();
+          body.querySelectorAll('[data-simple-domain]:checked').forEach(el => domains.add(el.dataset.simpleDomain));
+          const ro = document.getElementById('simple-readonly-cb').checked;
+          state.draftRoleAccesses = buildSimpleAccessSet(domains, ro);
+          renderRoleModalBody();
+        };
+      });
+
+      body.querySelectorAll('[data-role-perm]').forEach(chip => {
+        chip.onclick = () => {
+          const key = chip.dataset.rolePerm;
+          if (state.draftRoleAccesses.has(key)) state.draftRoleAccesses.delete(key);
+          else state.draftRoleAccesses.add(key);
+          renderRoleModalBody();
+        };
+      });
+    }
+
+    document.getElementById('save-role-modal-btn').onclick = () => {
+      const name = state.draftRoleName.trim();
+      if (!name) {
+        showToast('Укажите название роли');
+        return;
+      }
+      const accesses = serializeAccessSet(state.draftRoleAccesses);
+      if (state.editingRoleId) {
+        const role = roleById(state.editingRoleId);
+        if (role) {
+          role.name = name;
+          role.accesses = accesses;
+          role.updatedAt = '12 дек 2026';
+          showToast(`Роль «${name}» обновлена`);
+        }
+      } else {
+        roles.push({
+          id: 'role-' + Date.now(),
+          name,
+          accesses,
+          updatedAt: '12 дек 2026'
+        });
+        showToast(`Роль «${name}» создана`);
+      }
+      document.getElementById('modal-role-editor').classList.remove('open');
+      renderWorkspace();
+    };
+
+    /* =========================================================================
+       DELETE ROLE CONFIRMATION
+       ========================================================================= */
+    function openDeleteRoleModal(roleId) {
+      const r = roleById(roleId);
+      if (!r) return;
+      state.deletingRoleId = roleId;
+      const cnt = roleUsersCount(roleId);
+
+      document.getElementById('del-role-sub').textContent = `Роль «${r.name}»`;
+      document.getElementById('del-role-body').innerHTML = cnt > 0
+        ? `<div class="badge badge-amber" style="align-self:flex-start">Назначена ${cnt} пользователю(ям)</div>
+           <p style="margin:0;font-size:13.5px;color:var(--text-2)">При удалении эта роль будет снята со всех назначенных пользователей.</p>`
+        : `<p style="margin:0;font-size:13.5px;color:var(--text-2)">Эта роль никому не назначена и будет удалена без последствий для пользователей.</p>`;
+
+      document.getElementById('modal-delete-role').classList.add('open');
+    }
+
+    document.getElementById('confirm-delete-role-btn').onclick = () => {
+      const id = state.deletingRoleId;
+      const r = roleById(id);
+      if (!r) return;
+      roles = roles.filter(x => x.id !== id);
+      users.forEach(u => { if (u.roleId === id) u.roleId = null; });
+      document.getElementById('modal-delete-role').classList.remove('open');
+      showToast(`Роль «${r.name}» удалена`);
+      renderWorkspace();
+    };
+
+    /* =========================================================================
+       GLOBAL CONTROLS & EVENTS
+       ========================================================================= */
+    document.querySelectorAll('#idp-switch .seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.externalDirectory = btn.dataset.idp === 'on';
+        renderWorkspace();
+      };
+    });
+
+    document.querySelectorAll('#auth-methods-switch .seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.authMethodsPreset = btn.dataset.am;
+        state.showPasswordForm = false;
+        renderWorkspace();
+      };
+    });
+
+    document.getElementById('btn-jump-account').onclick = () => {
+      state.activeNav = 'account';
+      state.accountTab = 'security';
+      renderWorkspace();
+    };
+
+    document.querySelectorAll('#sidebar-switch .seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.collapsed = btn.dataset.collapsed === 'true';
+        syncShell();
+      };
+    });
+
+    document.querySelectorAll('#theme-switch .seg-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.theme = btn.dataset.theme;
+        syncShell();
+      };
+    });
+
+    document.getElementById('btn-collapse-footer').onclick = () => {
+      state.collapsed = !state.collapsed;
+      syncShell();
+    };
+
+    const notifMenuBtn = document.getElementById('notif-menu-btn');
+    const notifPopover = document.getElementById('notif-popover');
+    notifMenuBtn.onclick = e => {
+      e.stopPropagation();
+      userDropdown.classList.remove('open');
+      langDropdown.classList.remove('open');
+      notifPopover.classList.toggle('open');
+    };
+    notifPopover.onclick = e => e.stopPropagation();
+    document.getElementById('notif-read-all').onclick = () => {
+      notifications.forEach(n => { n.read = true; });
+      renderNotifications();
+      showToast('Все уведомления отмечены прочитанными');
+    };
+    document.getElementById('notif-open-all').onclick = () => {
+      notifPopover.classList.remove('open');
+      state.activeNav = 'main';
+      renderWorkspace();
+    };
+
+    const langMenuBtn = document.getElementById('lang-menu-btn');
+    const langDropdown = document.getElementById('lang-dropdown');
+    langMenuBtn.onclick = e => {
+      e.stopPropagation();
+      userDropdown.classList.remove('open');
+      notifPopover.classList.remove('open');
+      langDropdown.classList.toggle('open');
+    };
+    document.querySelectorAll('#lang-dropdown .lang-item').forEach(item => {
+      item.onclick = () => {
+        state.lang = item.dataset.lang;
+        langDropdown.classList.remove('open');
+        syncShell();
+        showToast(`Язык интерфейса: ${item.dataset.langLabel}`);
+      };
+    });
+
+    document.getElementById('topbar-theme-btn').onclick = () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      syncShell();
+    };
+
+    document.querySelectorAll('#sidebar-nav .nav-item').forEach(btn => {
+      btn.onclick = () => {
+        state.activeNav = btn.dataset.nav;
+        state.openRowMenuId = null;
+        renderWorkspace();
+      };
+    });
+
+    const userMenuBtn = document.getElementById('user-menu-btn');
+    const userDropdown = document.getElementById('user-dropdown');
+    userMenuBtn.onclick = e => {
+      e.stopPropagation();
+      langDropdown.classList.remove('open');
+      notifPopover.classList.remove('open');
+      userDropdown.classList.toggle('open');
+    };
+    document.getElementById('dd-my-profile').onclick = () => {
+      userDropdown.classList.remove('open');
+      state.activeNav = 'account';
+      state.accountTab = 'profile';
+      renderWorkspace();
+    };
+    document.getElementById('dd-signout').onclick = () => {
+      userDropdown.classList.remove('open');
+      showToast('Вы вышли из системы');
+    };
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove('open');
+    });
+
+    document.querySelectorAll('.overlay').forEach(ov => {
+      ov.onclick = e => { if (e.target === ov) ov.classList.remove('open'); };
+    });
+
+    document.addEventListener('click', () => {
+      userDropdown.classList.remove('open');
+      langDropdown.classList.remove('open');
+      notifPopover.classList.remove('open');
+      if (state.openRowMenuId !== null) {
+        state.openRowMenuId = null;
+        renderWorkspace();
+      }
+    });
+
+    renderWorkspace();
+  </script>
+</body>
+</html>
