@@ -630,7 +630,7 @@ const handleFinishEmailCode = async () => {
   font-family: var(--font-brand);
   font-weight: 600;
   font-size: 24px;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.02em;
 }
 .text-left {
   text-align: left;

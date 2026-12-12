@@ -323,7 +323,7 @@ const onModalProceedPassword = () => {
   font-family: var(--font-brand);
   font-weight: 600;
   font-size: 23px;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.02em;
 }
 
 .invite-sub {

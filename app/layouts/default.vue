@@ -681,7 +681,7 @@ onUnmounted(() => {
   font-family: var(--font-brand);
   font-weight: 700;
   font-size: 16px;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;

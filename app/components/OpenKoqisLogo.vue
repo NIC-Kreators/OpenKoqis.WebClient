@@ -137,10 +137,10 @@ const containerStyle = computed(() => ({
 }))
 
 const textStyle = computed(() => ({
-  fontFamily: 'Unbounded, system-ui, sans-serif',
+  fontFamily: "'Days One', system-ui, sans-serif",
   fontWeight: 700,
   fontSize: `${fontSize.value}px`,
-  letterSpacing: '-0.02em',
+  letterSpacing: '0.02em',
   lineHeight: 1
 }))
 </script>

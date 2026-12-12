@@ -1335,7 +1335,7 @@ const getStatusText = (fillPct: number) => {
   color: #A9B2AA;
 }
 .kpi-val {
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 24px;
   font-weight: 600;
   color: #F2F5F1;
@@ -1449,7 +1449,7 @@ const getStatusText = (fillPct: number) => {
 
 .inspector-title {
   margin: 0;
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 18px;
   font-weight: 600;
 }
@@ -1495,7 +1495,7 @@ const getStatusText = (fillPct: number) => {
 }
 
 .inspector-pct-big {
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 32px;
   font-weight: 700;
 }
@@ -1735,7 +1735,7 @@ const getStatusText = (fillPct: number) => {
 
 .tb-title {
   margin: 0;
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 22px;
   font-weight: 600;
 }
@@ -1844,7 +1844,7 @@ const getStatusText = (fillPct: number) => {
 
 .card-section-title {
   margin: 0 0 16px;
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 16px;
   font-weight: 600;
 }
@@ -1978,7 +1978,7 @@ const getStatusText = (fillPct: number) => {
 }
 
 .driver-badge {
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 18px;
   font-weight: 600;
   color: #4CD137;
@@ -2169,7 +2169,7 @@ const getStatusText = (fillPct: number) => {
 
 .target-title {
   margin: 0;
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 24px;
 }
 .target-address {
@@ -2192,7 +2192,7 @@ const getStatusText = (fillPct: number) => {
 }
 
 .target-pct-number {
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 38px;
   font-weight: 700;
   line-height: 1;
@@ -2388,7 +2388,7 @@ const getStatusText = (fillPct: number) => {
 
 .alerts-title {
   margin: 0;
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 20px;
   font-weight: 600;
 }
@@ -2445,7 +2445,7 @@ const getStatusText = (fillPct: number) => {
 
 .empty-title {
   margin: 0;
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 20px;
   font-weight: 600;
   color: #F2F5F1;
@@ -2609,7 +2609,7 @@ const getStatusText = (fillPct: number) => {
 
 .telemetry-title {
   margin: 0;
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 20px;
 }
 .telemetry-topic {
@@ -2680,7 +2680,7 @@ const getStatusText = (fillPct: number) => {
 
 .ml-title {
   margin: 0;
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-size: 20px;
 }
 .ml-desc {

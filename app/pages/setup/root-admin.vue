@@ -526,7 +526,7 @@ const onModalProceedPassword = () => {
   font-weight: 600;
   font-size: clamp(26px, 2.8vw, 38px);
   line-height: 1.18;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.02em;
 }
 
 .step-paragraph {

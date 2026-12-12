@@ -488,7 +488,7 @@ watch(
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-  font-family: 'Unbounded', system-ui, sans-serif;
+  font-family: 'Days One', system-ui, sans-serif;
   font-weight: 700;
   font-size: 11px;
 }

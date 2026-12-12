@@ -24,7 +24,7 @@
 - **Framework:** Nuxt 4 (`nuxt` ^4.5) with Vue 3 (`<script setup lang="ts">`) and TypeScript
 - **Maps:** Leaflet (`leaflet` + `@types/leaflet`, OpenStreetMap tiles centered on Almaty)
 - **Icons:** `lucide-vue-next`
-- **Styling:** Plain CSS with custom properties in `app/assets/css/main.css` (no Tailwind CSS). Dark theme by default with light-theme support for monitoring views; `Inter` for UI and `Unbounded` for brand headings.
+- **Styling:** Plain CSS with custom properties in `app/assets/css/main.css` (no Tailwind CSS). Dark theme by default with light-theme support for monitoring views; `Inter` for UI and `Days One` for brand headings.
 - **UI Language:** Russian (Almaty municipal TBO / solid-waste monitoring domain).
 
 ---

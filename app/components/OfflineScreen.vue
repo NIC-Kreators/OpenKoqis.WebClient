@@ -318,7 +318,7 @@ onUnmounted(() => {
   font-weight: 600;
   font-size: clamp(24px, 3vw, 34px);
   line-height: 1.2;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.02em;
   color: #F2F5F1;
 }
 
