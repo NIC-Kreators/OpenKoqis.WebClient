@@ -1,28 +1,6 @@
 <template>
-  <div class="login-page" :class="[isDark ? 'theme-dark' : 'theme-light']">
-    <TruckBackdrop v-if="isDark" mode="front" :dim="0.48" />
-
-    <!-- Top bar: subtle theme toggle -->
-    <div class="top-bar">
-      <div class="theme-switcher">
-        <button
-          type="button"
-          class="theme-btn"
-          :class="{ 'is-active': isDark }"
-          @click="setTheme(true)"
-        >
-          Тёмная
-        </button>
-        <button
-          type="button"
-          class="theme-btn"
-          :class="{ 'is-active': !isDark }"
-          @click="setTheme(false)"
-        >
-          Светлая
-        </button>
-      </div>
-    </div>
+  <div class="login-page theme-dark">
+    <TruckBackdrop mode="front" :dim="0.48" />
 
     <main class="login-main">
       <!-- EMAIL CODE STEP 1: ENTER EMAIL/LOGIN -->
@@ -48,7 +26,7 @@
           type="text"
           label="Email или логин"
           autocomplete="email"
-          :dark="isDark"
+          :dark="true"
           required
         />
 
@@ -79,7 +57,7 @@
         <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
 
         <div class="otp-wrap">
-          <OtpInput v-model="emailCode" :dark="isDark" />
+          <OtpInput v-model="emailCode" :dark="true" />
           <div class="resend-row">
             <span v-if="resendSeconds > 0" class="resend-hint">
               Отправить повторно через {{ formattedResendTime }}
@@ -105,7 +83,7 @@
       <!-- MAIN FLEXIBLE SIGN-IN CARD -->
       <div v-else class="login-card">
         <div class="login-header">
-          <OpenKoqisLogo :dark="isDark" :size="24" />
+          <OpenKoqisLogo :dark="true" :size="24" />
           <h1 class="login-title">Вход</h1>
           <p v-if="subtitle" class="login-sub">{{ subtitle }}</p>
         </div>
@@ -141,7 +119,7 @@
               >
                 <OidcProviderIcon
                   :provider-id="provider.id"
-                  :dark="isDark"
+                  :dark="true"
                   :on-primary="isSingleOidcOnly"
                 />
                 <span>Войти через {{ provider.label }}</span>
@@ -158,7 +136,7 @@
                 type="text"
                 label="Email или логин"
                 autocomplete="email"
-                :dark="isDark"
+                :dark="true"
                 required
               />
               <button type="submit" class="btn-primary full" :disabled="isLoading || !emailLogin.trim()">
@@ -184,7 +162,7 @@
                 v-model="loginId"
                 label="Логин или Email"
                 autocomplete="username"
-                :dark="isDark"
+                :dark="true"
                 required
               />
               <AppInput
@@ -192,7 +170,7 @@
                 type="password"
                 label="Пароль"
                 autocomplete="current-password"
-                :dark="isDark"
+                :dark="true"
                 required
               />
               <button type="submit" class="btn-primary full" :disabled="isLoading">
@@ -211,7 +189,7 @@
                   v-model="loginId"
                   label="Логин или Email"
                   autocomplete="username"
-                  :dark="isDark"
+                  :dark="true"
                   required
                 />
                 <AppInput
@@ -219,7 +197,7 @@
                   type="password"
                   label="Пароль"
                   autocomplete="current-password"
-                  :dark="isDark"
+                  :dark="true"
                   required
                 />
                 <button type="submit" class="btn-secondary full" :disabled="isLoading">
@@ -259,7 +237,7 @@
       checkbox-label="Я понимаю риски и всё равно хочу ввести пароль"
       primary-label="Войти через Passkey (Рекомендуется)"
       proceed-label="Всё равно войти по паролю"
-      :dark="isDark"
+      :dark="true"
       @close="showPasswordModal = false"
       @use-passkey="onModalUsePasskey"
       @proceed="onModalProceedPassword"
@@ -287,7 +265,6 @@ const {
   completeOidcSignIn
 } = useAuth()
 
-const isDark = ref(true)
 const isLoading = ref(false)
 const errorMessage = ref<string | null>(null)
 
@@ -378,11 +355,6 @@ const resetEmailFlow = () => {
 }
 
 onMounted(async () => {
-  if (import.meta.client) {
-    const saved = localStorage.getItem('openkoqis_theme')
-    if (saved) isDark.value = saved === 'dark'
-  }
-
   // Handle OIDC callback (?code=...)
   const code = typeof route.query.code === 'string' ? route.query.code : null
   if (code) {
@@ -402,13 +374,6 @@ onMounted(async () => {
 onUnmounted(() => {
   if (resendTimer) clearInterval(resendTimer)
 })
-
-const setTheme = (dark: boolean) => {
-  isDark.value = dark
-  if (import.meta.client) {
-    localStorage.setItem('openkoqis_theme', dark ? 'dark' : 'light')
-  }
-}
 
 const onModalUsePasskey = () => {
   showPasswordModal.value = false
@@ -526,61 +491,6 @@ const handleFinishEmailCode = async () => {
   color: #F2F5F1;
 }
 
-.theme-light {
-  background: #F5F6F4;
-  color: #111612;
-}
-
-.top-bar {
-  position: relative;
-  z-index: 10;
-  display: flex;
-  justify-content: flex-end;
-  padding: 18px 24px;
-}
-
-.theme-switcher {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: 12px;
-  gap: 4px;
-}
-.theme-dark .theme-switcher {
-  background: rgba(14, 17, 15, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(10px);
-}
-.theme-light .theme-switcher {
-  background: #FFFFFF;
-  border: 1px solid #E0E5DE;
-}
-
-.theme-btn {
-  padding: 7px 13px;
-  border-radius: 8px;
-  border: none;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  background: transparent;
-  transition: all 0.15s ease;
-}
-.theme-dark .theme-btn {
-  color: #8F9990;
-}
-.theme-dark .theme-btn.is-active {
-  background: rgba(76, 209, 55, 0.14);
-  color: #7FE06C;
-}
-.theme-light .theme-btn {
-  color: #5C675E;
-}
-.theme-light .theme-btn.is-active {
-  background: #EEF1EC;
-  color: #24781A;
-  font-weight: 600;
-}
-
 .login-main {
   position: relative;
   z-index: 5;
@@ -608,12 +518,6 @@ const handleFinishEmailCode = async () => {
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(16px);
-}
-
-.theme-light .login-card {
-  background: #FFFFFF;
-  border: 1px solid rgba(17, 22, 18, 0.08);
-  box-shadow: 0 1px 2px rgba(17, 22, 18, 0.04), 0 16px 36px rgba(17, 22, 18, 0.06);
 }
 
 .login-header {
@@ -655,10 +559,6 @@ const handleFinishEmailCode = async () => {
   cursor: pointer;
 }
 
-.theme-light .resend-btn {
-  color: #24781A;
-}
-
 .login-title {
   margin: 0;
   font-family: var(--font-brand);
@@ -676,9 +576,6 @@ const handleFinishEmailCode = async () => {
   color: #8F9990;
   line-height: 1.5;
 }
-.theme-light .login-sub {
-  color: #6E7770;
-}
 
 .back-link {
   align-self: flex-start;
@@ -692,9 +589,6 @@ const handleFinishEmailCode = async () => {
   cursor: pointer;
   padding: 0;
 }
-.theme-light .back-link {
-  color: #5C675E;
-}
 
 .error-banner {
   padding: 12px 14px;
@@ -705,11 +599,6 @@ const handleFinishEmailCode = async () => {
   font-size: 13px;
   line-height: 1.45;
 }
-.theme-light .error-banner {
-  background: #FDECEA;
-  border-color: #F5C2BC;
-  color: #B72B1D;
-}
 
 .shame-alert {
   padding: 12px 14px;
@@ -719,11 +608,6 @@ const handleFinishEmailCode = async () => {
   color: #F2C97D;
   font-size: 13px;
   line-height: 1.45;
-}
-.theme-light .shame-alert {
-  background: #FFF8EC;
-  border-color: #F1D3A0;
-  color: #7D5310;
 }
 
 .shame-link {
@@ -739,9 +623,6 @@ const handleFinishEmailCode = async () => {
 .shame-link:hover:not(:disabled) {
   color: #C3CBC4;
   text-decoration: underline;
-}
-.theme-light .shame-link:hover:not(:disabled) {
-  color: #3E4840;
 }
 
 .rec-pill {
@@ -773,13 +654,6 @@ const handleFinishEmailCode = async () => {
   flex: 1;
   height: 1px;
   background: rgba(255, 255, 255, 0.08);
-}
-.theme-light .divider {
-  color: #7C857E;
-}
-.theme-light .divider::before,
-.theme-light .divider::after {
-  background: #E4E8E5;
 }
 
 .btn-primary {
@@ -831,15 +705,6 @@ const handleFinishEmailCode = async () => {
   background: rgba(255, 255, 255, 0.07);
   border-color: rgba(255, 255, 255, 0.28);
 }
-.theme-light .btn-oauth {
-  border: 1px solid #D2D8D3;
-  background: #FFFFFF;
-  color: #111612;
-}
-.theme-light .btn-oauth:hover:not(:disabled) {
-  background: #F5F7F5;
-  border-color: #9DA69F;
-}
 .btn-oauth:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -864,13 +729,6 @@ const handleFinishEmailCode = async () => {
 .theme-dark .btn-secondary:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.05);
   color: #F2F5F1;
-}
-.theme-light .btn-secondary {
-  border: 1px solid #CFD6D0;
-  color: #3E4840;
-}
-.theme-light .btn-secondary:hover:not(:disabled) {
-  background: #F2F4F2;
 }
 .btn-secondary:disabled {
   opacity: 0.55;

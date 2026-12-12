@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenKoqis — мокап: Нет связи с сервером (Offline &amp; Toasts)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      --font-brand: 'Unbounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --green: #4CD137;
+      --green-hover: #3DB82A;
+      --green-light: #7FE06C;
+      --amber: #F2A93B;
+      --amber-light: #FCD34D;
+      --danger: #E04F40;
+      --danger-light: #FF8A7E;
+
+      --dark-bg: #050605;
+      --dark-surface: #0C0F0D;
+      --dark-card: rgba(14, 17, 15, 0.88);
+      --dark-input: rgba(11, 13, 12, 0.9);
+      --dark-border: rgba(255, 255, 255, 0.08);
+      --dark-border-m: rgba(255, 255, 255, 0.16);
+      --dark-text: #F2F5F1;
+      --dark-text-2: #C3CBC4;
+      --dark-muted: #8F9990;
+      --dark-subtle: #667067;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      background: #F5F4EF;
+      color: #1F1E1D;
+      font: 14px/1.45 var(--font-sans);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      margin: 0;
+      padding: 0 0 96px;
+    }
+    button, input { font-family: inherit; }
+
+    /* =========================================================================
+       STICKY MOCKUP NAVIGATION BAR
+       ========================================================================= */
+    .mockup-nav {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(245, 244, 239, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #E2E0D8;
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .mockup-nav-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #1F1E1D;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mockup-nav-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FDECEC;
+      color: #9E261B;
+    }
+    .mockup-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .mockup-nav-links a {
+      text-decoration: none;
+      color: #4A4945;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .mockup-nav-links a:hover {
+      background: #E8E6DE;
+      color: #141413;
+    }
+    .mockup-nav-sep {
+      width: 1px;
+      height: 16px;
+      background: #D8D6CE;
+      margin: 0 4px;
+    }
+
+    /* =========================================================================
+       BOARDS LAYOUT, TOOLBARS & DEV NOTES
+       ========================================================================= */
+    .boards {
+      max-width: 1504px;
+      margin: 0 auto;
+      padding: 36px 32px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .board-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .board-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #5C5B58;
+    }
+    .board-note {
+      font-size: 12px;
+      color: #7D7C78;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid #E2E0D8;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .toolbar-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6B6A68;
+      margin-right: 4px;
+    }
+    .preset-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid #E2E0D8;
+      background: #FFFFFF;
+      color: #4A4945;
+      font: 500 12px var(--font-sans);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover { background: #F0EFEA; color: #141413; }
+    .preset-btn.active {
+      background: #141A15;
+      border-color: #141A15;
+      color: #F2F5F1;
+    }
+    .preset-btn.active-green {
+      background: #E7F7E4;
+      border-color: #B4E3AC;
+      color: #1D6114;
+    }
+    .preset-btn.active-danger {
+      background: #FDECEC;
+      border-color: #F5C2BC;
+      color: #9E261B;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #D5D3CA;
+      background: #FAF9F5;
+      color: #4A4945;
+      font: 500 12px var(--font-sans);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .toggle-chip.on {
+      background: #141A15;
+      border-color: #141A15;
+      color: #F2F5F1;
+    }
+    .toggle-chip .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #B5B3AA;
+    }
+    .toggle-chip.on .dot { background: var(--green); }
+
+    .dev-notes {
+      background: #ECEAE2;
+      border: 1px solid #DFDDD3;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: #4A4945;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dev-notes-title {
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6B6A65;
+    }
+    .dev-notes ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .dev-notes code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* =========================================================================
+       APP FRAMES
+       ========================================================================= */
+    .frame {
+      width: 100%;
+      max-width: 1440px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 18px 42px rgba(0, 0, 0, 0.08);
+      position: relative;
+      background: var(--dark-bg);
+      color: var(--dark-text);
+      font-family: var(--font-sans);
+    }
+    .frame-760 { min-height: 740px; }
+    .frame-680 { min-height: 680px; }
+
+    .frame.is-light {
+      background: #F5F6F4;
+      color: #111612;
+    }
+
+    /* =========================================================================
+       KEYFRAMES & LOGO & TRUCK BACKDROP
+       ========================================================================= */
+    @keyframes okSpin { to { transform: rotate(360deg); } }
+    @keyframes okPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ok-logo {
+      display: inline-flex;
+      align-items: center;
+      user-select: none;
+    }
+    .ok-logo-text {
+      font-family: var(--font-brand);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .truck-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .truck-haze {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    .truck-svg {
+      position: absolute;
+      bottom: 0;
+      transform: translateX(-50%);
+      height: auto;
+      pointer-events: none;
+    }
+    .truck-offline .t-beam,
+    .truck-offline .t-lamp,
+    .truck-offline .t-haze { opacity: 0.04; transition: opacity 0.45s ease; }
+    .truck-offline .t-amber { opacity: 0.28; transition: opacity 0.45s ease; }
+    .truck-offline .t-led-green { opacity: 0; }
+    .truck-offline .t-led-off { opacity: 1; animation: okPulse 2.2s ease-in-out infinite; }
+
+    .truck-checking .t-beam,
+    .truck-checking .t-lamp,
+    .truck-checking .t-haze { opacity: 0.16; transition: opacity 0.35s ease; }
+    .truck-checking .t-amber { opacity: 0.85; animation: okPulse 1s ease-in-out infinite; }
+    .truck-checking .t-led-green { opacity: 0; }
+    .truck-checking .t-led-off { opacity: 1; animation: okPulse 0.9s ease-in-out infinite; }
+
+    .truck-online .t-beam,
+    .truck-online .t-lamp,
+    .truck-online .t-haze { opacity: 1; transition: opacity 0.6s ease; }
+    .truck-online .t-amber { opacity: 1; }
+    .truck-online .t-led-green { opacity: 1; animation: okPulse 2.4s ease-in-out infinite; }
+    .truck-online .t-led-off { opacity: 0; }
+
+    /* =========================================================================
+       BOARD 1: FULL-SCREEN OFFLINE (BOOTSTRAP)
+       ========================================================================= */
+    .offline-stage {
+      position: relative;
+      z-index: 2;
+      min-height: 740px;
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .offline-topbar {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .offline-card {
+      width: 100%;
+      max-width: 460px;
+      padding: 36px;
+      border-radius: 22px;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .status-orb {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+    .status-orb.danger {
+      background: rgba(224, 79, 64, 0.14);
+      border: 1px solid rgba(224, 79, 64, 0.32);
+      color: var(--danger-light);
+    }
+    .status-orb.amber {
+      background: rgba(242, 169, 59, 0.14);
+      border: 1px solid rgba(242, 169, 59, 0.34);
+      color: var(--amber-light);
+    }
+    .status-orb.green {
+      background: rgba(76, 209, 55, 0.16);
+      border: 1px solid rgba(76, 209, 55, 0.38);
+      color: var(--green-light);
+    }
+
+    .offline-title {
+      margin: 0;
+      font-family: var(--font-brand);
+      font-weight: 600;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .offline-desc {
+      margin: -4px 0 0;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--dark-text-2);
+      max-width: 360px;
+    }
+
+    .offline-meta {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--dark-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--dark-muted);
+    }
+    .meta-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
+    .meta-dot.danger { background: var(--danger); }
+    .meta-dot.amber { background: var(--amber); animation: okPulse 1.2s ease-in-out infinite; }
+    .meta-dot.green { background: var(--green); }
+    .meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .offline-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: #071209;
+      font: 600 15px var(--font-sans);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+    .btn-primary:hover { background: var(--green-hover); }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+    .btn-primary.full { width: 100%; }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--dark-border-m);
+      background: transparent;
+      color: var(--dark-text-2);
+      font: 500 13px var(--font-sans);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--dark-text);
+    }
+    .frame.is-light .btn-ghost {
+      border-color: #D2D8D3;
+      color: #465048;
+    }
+    .frame.is-light .btn-ghost:hover {
+      background: #F1F4F1;
+      color: #111612;
+    }
+
+    .spin { animation: okSpin 0.85s linear infinite; }
+
+    .offline-footer {
+      font-size: 12px;
+      color: var(--dark-subtle);
+      text-align: center;
+    }
+
+    .text-btn {
+      border: none;
+      background: transparent;
+      color: var(--dark-muted);
+      font: 500 12.5px var(--font-sans);
+      cursor: pointer;
+      padding: 2px 4px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .text-btn:hover { color: var(--dark-text); }
+
+    /* =========================================================================
+       BOARD 2: IN-APP DASHBOARD WITH BANNER + TOASTS
+       ========================================================================= */
+    .app-shell {
+      min-height: 680px;
+      display: flex;
+      flex-direction: column;
+      background: #0A0D0B;
+      color: var(--dark-text);
+      position: relative;
+    }
+    .frame.is-light .app-shell {
+      background: #F4F6F4;
+      color: #111612;
+    }
+
+    .app-topbar {
+      height: 58px;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--dark-border);
+      background: #0D110E;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .frame.is-light .app-topbar {
+      background: #FFFFFF;
+      border-bottom-color: #E3E7E4;
+    }
+    .app-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .app-nav-item {
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--dark-muted);
+    }
+    .app-nav-item.active {
+      background: rgba(76, 209, 55, 0.12);
+      color: var(--green-light);
+    }
+    .frame.is-light .app-nav-item { color: #5C675E; }
+    .frame.is-light .app-nav-item.active {
+      background: #E8F8E5;
+      color: #1E6D14;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    .conn-pill.online {
+      background: rgba(76, 209, 55, 0.12);
+      color: var(--green-light);
+    }
+    .conn-pill.offline {
+      background: rgba(224, 79, 64, 0.16);
+      color: var(--danger-light);
+      border: 1px solid rgba(224, 79, 64, 0.32);
+    }
+    .conn-pill.no-net {
+      background: rgba(242, 169, 59, 0.16);
+      color: var(--amber-light);
+      border: 1px solid rgba(242, 169, 59, 0.32);
+    }
+    .frame.is-light .conn-pill.online { background: #E9F9E6; color: #1E6D14; }
+    .frame.is-light .conn-pill.offline { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+    .frame.is-light .conn-pill.no-net { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+
+    /* Non-blocking Offline Banner inside App */
+    .offline-banner {
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(224, 79, 64, 0.26);
+      background: rgba(224, 79, 64, 0.11);
+      color: #FFD5D0;
+    }
+    .offline-banner.is-amber {
+      border-bottom-color: rgba(242, 169, 59, 0.28);
+      background: rgba(242, 169, 59, 0.11);
+      color: #FDE68A;
+    }
+    .frame.is-light .offline-banner {
+      background: #FEF2F2;
+      border-bottom-color: #FECACA;
+      color: #991B1B;
+    }
+    .frame.is-light .offline-banner.is-amber {
+      background: #FFFBEB;
+      border-bottom-color: #FDE68A;
+      color: #92400E;
+    }
+    .offline-banner.hidden { display: none; }
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .banner-sub {
+      opacity: 0.78;
+      font-size: 12.5px;
+    }
+    .banner-btn {
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: inherit;
+      font: 600 12px var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+    .banner-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .frame.is-light .banner-btn {
+      border-color: rgba(153, 27, 27, 0.22);
+      background: rgba(255, 255, 255, 0.85);
+    }
+    .frame.is-light .banner-btn:hover { background: #FFFFFF; }
+
+    /* Mock Dashboard Content */
+    .dash-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      min-height: 540px;
+    }
+    @media (max-width: 960px) {
+      .dash-grid { grid-template-columns: 1fr; }
+    }
+    .dash-sidebar {
+      border-right: 1px solid var(--dark-border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #0D110E;
+    }
+    .frame.is-light .dash-sidebar {
+      background: #FFFFFF;
+      border-right-color: #E3E7E4;
+    }
+    .dash-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .dash-kpi {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--dark-border);
+    }
+    .frame.is-light .dash-kpi {
+      background: #F7F9F7;
+      border-color: #E4E8E5;
+    }
+    .dash-kpi-val {
+      font-family: var(--font-brand);
+      font-size: 20px;
+      font-weight: 600;
+      display: block;
+    }
+    .dash-kpi-lbl {
+      font-size: 11.5px;
+      color: var(--dark-muted);
+    }
+    .frame.is-light .dash-kpi-lbl { color: #6B756D; }
+
+    .dash-section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--dark-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 4px 0 0;
+    }
+
+    .bin-card {
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--dark-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .frame.is-light .bin-card {
+      background: #FAFBF9;
+      border-color: #E4E8E5;
+    }
+    .bin-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .bin-name { font-size: 13.5px; font-weight: 600; }
+    .bin-sub { font-size: 12px; color: var(--dark-muted); margin-top: 2px; }
+    .frame.is-light .bin-sub { color: #6B756D; }
+    .fill-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(224, 79, 64, 0.16);
+      color: var(--danger-light);
+    }
+    .fill-badge.amber {
+      background: rgba(242, 169, 59, 0.16);
+      color: var(--amber-light);
+    }
+    .frame.is-light .fill-badge { background: #FEF2F2; color: #B91C1C; }
+    .frame.is-light .fill-badge.amber { background: #FFFBEB; color: #B45309; }
+
+    .bin-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .mini-btn {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--dark-border-m);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--dark-text);
+      font: 500 12px var(--font-sans);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .mini-btn.primary {
+      background: rgba(76, 209, 55, 0.15);
+      border-color: rgba(76, 209, 55, 0.35);
+      color: var(--green-light);
+    }
+    .mini-btn.primary:hover {
+      background: rgba(76, 209, 55, 0.24);
+    }
+    .frame.is-light .mini-btn {
+      background: #FFFFFF;
+      border-color: #D2D8D3;
+      color: #111612;
+    }
+    .frame.is-light .mini-btn:hover { background: #F1F4F1; }
+    .frame.is-light .mini-btn.primary {
+      background: #E9F9E6;
+      border-color: #B4E3AC;
+      color: #1D6114;
+    }
+
+    /* Stylized Map Canvas */
+    .dash-map {
+      position: relative;
+      background:
+        radial-gradient(circle at 60% 45%, rgba(76, 209, 55, 0.06), transparent 55%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        #0B0F0C;
+      background-size: 100% 100%, 44px 44px, 44px 44px, 100% 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .frame.is-light .dash-map {
+      background:
+        radial-gradient(circle at 60% 45%, rgba(76, 209, 55, 0.08), transparent 55%),
+        linear-gradient(rgba(17, 22, 18, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17, 22, 18, 0.04) 1px, transparent 1px),
+        #EDF1EE;
+      background-size: 100% 100%, 44px 44px, 44px 44px, 100% 100%;
+    }
+    .map-stale-chip {
+      align-self: flex-start;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: rgba(14, 17, 15, 0.84);
+      border: 1px solid var(--dark-border-m);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      color: var(--dark-text-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .frame.is-light .map-stale-chip {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: #D5DCD6;
+      color: #3E4840;
+    }
+    .map-pin {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      border: 2px solid #0B0F0C;
+    }
+    .frame.is-light .map-pin { border-color: #FFFFFF; }
+    .map-pin.red { background: var(--danger); color: #FFFFFF; }
+    .map-pin.amber { background: var(--amber); color: #141413; }
+    .map-pin.green { background: var(--green); color: #071209; }
+
+    /* =========================================================================
+       TOAST SYSTEM (BOTTOM-RIGHT STACK)
+       ========================================================================= */
+    .toast-stack {
+      position: absolute;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: min(390px, calc(100% - 40px));
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(18, 22, 19, 0.96);
+      border: 1px solid var(--dark-border-m);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(14px);
+      color: var(--dark-text);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      animation: toastIn 0.22s ease-out;
+    }
+    .frame.is-light .toast {
+      background: #FFFFFF;
+      border-color: #DDE2DE;
+      box-shadow: 0 12px 30px rgba(17, 22, 18, 0.12);
+      color: #111612;
+    }
+    .toast.is-danger { border-left: 3px solid var(--danger); }
+    .toast.is-amber { border-left: 3px solid var(--amber); }
+    .toast.is-green { border-left: 3px solid var(--green); }
+
+    .toast-ico {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .toast.is-danger .toast-ico { background: rgba(224, 79, 64, 0.16); color: var(--danger-light); }
+    .toast.is-amber .toast-ico { background: rgba(242, 169, 59, 0.16); color: var(--amber-light); }
+    .toast.is-green .toast-ico { background: rgba(76, 209, 55, 0.16); color: var(--green-light); }
+
+    .frame.is-light .toast.is-danger .toast-ico { background: #FEF2F2; color: #C83728; }
+    .frame.is-light .toast.is-amber .toast-ico { background: #FFFBEB; color: #B45309; }
+    .frame.is-light .toast.is-green .toast-ico { background: #ECFDF5; color: #1E7A14; }
+
+    .toast-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .toast-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .toast-msg {
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: var(--dark-text-2);
+    }
+    .frame.is-light .toast-msg { color: #566058; }
+
+    .toast-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .toast-btn {
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--dark-border-m);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--dark-text);
+      font: 600 12px var(--font-sans);
+      cursor: pointer;
+    }
+    .toast-btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .frame.is-light .toast-btn {
+      background: #F4F6F4;
+      border-color: #D2D8D3;
+      color: #111612;
+    }
+    .frame.is-light .toast-btn:hover { background: #E9EDE9; }
+
+    .toast-close {
+      border: none;
+      background: transparent;
+      color: var(--dark-muted);
+      cursor: pointer;
+      padding: 2px;
+      line-height: 1;
+      border-radius: 6px;
+    }
+    .toast-close:hover { color: var(--dark-text); }
+    .frame.is-light .toast-close:hover { color: #111612; }
+
+    /* =========================================================================
+       BOARD 3: LOGIN WITH OFFLINE TOAST
+       ========================================================================= */
+    .login-stage {
+      position: relative;
+      z-index: 2;
+      min-height: 680px;
+      padding: 48px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 34px;
+      border-radius: 22px;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .login-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .login-title {
+      margin: 0;
+      font-family: var(--font-brand);
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .af-field { position: relative; width: 100%; }
+    .af-input {
+      width: 100%;
+      height: 54px;
+      padding: 20px 15px 7px;
+      border-radius: 12px;
+      border: 1px solid var(--dark-border-m);
+      background: var(--dark-input);
+      color: var(--dark-text);
+      font: 400 15px/1.25 var(--font-sans);
+      outline: none;
+    }
+    .af-input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px var(--green);
+    }
+    .af-label {
+      position: absolute;
+      left: 15px;
+      top: 8px;
+      font-size: 11.5px;
+      color: var(--dark-muted);
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       BOARD 4: TOAST CATALOG & DECISION MATRIX
+       ========================================================================= */
+    .catalog-grid {
+      padding: 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      background: #080A09;
+    }
+    .frame.is-light .catalog-grid {
+      background: #F4F6F4;
+    }
+    .catalog-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .catalog-tag {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--dark-muted);
+    }
+    .frame.is-light .catalog-tag { color: #6B756D; }
+
+    .matrix-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E0D8;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .matrix-table th,
+    .matrix-table td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid #ECEAE2;
+      vertical-align: top;
+    }
+    .matrix-table th {
+      background: #FAF9F5;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6B6A65;
+    }
+    .matrix-table tr:last-child td { border-bottom: none; }
+    .pill-pattern {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-full { background: #FDECEC; color: #9E261B; }
+    .pill-banner { background: #FEF3C7; color: #92400E; }
+    .pill-toast { background: #E4F5E0; color: #1E6D14; }
+
+    @media (max-width: 720px) {
+      .boards { padding: 24px 14px 0; }
+      .mockup-nav { padding: 12px 16px; }
+      .offline-card, .login-card { padding: 26px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="mockup-nav">
+    <div class="mockup-nav-title">
+      <span>OpenKoqis — состояние «Нет связи»</span>
+      <span class="mockup-nav-badge">Offline UX &amp; Toasts</span>
+    </div>
+    <div class="mockup-nav-links">
+      <a href="#bootstrap-offline">1. При запуске (экран)</a>
+      <a href="#dashboard-offline">2. В дашборде (баннер + toast)</a>
+      <a href="#login-offline">3. На входе (toast)</a>
+      <a href="#toast-catalog">4. Варианты toast и правила</a>
+      <span class="mockup-nav-sep"></span>
+      <a href="./auth-and-loading.html">Вход и запуск</a>
+      <a href="./main-dashboard.html">Главная</a>
+      <a href="./user-management.html">Пользователи</a>
+    </div>
+  </nav>
+
+  <div class="boards">
+    <!-- ================================================================
+         1. FULL-SCREEN OFFLINE (BOOTSTRAP / COLD START)
+         ================================================================ -->
+    <section class="board" id="bootstrap-offline">
+      <div class="board-head">
+        <h2 class="board-title">1. Полный экран — нет связи при запуске</h2>
+        <span class="board-note">Показывается вместо ошибочного запуска онбординга Root Admin или пустого экрана, когда система не может проверить состояние при старте</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Состояние:</span>
+          <button type="button" class="preset-btn active-danger" data-b1-mode="server-down">Сервер не отвечает</button>
+          <button type="button" class="preset-btn" data-b1-mode="no-internet">Нет интернета</button>
+          <button type="button" class="preset-btn" data-b1-mode="checking">Проверка связи…</button>
+          <button type="button" class="preset-btn" data-b1-mode="restored">Связь восстановлена</button>
+        </div>
+      </div>
+
+      <div class="frame frame-760" id="b1-frame">
+        <div id="b1-truck-slot"></div>
+        <div class="offline-stage">
+          <div class="offline-topbar">
+            <div id="b1-logo-slot"></div>
+          </div>
+
+          <div class="offline-card" id="b1-card" role="alert" aria-live="polite">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="offline-footer" id="b1-footer">
+            Автоматическая проверка связи активна — страница обновится сама
+          </div>
+        </div>
+      </div>
+
+      <div class="dev-notes">
+        <span class="dev-notes-title">Заметки для реализации (вне UI приложения)</span>
+        <ul>
+          <li><strong>Главное исправление:</strong> в <code>auth-setup.global.ts</code> и <code>useAuth.ts</code> при сетевой ошибке / таймауте / <code>502–504</code> от <code>getRootSetupStatus()</code> и <code>getAuthMethods()</code> <strong>никогда не предполагаем</strong> <code>isRootConfigured === false</code> и не запускаем мастер <code>/setup/root-admin</code>.</li>
+          <li>Онбординг <code>/setup/root-admin</code> открывается <strong>только</strong> когда сервер явно ответил <code>200 OK</code> с <code>isRootConfigured: false</code>.</li>
+          <li>Пока связь недоступна на холодном старте (или при открытии ссылки <code>/invite</code>), показываем этот экран. Автоповтор с мягким backoff (например, 10 → 15 → 30 с) + ручная кнопка «Повторить попытку». Как только сервер ответил — короткое состояние «Связь восстановлена» и автоматический переход по реальному маршруту (<code>/dashboard</code>, <code>/login</code> или <code>/setup/root-admin</code>).</li>
+          <li>Силуэт грузовика в тёмной теме при отсутствии связи «спит» (фары выключены, индикатор на кабине приглушён), а при восстановлении связи плавно «просыпается».</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         2. IN-APP OFFLINE (DASHBOARD: BANNER + TOASTS)
+         ================================================================ -->
+    <section class="board" id="dashboard-offline">
+      <div class="board-head">
+        <h2 class="board-title">2. Внутри приложения — связь пропала во время работы</h2>
+        <span class="board-note">Не выкидываем пользователя и не стираем уже загруженные данные: показываем аккуратную полосу статуса, а неудачные действия сообщаем через toast</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Связь в дашборде:</span>
+          <button type="button" class="preset-btn active-danger" data-b2-mode="offline">Сервер не отвечает</button>
+          <button type="button" class="preset-btn" data-b2-mode="no-net">Нет интернета</button>
+          <button type="button" class="preset-btn" data-b2-mode="online">В сети (восстановлена)</button>
+        </div>
+        <div class="toolbar-group">
+          <span class="toolbar-label">Проверить toast:</span>
+          <button type="button" class="preset-btn" id="b2-sim-action">Действие без связи</button>
+          <button type="button" class="preset-btn" id="b2-sim-timeout">Таймаут запроса</button>
+          <button type="button" class="toggle-chip" id="b2-theme-toggle">
+            <span class="dot"></span>
+            <span>Светлая тема</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="frame frame-680" id="b2-frame">
+        <div class="app-shell">
+          <header class="app-topbar">
+            <div style="display:flex;align-items:center;gap:24px">
+              <div id="b2-logo-slot"></div>
+              <nav class="app-nav" aria-label="Разделы">
+                <span class="app-nav-item active">Мониторинг</span>
+                <span class="app-nav-item">Тревоги</span>
+                <span class="app-nav-item">Маршруты</span>
+                <span class="app-nav-item">Пользователи</span>
+              </nav>
+            </div>
+            <div class="conn-pill offline" id="b2-conn-pill">
+              <span class="meta-dot danger" id="b2-conn-dot"></span>
+              <span id="b2-conn-label">Нет связи</span>
+            </div>
+          </header>
+
+          <!-- Persistent non-blocking banner while offline -->
+          <div class="offline-banner" id="b2-banner" role="status">
+            <div class="banner-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 2l20 20" /><path d="M8.5 16.5a5 5 0 0 1 7 0" /><path d="M2 8.82a15 15 0 0 1 4.17-2.65" /><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" /><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" /><path d="M5 13a10 10 0 0 1 5.24-2.76" /><line x1="12" y1="20" x2="12.01" y2="20" />
+              </svg>
+              <span>
+                <strong id="b2-banner-title">Нет связи с сервером.</strong>
+                <span class="banner-sub" id="b2-banner-sub">Показаны последние данные на 01:28. Изменения временно недоступны.</span>
+              </span>
+            </div>
+            <button type="button" class="banner-btn" id="b2-banner-retry">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
+              <span>Повторить</span>
+            </button>
+          </div>
+
+          <div class="dash-grid">
+            <aside class="dash-sidebar">
+              <div class="dash-kpi-row">
+                <div class="dash-kpi">
+                  <span class="dash-kpi-val">142</span>
+                  <span class="dash-kpi-lbl">Контейнеров на линии</span>
+                </div>
+                <div class="dash-kpi">
+                  <span class="dash-kpi-val" style="color:var(--danger-light)">9</span>
+                  <span class="dash-kpi-lbl">Переполнены</span>
+                </div>
+              </div>
+
+              <div class="dash-section-title">Требуют внимания (нажмите для теста toast)</div>
+
+              <div class="bin-card">
+                <div class="bin-card-top">
+                  <div>
+                    <div class="bin-name">пр. Абая, 44</div>
+                    <div class="bin-sub">Бостандыкский район · обновлён в 01:26</div>
+                  </div>
+                  <span class="fill-badge">94%</span>
+                </div>
+                <div class="bin-actions">
+                  <button type="button" class="mini-btn primary" data-dash-action="Подтвердить вывоз (пр. Абая, 44)">Подтвердить вывоз</button>
+                  <button type="button" class="mini-btn" data-dash-action="Закрыть тревогу (пр. Абая, 44)">Закрыть тревогу</button>
+                </div>
+              </div>
+
+              <div class="bin-card">
+                <div class="bin-card-top">
+                  <div>
+                    <div class="bin-name">ул. Тимирязева, 28В</div>
+                    <div class="bin-sub">Алмалинский район · обновлён в 01:24</div>
+                  </div>
+                  <span class="fill-badge amber">81%</span>
+                </div>
+                <div class="bin-actions">
+                  <button type="button" class="mini-btn primary" data-dash-action="Добавить в маршрут (ул. Тимирязева, 28В)">В маршрут</button>
+                  <button type="button" class="mini-btn" data-dash-action="Обновить статус контейнера">Обновить</button>
+                </div>
+              </div>
+            </aside>
+
+            <main class="dash-map">
+              <div class="map-stale-chip" id="b2-map-chip">
+                <span class="meta-dot danger" id="b2-map-dot"></span>
+                <span id="b2-map-chip-text">Данные не обновляются · последнее обновление в 01:28</span>
+              </div>
+
+              <div class="map-pin red" style="top:34%;left:38%">94%</div>
+              <div class="map-pin amber" style="top:52%;left:58%">81%</div>
+              <div class="map-pin green" style="top:28%;left:68%">32%</div>
+              <div class="map-pin green" style="top:64%;left:26%">45%</div>
+
+              <div style="font-size:12px;color:var(--dark-muted);align-self:flex-start">
+                Карта остаётся доступной для просмотра уже загруженных точек
+              </div>
+            </main>
+          </div>
+
+          <div class="toast-stack" id="b2-toasts" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="dev-notes">
+        <span class="dev-notes-title">Заметки для реализации (вне UI приложения)</span>
+        <ul>
+          <li>Во время работы в дашборде/разделах сетевая ошибка <strong>не переводит</strong> на полноэкранный offline и не разлогинивает пользователя.</li>
+          <li>Фоновый опрос (polling) переходит в тихий режим ожидания восстановления; сверху появляется компактный баннер с временем последних актуальных данных и кнопкой «Повторить».</li>
+          <li>Любое явное действие пользователя (подтверждение вывоза, закрытие тревоги, сохранение пользователя) при ошибке сети показывает <strong>toast</strong> с кнопкой «Повторить».</li>
+          <li>Как только сервер снова отвечает — баннер исчезает, данные обновляются, и на ~4 сек появляется зелёный toast «Связь восстановлена».</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         3. LOGIN FORM OFFLINE (TOAST, KEEP INPUTS)
+         ================================================================ -->
+    <section class="board" id="login-offline">
+      <div class="board-head">
+        <h2 class="board-title">3. Экран входа — сервер перестал отвечать при отправке формы</h2>
+        <span class="board-note">Не показываем ложное «Неверный логин или пароль» и не сбрасываем введённые поля — показываем toast с повтором</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Действие:</span>
+          <button type="button" class="preset-btn active-danger" id="b3-trigger-fail">Нажать «Войти» без связи</button>
+          <button type="button" class="preset-btn" id="b3-trigger-ok">Симулировать восстановление</button>
+        </div>
+      </div>
+
+      <div class="frame frame-680" id="b3-frame">
+        <div id="b3-truck-slot"></div>
+        <div class="login-stage">
+          <div class="login-card">
+            <div class="login-header">
+              <div id="b3-logo-slot"></div>
+              <h1 class="login-title">Вход</h1>
+            </div>
+
+            <form style="display:flex;flex-direction:column;gap:12px" id="b3-form">
+              <div class="af-field">
+                <input class="af-input" type="text" value="dispatcher.almaty" autocomplete="username" />
+                <label class="af-label">Логин</label>
+              </div>
+              <div class="af-field">
+                <input class="af-input" type="password" value="••••••••••••" autocomplete="current-password" />
+                <label class="af-label">Пароль</label>
+              </div>
+              <button type="submit" class="btn-primary full" id="b3-submit">Войти</button>
+            </form>
+          </div>
+        </div>
+        <div class="toast-stack" id="b3-toasts" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         4. TOAST CATALOG & DECISION MATRIX
+         ================================================================ -->
+    <section class="board" id="toast-catalog">
+      <div class="board-head">
+        <h2 class="board-title">4. Варианты Toast-уведомлений и матрица сценариев</h2>
+        <span class="board-note">Единый набор состояний для всех сетевых сбоев без технического жаргона</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Предпросмотр карточек Toast:</span>
+          <button type="button" class="toggle-chip" id="b4-theme-toggle">
+            <span class="dot"></span>
+            <span>Светлая тема</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="frame" id="b4-frame">
+        <div class="catalog-grid">
+          <div class="catalog-col">
+            <span class="catalog-tag">Сервер не отвечает (действие не выполнено)</span>
+            <div class="toast is-danger">
+              <span class="toast-ico">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20" /><path d="M8.5 16.5a5 5 0 0 1 7 0" /><path d="M2 8.82a15 15 0 0 1 4.17-2.65" /><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" /><line x1="12" y1="20" x2="12.01" y2="20" /></svg>
+              </span>
+              <div class="toast-body">
+                <div class="toast-title">Нет связи с сервером</div>
+                <div class="toast-msg">Не удалось сохранить изменения. Попробуйте снова чуть позже.</div>
+                <div class="toast-actions">
+                  <button type="button" class="toast-btn">Повторить</button>
+                </div>
+              </div>
+              <button type="button" class="toast-close" aria-label="Закрыть">✕</button>
+            </div>
+          </div>
+
+          <div class="catalog-col">
+            <span class="catalog-tag">Сервер отвечает слишком долго (таймаут)</span>
+            <div class="toast is-amber">
+              <span class="toast-ico">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              </span>
+              <div class="toast-body">
+                <div class="toast-title">Сервер отвечает слишком долго</div>
+                <div class="toast-msg">Запрос не завершился вовремя. Повторите попытку.</div>
+                <div class="toast-actions">
+                  <button type="button" class="toast-btn">Повторить</button>
+                </div>
+              </div>
+              <button type="button" class="toast-close" aria-label="Закрыть">✕</button>
+            </div>
+          </div>
+
+          <div class="catalog-col">
+            <span class="catalog-tag">Связь восстановлена (автоскрытие 4 сек)</span>
+            <div class="toast is-green">
+              <span class="toast-ico">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+              </span>
+              <div class="toast-body">
+                <div class="toast-title">Связь восстановлена</div>
+                <div class="toast-msg">Данные на странице обновлены.</div>
+              </div>
+              <button type="button" class="toast-close" aria-label="Закрыть">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="matrix-card">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Сценарий</th>
+              <th>Как было / риск</th>
+              <th>Решение (паттерн)</th>
+              <th>Поведение пользователя</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Холодный старт приложения</strong> (<code>/</code>, проверка статуса системы)</td>
+              <td>Мог запуститься мастер создания Root Admin или пустой экран</td>
+              <td><span class="pill-pattern pill-full">Полный экран «Нет связи»</span></td>
+              <td>Никакого онбординга; автоповтор + кнопка «Повторить попытку»</td>
+            </tr>
+            <tr>
+              <td><strong>Переход по ссылке приглашения</strong> (<code>/invite</code>) без связи</td>
+              <td>Ложное сообщение «Приглашение недействительно»</td>
+              <td><span class="pill-pattern pill-full">Полный экран «Нет связи»</span></td>
+              <td>Сохраняем ссылку в адресной строке, проверяем приглашение после восстановления</td>
+            </tr>
+            <tr>
+              <td><strong>Разрыв связи во время работы</strong> (дашборд, пользователи, маршруты)</td>
+              <td>Сброс экрана или внезапный выход на <code>/login</code></td>
+              <td><span class="pill-pattern pill-banner">Баннер сверху + Toast</span></td>
+              <td>Уже загруженные данные остаются на экране; при клике на действие — toast с повтором</td>
+            </tr>
+            <tr>
+              <td><strong>Отправка формы входа</strong> или единичный сбой/таймаут запроса</td>
+              <td>Ложная ошибка «Неверный пароль» или молчаливый отказ</td>
+              <td><span class="pill-pattern pill-toast">Toast с «Повторить»</span></td>
+              <td>Введённые поля сохраняются, пользователь повторяет действие в один клик</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let svgUid = 0;
+
+    function logoMarkup(size = 24, dark = true) {
+      const iw = Math.round((size * 56) / 36);
+      const fs = Math.round(size * 0.8);
+      const gap = Math.round(size * 0.4);
+      const ink = dark ? '#F2F5F1' : '#111612';
+      return `
+        <div class="ok-logo" role="img" aria-label="OpenKoqis" style="gap:${gap}px">
+          <svg viewBox="0 0 56 36" width="${iw}" height="${size}" aria-hidden="true" style="display:block;flex:none">
+            <rect x="0" y="3" width="35" height="23" rx="4" fill="#4CD137" />
+            <path d="M37 10 H46.5 L55 18.5 V26 H37 Z" fill="#4CD137" />
+            <circle cx="10" cy="29.5" r="5.5" fill="#4CD137" />
+            <circle cx="45" cy="29.5" r="5.5" fill="#4CD137" />
+          </svg>
+          <span class="ok-logo-text" style="font-size:${fs}px">
+            <span style="color:${ink}">open</span><span style="color:#4CD137">koqis</span>
+          </span>
+        </div>
+      `;
+    }
+
+    function truckMarkup({ state = 'offline', dim = 0.85 } = {}) {
+      const id = ++svgUid;
+      const cls = `truck-wrap truck-${state}`;
+      return `
+        <div class="${cls}" style="opacity:${dim}">
+          <div class="truck-haze t-haze" style="background:radial-gradient(ellipse 55% 50% at 50% 82%, rgba(255,240,205,0.12), rgba(255,240,205,0) 70%)"></div>
+          <svg class="truck-svg" viewBox="0 0 800 560" aria-hidden="true" style="left:50%;width:min(940px, 90%)">
+            <defs>
+              <filter id="okBlur${id}" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="16" /></filter>
+              <filter id="okBlurS${id}" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="5" /></filter>
+              <linearGradient id="okBeam${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1CF" stop-opacity="0.5" /><stop offset="1" stop-color="#FFF1CF" stop-opacity="0" /></linearGradient>
+              <radialGradient id="okFloor${id}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF1CF" stop-opacity="0.3" /><stop offset="1" stop-color="#FFF1CF" stop-opacity="0" /></radialGradient>
+            </defs>
+            <ellipse class="t-beam" cx="400" cy="530" rx="380" ry="46" fill="url(#okFloor${id})" />
+            <polygon class="t-beam" points="252,350 304,350 350,560 110,560" fill="url(#okBeam${id})" />
+            <polygon class="t-beam" points="496,350 548,350 690,560 450,560" fill="url(#okBeam${id})" />
+            <g fill="#080A09">
+              <rect x="185" y="52" width="430" height="28" rx="8" />
+              <rect x="165" y="70" width="470" height="330" rx="16" />
+              <rect x="228" y="178" width="344" height="244" rx="20" />
+              <rect x="184" y="196" width="20" height="70" rx="6" />
+              <rect x="596" y="196" width="20" height="70" rx="6" />
+              <rect x="236" y="436" width="64" height="64" rx="10" fill="#050605" />
+              <rect x="500" y="436" width="64" height="64" rx="10" fill="#050605" />
+              <rect x="210" y="404" width="380" height="36" rx="10" fill="#0A0C0B" />
+            </g>
+            <rect x="252" y="198" width="296" height="112" rx="12" fill="#0B0E0C" />
+            <path d="M300 302 L384 268 M416 302 L500 268" stroke="#1A1F1B" stroke-width="4" stroke-linecap="round" />
+            <rect x="322" y="328" width="156" height="62" rx="8" fill="#0B0E0C" />
+            <path d="M334 342 H466 M334 356 H466 M334 370 H466" stroke="#1E2420" stroke-width="3" stroke-linecap="round" />
+            <rect x="246" y="332" width="64" height="36" rx="10" fill="#0F1210" />
+            <rect x="490" y="332" width="64" height="36" rx="10" fill="#0F1210" />
+            <g fill="none" stroke="#333B35" stroke-width="2">
+              <rect x="185" y="52" width="430" height="28" rx="8" />
+              <rect x="165" y="70" width="470" height="330" rx="16" />
+              <rect x="228" y="178" width="344" height="244" rx="20" />
+              <rect x="252" y="198" width="296" height="112" rx="12" />
+              <rect x="210" y="404" width="380" height="36" rx="10" />
+              <rect x="184" y="196" width="20" height="70" rx="6" />
+              <rect x="596" y="196" width="20" height="70" rx="6" />
+              <path d="M60 500 H740" stroke="#1F2521" />
+            </g>
+            <g class="t-amber" fill="#FFB547">
+              <rect x="337" y="184" width="14" height="6" rx="3" />
+              <rect x="361" y="184" width="14" height="6" rx="3" />
+              <rect x="393" y="184" width="14" height="6" rx="3" />
+              <rect x="425" y="184" width="14" height="6" rx="3" />
+              <rect x="449" y="184" width="14" height="6" rx="3" />
+            </g>
+            <g class="t-lamp">
+              <circle cx="278" cy="350" r="50" fill="#FFE9B8" filter="url(#okBlur${id})" />
+              <circle cx="522" cy="350" r="50" fill="#FFE9B8" filter="url(#okBlur${id})" />
+              <rect x="252" y="338" width="52" height="24" rx="7" fill="#FFF6DD" />
+              <rect x="496" y="338" width="52" height="24" rx="7" fill="#FFF6DD" />
+            </g>
+            <g class="t-led-green">
+              <circle cx="532" cy="216" r="10" fill="#4CD137" filter="url(#okBlurS${id})" />
+              <circle cx="532" cy="216" r="4.5" fill="#7FE06C" />
+            </g>
+            <g class="t-led-off">
+              <circle cx="532" cy="216" r="9" fill="#E04F40" filter="url(#okBlurS${id})" />
+              <circle cx="532" cy="216" r="4" fill="#FF8A7E" />
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    const ICONS = {
+      cloudOff: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></svg>`,
+      wifiOff: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`,
+      spinner: `<svg class="spin" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`,
+      spinnerSm: `<svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`,
+      check: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+      refresh: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>`,
+      toastOff: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`,
+      toastClock: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+      toastCheck: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+    };
+
+    /* =========================================================================
+       BOARD 1: FULL-SCREEN OFFLINE
+       ========================================================================= */
+    const b1 = {
+      mode: 'server-down',
+      countdown: 15,
+      autoPaused: false,
+      lastChecked: '01:34:12'
+    };
+
+    function formatNow() {
+      const d = new Date();
+      return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function renderBoard1() {
+      document.getElementById('b1-logo-slot').innerHTML = logoMarkup(24, true);
+
+      const truckState = b1.mode === 'restored' ? 'online' : (b1.mode === 'checking' ? 'checking' : 'offline');
+      document.getElementById('b1-truck-slot').innerHTML = truckMarkup({ state: truckState, dim: 0.9 });
+
+      const card = document.getElementById('b1-card');
+      const footer = document.getElementById('b1-footer');
+
+      if (b1.mode === 'server-down') {
+        card.innerHTML = `
+          <div class="status-orb danger">${ICONS.cloudOff}</div>
+          <h1 class="offline-title">Нет связи с сервером</h1>
+          <p class="offline-desc">
+            Сейчас не удаётся подключиться к системе. Проверьте соединение или попробуйте ещё раз через несколько секунд.
+          </p>
+          <div class="offline-meta">
+            <span class="meta-left">
+              <span class="meta-dot danger"></span>
+              <span>${b1.autoPaused ? 'Автопроверка на паузе' : `Повтор через ${b1.countdown} с`}</span>
+            </span>
+            <button type="button" class="text-btn" id="b1-pause-btn">${b1.autoPaused ? 'Возобновить' : 'Пауза'}</button>
+          </div>
+          <div class="offline-actions">
+            <button type="button" class="btn-primary full" id="b1-retry-btn">
+              ${ICONS.refresh}
+              <span>Повторить попытку</span>
+            </button>
+          </div>
+        `;
+        footer.textContent = `Последняя проверка: ${b1.lastChecked} · Система откроется автоматически, как только связь вернётся`;
+      } else if (b1.mode === 'no-internet') {
+        card.innerHTML = `
+          <div class="status-orb amber">${ICONS.wifiOff}</div>
+          <h1 class="offline-title">Нет подключения к сети</h1>
+          <p class="offline-desc">
+            Похоже, устройство не подключено к интернету. Как только сеть появится, OpenKoqis подключится автоматически.
+          </p>
+          <div class="offline-meta">
+            <span class="meta-left">
+              <span class="meta-dot amber"></span>
+              <span>Ожидаем подключение к сети</span>
+            </span>
+            <span>${b1.lastChecked}</span>
+          </div>
+          <div class="offline-actions">
+            <button type="button" class="btn-primary full" id="b1-retry-btn">
+              ${ICONS.refresh}
+              <span>Проверить снова</span>
+            </button>
+          </div>
+        `;
+        footer.textContent = 'Проверьте Wi-Fi или мобильную сеть на устройстве';
+      } else if (b1.mode === 'checking') {
+        card.innerHTML = `
+          <div class="status-orb amber">${ICONS.spinner}</div>
+          <h1 class="offline-title">Проверяем связь…</h1>
+          <p class="offline-desc">
+            Пытаемся подключиться к серверу. Это займёт пару секунд.
+          </p>
+          <div class="offline-meta">
+            <span class="meta-left">
+              <span class="meta-dot amber"></span>
+              <span>Подключение…</span>
+            </span>
+            <span>${b1.lastChecked}</span>
+          </div>
+          <div class="offline-actions">
+            <button type="button" class="btn-primary full" disabled>
+              ${ICONS.spinnerSm}
+              <span>Проверяем…</span>
+            </button>
+          </div>
+        `;
+        footer.textContent = 'Подождите, идёт проверка доступности системы';
+      } else {
+        card.innerHTML = `
+          <div class="status-orb green">${ICONS.check}</div>
+          <h1 class="offline-title">Связь восстановлена</h1>
+          <p class="offline-desc">
+            Сервер снова отвечает. Переходим в систему…
+          </p>
+          <div class="offline-meta">
+            <span class="meta-left">
+              <span class="meta-dot green"></span>
+              <span>Подключено</span>
+            </span>
+            <span>${b1.lastChecked}</span>
+          </div>
+          <div class="offline-actions">
+            <button type="button" class="btn-primary full" id="b1-reset-btn">
+              <span>Открыть систему</span>
+            </button>
+          </div>
+        `;
+        footer.textContent = 'Переход к входу или рабочей панели произойдёт автоматически';
+      }
+
+      const retryBtn = document.getElementById('b1-retry-btn');
+      if (retryBtn) {
+        retryBtn.onclick = () => triggerB1Check();
+      }
+      const pauseBtn = document.getElementById('b1-pause-btn');
+      if (pauseBtn) {
+        pauseBtn.onclick = () => {
+          b1.autoPaused = !b1.autoPaused;
+          renderBoard1();
+        };
+      }
+      const resetBtn = document.getElementById('b1-reset-btn');
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          b1.mode = 'server-down';
+          b1.countdown = 15;
+          syncB1Buttons();
+          renderBoard1();
+        };
+      }
+    }
+
+    function syncB1Buttons() {
+      document.querySelectorAll('[data-b1-mode]').forEach(btn => {
+        btn.classList.remove('active', 'active-danger', 'active-green');
+        if (btn.dataset.b1Mode === b1.mode) {
+          btn.classList.add(b1.mode === 'restored' ? 'active-green' : (b1.mode === 'server-down' ? 'active-danger' : 'active'));
+        }
+      });
+    }
+
+    function triggerB1Check() {
+      const prev = b1.mode === 'no-internet' ? 'no-internet' : 'server-down';
+      b1.mode = 'checking';
+      b1.lastChecked = formatNow();
+      syncB1Buttons();
+      renderBoard1();
+      setTimeout(() => {
+        b1.mode = prev;
+        b1.countdown = 15;
+        b1.lastChecked = formatNow();
+        syncB1Buttons();
+        renderBoard1();
+      }, 1100);
+    }
+
+    setInterval(() => {
+      if (b1.mode === 'server-down' && !b1.autoPaused) {
+        b1.countdown -= 1;
+        if (b1.countdown <= 0) {
+          triggerB1Check();
+        } else {
+          renderBoard1();
+        }
+      }
+    }, 1000);
+
+    document.querySelectorAll('[data-b1-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        b1.mode = btn.dataset.b1Mode;
+        b1.countdown = 15;
+        b1.lastChecked = formatNow();
+        syncB1Buttons();
+        renderBoard1();
+      });
+    });
+
+    /* =========================================================================
+       SHARED TOAST HELPER
+       ========================================================================= */
+    function pushToast(containerId, { tone = 'danger', title, message, retryLabel = null, onRetry = null, autoHideMs = 0 }) {
+      const stack = document.getElementById(containerId);
+      if (!stack) return;
+      // Keep max 3 toasts
+      while (stack.children.length >= 3) {
+        stack.removeChild(stack.firstChild);
+      }
+      const el = document.createElement('div');
+      el.className = `toast is-${tone}`;
+      const ico = tone === 'green' ? ICONS.toastCheck : (tone === 'amber' ? ICONS.toastClock : ICONS.toastOff);
+      el.innerHTML = `
+        <span class="toast-ico">${ico}</span>
+        <div class="toast-body">
+          <div class="toast-title">${title}</div>
+          <div class="toast-msg">${message}</div>
+          ${retryLabel ? `<div class="toast-actions"><button type="button" class="toast-btn">${retryLabel}</button></div>` : ''}
+        </div>
+        <button type="button" class="toast-close" aria-label="Закрыть">✕</button>
+      `;
+      const remove = () => { if (el.parentNode) el.parentNode.removeChild(el); };
+      el.querySelector('.toast-close').onclick = remove;
+      if (retryLabel) {
+        el.querySelector('.toast-btn').onclick = () => {
+          remove();
+          if (onRetry) onRetry();
+        };
+      }
+      stack.appendChild(el);
+      if (autoHideMs > 0) {
+        setTimeout(remove, autoHideMs);
+      }
+    }
+
+    /* =========================================================================
+       BOARD 2: IN-APP DASHBOARD
+       ========================================================================= */
+    const b2 = { mode: 'offline', light: false };
+
+    function renderBoard2() {
+      const frame = document.getElementById('b2-frame');
+      frame.classList.toggle('is-light', b2.light);
+      document.getElementById('b2-logo-slot').innerHTML = logoMarkup(20, !b2.light);
+
+      const pill = document.getElementById('b2-conn-pill');
+      const dot = document.getElementById('b2-conn-dot');
+      const lbl = document.getElementById('b2-conn-label');
+      const banner = document.getElementById('b2-banner');
+      const bTitle = document.getElementById('b2-banner-title');
+      const bSub = document.getElementById('b2-banner-sub');
+      const mapDot = document.getElementById('b2-map-dot');
+      const mapTxt = document.getElementById('b2-map-chip-text');
+
+      pill.className = 'conn-pill';
+      dot.className = 'meta-dot';
+      mapDot.className = 'meta-dot';
+      banner.classList.remove('hidden', 'is-amber');
+
+      if (b2.mode === 'offline') {
+        pill.classList.add('offline');
+        dot.classList.add('danger');
+        lbl.textContent = 'Нет связи';
+        bTitle.textContent = 'Нет связи с сервером.';
+        bSub.textContent = 'Показаны последние данные на 01:28. Изменения временно недоступны.';
+        mapDot.classList.add('danger');
+        mapTxt.textContent = 'Данные не обновляются · последнее обновление в 01:28';
+      } else if (b2.mode === 'no-net') {
+        pill.classList.add('no-net');
+        dot.classList.add('amber');
+        lbl.textContent = 'Нет сети';
+        banner.classList.add('is-amber');
+        bTitle.textContent = 'Нет подключения к интернету.';
+        bSub.textContent = 'Работаете с последними загруженными данными. Подключимся автоматически.';
+        mapDot.classList.add('amber');
+        mapTxt.textContent = 'Офлайн-режим просмотра · данные на 01:28';
+      } else {
+        pill.classList.add('online');
+        dot.classList.add('green');
+        lbl.textContent = 'В сети';
+        banner.classList.add('hidden');
+        mapDot.classList.add('green');
+        mapTxt.textContent = 'Данные актуальны · обновлено только что';
+      }
+
+      document.querySelectorAll('[data-b2-mode]').forEach(btn => {
+        btn.classList.remove('active', 'active-danger', 'active-green');
+        if (btn.dataset.b2Mode === b2.mode) {
+          btn.classList.add(b2.mode === 'online' ? 'active-green' : (b2.mode === 'offline' ? 'active-danger' : 'active'));
+        }
+      });
+      document.getElementById('b2-theme-toggle').classList.toggle('on', b2.light);
+    }
+
+    function runDashAction(actionName) {
+      if (b2.mode === 'online') {
+        pushToast('b2-toasts', {
+          tone: 'green',
+          title: 'Выполнено',
+          message: `${actionName} — сохранено.`,
+          autoHideMs: 3200
+        });
+      } else {
+        pushToast('b2-toasts', {
+          tone: 'danger',
+          title: 'Нет связи с сервером',
+          message: `Не удалось выполнить «${actionName}». Попробуйте снова чуть позже.`,
+          retryLabel: 'Повторить',
+          onRetry: () => runDashAction(actionName)
+        });
+      }
+    }
+
+    document.querySelectorAll('[data-b2-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const wasOffline = b2.mode !== 'online';
+        b2.mode = btn.dataset.b2Mode;
+        renderBoard2();
+        if (wasOffline && b2.mode === 'online') {
+          pushToast('b2-toasts', {
+            tone: 'green',
+            title: 'Связь восстановлена',
+            message: 'Данные мониторинга обновлены.',
+            autoHideMs: 4000
+          });
+        }
+      });
+    });
+
+    document.getElementById('b2-banner-retry').addEventListener('click', () => {
+      pushToast('b2-toasts', {
+        tone: 'danger',
+        title: 'Сервер всё ещё не отвечает',
+        message: 'Попробуем подключиться автоматически через несколько секунд.',
+        autoHideMs: 3500
+      });
+    });
+
+    document.getElementById('b2-sim-action').addEventListener('click', () => {
+      runDashAction('Подтвердить вывоз (пр. Абая, 44)');
+    });
+
+    document.getElementById('b2-sim-timeout').addEventListener('click', () => {
+      pushToast('b2-toasts', {
+        tone: 'amber',
+        title: 'Сервер отвечает слишком долго',
+        message: 'Не удалось обновить список контейнеров. Повторите попытку.',
+        retryLabel: 'Повторить',
+        onRetry: () => runDashAction('Обновить список контейнеров')
+      });
+    });
+
+    document.querySelectorAll('[data-dash-action]').forEach(btn => {
+      btn.addEventListener('click', () => runDashAction(btn.dataset.dashAction));
+    });
+
+    document.getElementById('b2-theme-toggle').addEventListener('click', () => {
+      b2.light = !b2.light;
+      renderBoard2();
+    });
+
+    /* =========================================================================
+       BOARD 3: LOGIN OFFLINE TOAST
+       ========================================================================= */
+    function renderBoard3() {
+      document.getElementById('b3-logo-slot').innerHTML = logoMarkup(24, true);
+      document.getElementById('b3-truck-slot').innerHTML = truckMarkup({ state: 'offline', dim: 0.65 });
+    }
+
+    function triggerLoginOffline() {
+      pushToast('b3-toasts', {
+        tone: 'danger',
+        title: 'Нет связи с сервером',
+        message: 'Не удалось выполнить вход. Введённые данные сохранены — попробуйте снова чуть позже.',
+        retryLabel: 'Повторить вход',
+        onRetry: triggerLoginOffline
+      });
+    }
+
+    document.getElementById('b3-form').addEventListener('submit', e => {
+      e.preventDefault();
+      triggerLoginOffline();
+    });
+    document.getElementById('b3-trigger-fail').addEventListener('click', triggerLoginOffline);
+    document.getElementById('b3-trigger-ok').addEventListener('click', () => {
+      pushToast('b3-toasts', {
+        tone: 'green',
+        title: 'Связь восстановлена',
+        message: 'Теперь можно войти в систему.',
+        autoHideMs: 4000
+      });
+    });
+
+    /* =========================================================================
+       BOARD 4: CATALOG THEME
+       ========================================================================= */
+    let b4Light = false;
+    document.getElementById('b4-theme-toggle').addEventListener('click', () => {
+      b4Light = !b4Light;
+      document.getElementById('b4-frame').classList.toggle('is-light', b4Light);
+      document.getElementById('b4-theme-toggle').classList.toggle('on', b4Light);
+    });
+
+    /* Initial render */
+    syncB1Buttons();
+    renderBoard1();
+    renderBoard2();
+    renderBoard3();
+
+    // Seed initial toasts on Boards 2 & 3 so they are immediately visible without clicking
+    pushToast('b2-toasts', {
+      tone: 'danger',
+      title: 'Нет связи с сервером',
+      message: 'Не удалось выполнить «Подтвердить вывоз (пр. Абая, 44)». Попробуйте снова чуть позже.',
+      retryLabel: 'Повторить',
+      onRetry: () => runDashAction('Подтвердить вывоз (пр. Абая, 44)')
+    });
+    triggerLoginOffline();
+  </script>
+</body>
+</html>

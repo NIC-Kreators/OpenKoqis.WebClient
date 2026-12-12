@@ -720,52 +720,6 @@
       color: var(--dark-muted);
     }
 
-    /* Light Theme (Apple-clean) */
-    .frame.is-light {
-      background: #F5F6F4;
-      color: #111612;
-    }
-    .frame.is-light .truck-wrap { display: none; }
-    .frame.is-light .login-card {
-      background: #FFFFFF;
-      border-color: rgba(17, 22, 18, 0.08);
-      box-shadow: 0 1px 2px rgba(17, 22, 18, 0.04), 0 16px 36px rgba(17, 22, 18, 0.06);
-    }
-    .frame.is-light .login-sub,
-    .frame.is-light .af-label,
-    .frame.is-light .af-hint { color: #6E7770; }
-    .frame.is-light .af-input {
-      background: #FFFFFF;
-      border-color: #C7CEC8;
-      color: #111612;
-    }
-    .frame.is-light .af-input:hover:not(:disabled):not(:focus) { border-color: #8E9890; }
-    .frame.is-light .af-input:focus,
-    .frame.is-light .af-input.is-focused {
-      border-color: #2A8C1E;
-      box-shadow: 0 0 0 1px #2A8C1E;
-    }
-    .frame.is-light .af-eye { color: #6E7770; }
-    .frame.is-light .af-eye:hover { color: #111612; }
-    .frame.is-light .btn-oauth {
-      background: #FFFFFF;
-      border-color: #D2D8D3;
-      color: #111612;
-    }
-    .frame.is-light .btn-oauth:hover {
-      background: #F5F7F5;
-      border-color: #9DA69F;
-    }
-    .frame.is-light .btn-secondary {
-      border-color: #CFD6D0;
-      color: #111612;
-    }
-    .frame.is-light .btn-secondary:hover { background: #F2F4F2; }
-    .frame.is-light .divider { color: #7C857E; }
-    .frame.is-light .divider::before,
-    .frame.is-light .divider::after { background: #E4E8E5; }
-    .frame.is-light .link-accent { color: #227818; }
-
     /* Anti-Password Shaming & Invite Setup */
     .rec-pill {
       font-size: 10.5px;
@@ -789,8 +743,6 @@
       transition: color 0.15s ease;
     }
     .shame-link:hover { color: #FF8A7E; }
-    .frame.is-light .shame-link { color: #7C857E; }
-    .frame.is-light .shame-link:hover { color: #B91C1C; }
 
     .shame-alert {
       padding: 12px 14px;
@@ -800,11 +752,6 @@
       color: #FCD34D;
       font-size: 12.5px;
       line-height: 1.45;
-    }
-    .frame.is-light .shame-alert {
-      background: #FFFBEB;
-      border-color: #FCD34D;
-      color: #92400E;
     }
 
     .auth-modal-backdrop {
@@ -832,11 +779,6 @@
       gap: 16px;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
-    .frame.is-light .auth-modal-box {
-      background: #FFFFFF;
-      color: #111612;
-      border-color: #F59E0B;
-    }
     .auth-modal-title {
       margin: 0;
       font-family: var(--font-brand);
@@ -853,7 +795,6 @@
       flex-direction: column;
       gap: 5px;
     }
-    .frame.is-light .auth-modal-list { color: #3E4840; }
     .shame-check {
       display: flex;
       align-items: center;
@@ -1341,8 +1282,6 @@
           <button type="button" class="toggle-chip" data-auth-toggle="google"><span class="dot"></span>Google</button>
           <button type="button" class="toggle-chip" data-auth-toggle="apple"><span class="dot"></span>Apple</button>
           <button type="button" class="toggle-chip" data-auth-toggle="corpSso"><span class="dot"></span>Корп. SSO</button>
-          <span style="flex:1"></span>
-          <button type="button" class="toggle-chip" id="login-theme-toggle"><span class="dot"></span>Светлая тема</button>
         </div>
       </div>
 
@@ -1698,7 +1637,6 @@
       google: false,
       apple: false,
       corpSso: false,
-      light: false,
       passwordUnlocked: false
     };
 
@@ -1711,9 +1649,6 @@
     };
 
     function renderLoginCard() {
-      const frame = document.getElementById('login-frame');
-      frame.classList.toggle('is-light', authState.light);
-
       const root = document.getElementById('login-card-root');
       const hasOAuth = authState.google || authState.apple || authState.corpSso;
       const passwordIsOnly = authState.password && !authState.passkeys && !authState.emailCode && !hasOAuth;
@@ -1730,7 +1665,7 @@
 
       let html = `
         <div class="login-header">
-          ${logoMarkup(24, !authState.light)}
+          ${logoMarkup(24, true)}
           <h1 class="login-title">Вход</h1>
           ${subtitle ? `<p class="login-sub">${subtitle}</p>` : ''}
         </div>
@@ -2222,7 +2157,6 @@
       document.querySelectorAll('[data-auth-toggle]').forEach(btn => {
         btn.classList.toggle('on', !!authState[btn.dataset.authToggle]);
       });
-      document.getElementById('login-theme-toggle').classList.toggle('on', authState.light);
       document.querySelectorAll('[data-preset]').forEach(btn => {
         const p = PRESETS[btn.dataset.preset];
         btn.classList.toggle('active', Object.keys(p).every(k => p[k] === authState[k]));
@@ -2245,12 +2179,6 @@
         syncToolbar();
         renderLoginCard();
       });
-    });
-
-    document.getElementById('login-theme-toggle').addEventListener('click', () => {
-      authState.light = !authState.light;
-      syncToolbar();
-      renderLoginCard();
     });
 
     /* Password eye buttons */
