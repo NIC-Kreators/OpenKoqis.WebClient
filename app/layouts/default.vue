@@ -555,7 +555,7 @@ onUnmounted(() => {
 
   /* Glassmorphism Tokens (Light) */
   --glass-topbar: rgba(236, 238, 243, 0.72);
-  --glass-pop-bg: rgba(255, 255, 255, 0.78);
+  --glass-pop-bg: rgba(255, 255, 255, 0.68);
   --glass-pop-border: rgba(255, 255, 255, 0.82);
   --glass-pop-shadow:
     0 16px 40px rgba(15, 23, 42, 0.12),
@@ -618,8 +618,8 @@ onUnmounted(() => {
   --glass-topbar: rgba(5, 7, 6, 0.72);
   --glass-pop-bg: linear-gradient(
     180deg,
-    rgba(26, 31, 28, 0.74) 0%,
-    rgba(14, 18, 16, 0.68) 100%
+    rgba(26, 31, 28, 0.58) 0%,
+    rgba(14, 18, 16, 0.52) 100%
   );
   --glass-pop-border: rgba(255, 255, 255, 0.13);
   --glass-pop-shadow:
@@ -887,9 +887,6 @@ onUnmounted(() => {
 
 .topbar {
   height: 56px;
-  background: var(--glass-topbar);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
   padding: 0 28px 0 8px;
   display: flex;
   align-items: center;
@@ -898,6 +895,19 @@ onUnmounted(() => {
   position: sticky;
   top: 0;
   z-index: 15;
+}
+
+/* Keep backdrop-filter on a sibling pseudo-element so it doesn't create a Backdrop Root
+   that blocks dropdowns/popovers from blurring content in .workspace below. */
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--glass-topbar);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  pointer-events: none;
 }
 
 .topbar-left {
@@ -988,8 +998,8 @@ onUnmounted(() => {
   border: 1px solid var(--glass-pop-border);
   border-radius: 14px;
   box-shadow: var(--glass-pop-shadow);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
-  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
   z-index: 65;
   display: none;
   overflow: hidden;
@@ -1159,8 +1169,8 @@ onUnmounted(() => {
   border: 1px solid var(--glass-pop-border);
   border-radius: 12px;
   box-shadow: var(--glass-pop-shadow);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
-  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
   padding: 5px;
   z-index: 60;
   display: none;
@@ -1255,8 +1265,8 @@ onUnmounted(() => {
   border: 1px solid var(--glass-pop-border);
   border-radius: 14px;
   box-shadow: var(--glass-pop-shadow);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
-  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
   padding: 6px;
   z-index: 60;
   display: none;
