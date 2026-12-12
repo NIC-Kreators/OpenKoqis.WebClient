@@ -104,6 +104,10 @@ export interface HttpApiOptions {
   baseUrl: string
   /** Optional token provider for non-browser/native clients; browser clients rely on HttpOnly session cookies. */
   getAccessToken?: () => string | null
+  /** Returns the active BCP 47 locale code (e.g. 'ru', 'en', 'kk') sent in Accept-Language. */
+  getLocale?: () => string | null | undefined
+  /** Optional translator for client-generated network/timeout fallback messages. */
+  translate?: (key: string) => string
   /** Optional timeout in milliseconds for HTTP requests (default 12000). */
   timeoutMs?: number
   /** Called whenever any HTTP request receives a response from the server. */
@@ -122,6 +126,8 @@ export interface HttpApiOptions {
 export class HttpOpenKoqisApi implements IOpenKoqisApi {
   private readonly baseUrl: string
   private readonly getAccessToken?: () => string | null
+  private readonly getLocale?: () => string | null | undefined
+  private readonly translate?: (key: string) => string
   private readonly timeoutMs: number
   private readonly onOnline?: () => void
   private readonly onOffline?: (reason: 'server-down' | 'no-internet', isTimeout: boolean) => void
@@ -129,6 +135,8 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
   constructor(options: HttpApiOptions) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, '')
     this.getAccessToken = options.getAccessToken
+    this.getLocale = options.getLocale
+    this.translate = options.translate
     this.timeoutMs = options.timeoutMs ?? 12000
     this.onOnline = options.onOnline
     this.onOffline = options.onOffline
@@ -144,6 +152,10 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
     } = {}
   ): Promise<T> {
     const headers: Record<string, string> = {}
+    const locale = this.getLocale?.()
+    if (locale) {
+      headers['Accept-Language'] = locale
+    }
     if (import.meta.dev) {
       headers['ngrok-skip-browser-warning'] = 'true'
     }
@@ -215,13 +227,13 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
           : undefined
       const message = networkFailure
         ? timedOut
-          ? 'Сервер отвечает слишком долго.'
-          : 'Нет связи с сервером.'
+          ? (this.translate?.('errors.timeout') ?? 'Сервер отвечает слишком долго.')
+          : (this.translate?.('errors.offline') ?? 'Нет связи с сервером.')
         : problem?.detail ||
           problem?.title ||
           (typeof fetchErr.data === 'string' && fetchErr.data.trim() ? fetchErr.data : null) ||
           fetchErr.message ||
-          'Ошибка при обращении к серверу.'
+          (this.translate?.('errors.requestFailed') ?? 'Ошибка при обращении к серверу.')
 
       throw new ApiError(message, problem, status, {
         isNetworkError: networkFailure,

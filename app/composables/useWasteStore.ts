@@ -21,6 +21,16 @@ const lastError = ref<string | null>(null)
 
 export function useWasteStore() {
   const api = useApi()
+  const tr = (key: string, params?: Record<string, unknown>): string => {
+    try {
+      const i18n = useNuxtApp().$i18n as {
+        t?: (k: string, p?: Record<string, unknown>) => string
+      } | undefined
+      return i18n?.t ? i18n.t(key, params) : key
+    } catch {
+      return key
+    }
+  }
 
   const totalContainers = computed(() => summary.value?.totalBins ?? containers.value.length)
   const criticalCount = computed(
@@ -57,10 +67,10 @@ export function useWasteStore() {
       summary.value = summaryRes
       forecastOverview.value = forecastRes
     } catch (err: unknown) {
-      lastError.value = err instanceof Error ? err.message : 'Не удалось загрузить данные с сервера.'
+      lastError.value = err instanceof Error ? err.message : tr('waste.loadFailed')
       if (!options?.silentErrorToast && isNetworkError(err)) {
         useToast().showNetworkError(err, {
-          actionLabel: 'Обновить данные',
+          actionLabel: tr('waste.refreshData'),
           onRetry: () => loadDashboardData()
         })
       }
@@ -92,7 +102,7 @@ export function useWasteStore() {
     } catch (err: unknown) {
       if (isNetworkError(err)) {
         useToast().showNetworkError(err, {
-          actionLabel: `Обновить статус (${target.address})`,
+          actionLabel: tr('waste.updateStatusAction', { address: target.address }),
           onRetry: () => toggleContainerStatus(binId)
         })
         return
@@ -103,7 +113,9 @@ export function useWasteStore() {
 
   const confirmPickup = async (binId: string, notes?: string) => {
     const target = containers.value.find(c => c.id === binId)
-    const label = target ? `Подтвердить вывоз (${target.address})` : 'Подтвердить вывоз'
+    const label = target
+      ? tr('waste.confirmPickupAction', { address: target.address })
+      : tr('waste.confirmPickupGeneric')
     try {
       await api.pickups.confirmPickup({ binId, notes })
       await refreshOperationalState()
@@ -121,7 +133,9 @@ export function useWasteStore() {
 
   const resolveAlert = async (alertId: string) => {
     const target = alerts.value.find(a => a.id === alertId)
-    const label = target ? `Закрыть тревогу (${target.address})` : 'Закрыть тревогу'
+    const label = target
+      ? tr('waste.resolveAlertAction', { address: target.address })
+      : tr('waste.resolveAlertGeneric')
     try {
       await api.alerts.resolve(alertId)
       alerts.value = alerts.value.filter(a => a.id !== alertId)
@@ -144,7 +158,9 @@ export function useWasteStore() {
 
   const toggleManualDetour = async (binId: string) => {
     const target = containers.value.find(c => c.id === binId)
-    const label = target ? `Изменить маршрут (${target.address})` : 'Изменить маршрут'
+    const label = target
+      ? tr('waste.updateRouteAction', { address: target.address })
+      : tr('waste.updateRouteGeneric')
     try {
       if (isManualDetour(binId)) {
         currentRoute.value = await api.routes.removeDetour(binId)

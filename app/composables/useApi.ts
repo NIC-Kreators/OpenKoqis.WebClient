@@ -20,6 +20,22 @@ export function useApi(): IOpenKoqisApi {
   } else {
     apiInstance = new HttpOpenKoqisApi({
       baseUrl: String(config.public.apiBaseUrl),
+      getLocale: () => {
+        try {
+          const i18n = useNuxtApp().$i18n as { locale?: { value?: string } } | undefined
+          return i18n?.locale?.value || 'ru'
+        } catch {
+          return 'ru'
+        }
+      },
+      translate: (key: string) => {
+        try {
+          const i18n = useNuxtApp().$i18n as { t?: (k: string) => string } | undefined
+          return i18n?.t ? i18n.t(key) : key
+        } catch {
+          return key
+        }
+      },
       onOnline: () => {
         if (import.meta.client) {
           useConnectivity().markOnline()

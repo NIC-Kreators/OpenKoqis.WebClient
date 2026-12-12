@@ -5,6 +5,7 @@
     <div class="offline-layout">
       <header class="offline-header">
         <OpenKoqisLogo :dark="true" :size="24" />
+        <LanguageSwitcher variant="floating" />
       </header>
 
       <main class="offline-main" role="alert" aria-live="polite">
@@ -32,7 +33,7 @@
               class="bsod-link"
               @click="autoPaused = !autoPaused"
             >
-              {{ autoPaused ? 'Возобновить' : 'Пауза' }}
+              {{ autoPaused ? t('offline.resume') : t('offline.pause') }}
             </button>
           </template>
         </div>
@@ -44,7 +45,7 @@
             class="btn-retry"
             @click="finishRecovery"
           >
-            <span>Открыть систему</span>
+            <span>{{ t('offline.openSystem') }}</span>
           </button>
           <button
             v-else-if="viewState === 'checking'"
@@ -53,7 +54,7 @@
             disabled
           >
             <Loader2 :size="16" class="spin" />
-            <span>Проверяем…</span>
+            <span>{{ t('offline.checkingBtn') }}</span>
           </button>
           <button
             v-else
@@ -62,13 +63,13 @@
             @click="retryNow"
           >
             <RefreshCw :size="16" />
-            <span>{{ viewState === 'no-internet' ? 'Проверить снова' : 'Повторить сейчас' }}</span>
+            <span>{{ viewState === 'no-internet' ? t('offline.checkAgain') : t('offline.retryNow') }}</span>
           </button>
         </div>
 
         <div class="bsod-meta">
           <p v-if="lastCheckedAt" class="bsod-meta-line tabular-nums">
-            Последняя проверка: {{ lastCheckedAt }}
+            {{ t('offline.lastChecked', { time: lastCheckedAt }) }}
           </p>
           <p class="bsod-meta-line">
             {{ helperNote }}
@@ -88,6 +89,7 @@ import { useConnectivity } from '~/composables/useConnectivity'
 
 const RETRY_INTERVALS = [10, 15, 20, 30]
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { loadAuthState, restoreSession, isAuthenticated, currentUser, needsCredentialSetup } = useAuth()
@@ -122,49 +124,49 @@ const faceGlyph = computed(() => {
 const headingText = computed(() => {
   switch (viewState.value) {
     case 'restored':
-      return 'Связь восстановлена.'
+      return t('offline.headingRestored')
     case 'checking':
-      return 'Проверяем соединение…'
+      return t('offline.headingChecking')
     case 'no-internet':
-      return 'Нет подключения к сети.'
+      return t('offline.headingNoInternet')
     default:
-      return 'Нет связи с сервером.'
+      return t('offline.headingServerDown')
   }
 })
 
 const descriptionText = computed(() => {
   switch (viewState.value) {
     case 'restored':
-      return 'Сервер снова отвечает. Сейчас автоматически откроем систему.'
+      return t('offline.descRestored')
     case 'checking':
-      return 'Пытаемся подключиться к OpenKoqis. Это займёт пару секунд.'
+      return t('offline.descChecking')
     case 'no-internet':
-      return 'Похоже, устройство не подключено к интернету. Как только сеть появится, OpenKoqis подключится сам.'
+      return t('offline.descNoInternet')
     default:
-      return 'Не удалось подключиться к OpenKoqis. Мы продолжим проверять соединение и откроем систему автоматически, как только сервер ответит.'
+      return t('offline.descServerDown')
   }
 })
 
 const progressText = computed(() => {
   switch (viewState.value) {
     case 'restored':
-      return 'Подключено · переходим…'
+      return t('offline.progressRestored')
     case 'checking':
-      return 'Отправляем запрос…'
+      return t('offline.progressChecking')
     case 'no-internet':
-      return 'Ожидаем подключение к сети'
+      return t('offline.progressNoInternet')
     default:
       return autoPaused.value
-        ? 'Автопроверка на паузе'
-        : `Повторная проверка через ${countdown.value} с`
+        ? t('offline.progressPaused')
+        : t('offline.progressCountdown', { seconds: countdown.value })
   }
 })
 
 const helperNote = computed(() => {
   if (viewState.value === 'no-internet') {
-    return 'Проверьте Wi-Fi или мобильную сеть на устройстве.'
+    return t('offline.helperNoInternet')
   }
-  return 'Если проблема сохраняется, обратитесь к администратору.'
+  return t('offline.helperServerDown')
 })
 
 const resolveNextPath = (isRootConfigured: boolean): string | null => {
@@ -281,6 +283,8 @@ onUnmounted(() => {
 .offline-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .offline-main {

@@ -23,7 +23,7 @@
       @click="handleRetry"
     >
       <RefreshCw :size="13" :class="{ spin: isRetrying }" />
-      <span>{{ isRetrying ? 'Проверка…' : 'Повторить' }}</span>
+      <span>{{ isRetrying ? t('offline.bannerChecking') : t('common.retry') }}</span>
     </button>
   </div>
 </template>
@@ -44,22 +44,23 @@ const props = withDefaults(
   }
 )
 
+const { t } = useI18n()
 const { status, isOffline, bootstrapOffline, lastSyncedAt } = useConnectivity()
 const isRetrying = ref(false)
 
 const visible = computed(() => isOffline.value && !bootstrapOffline.value)
 
 const bannerTitle = computed(() =>
-  status.value === 'no-internet' ? 'Нет подключения к интернету.' : 'Нет связи с сервером.'
+  status.value === 'no-internet' ? t('offline.bannerTitleNoInternet') : t('offline.bannerTitleServerDown')
 )
 
 const bannerSubtitle = computed(() => {
   const synced = lastSyncedAt.value
-    ? `Показаны последние данные на ${lastSyncedAt.value}. `
-    : 'Показаны последние загруженные данные. '
+    ? `${t('offline.bannerSyncedAt', { time: lastSyncedAt.value })} `
+    : `${t('offline.bannerSyncedFallback')} `
   return status.value === 'no-internet'
-    ? `${synced}Подключимся автоматически.`
-    : `${synced}Изменения временно недоступны.`
+    ? `${synced}${t('offline.bannerAutoReconnect')}`
+    : `${synced}${t('offline.bannerChangesUnavailable')}`
 })
 
 const handleRetry = async () => {

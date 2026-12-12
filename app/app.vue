@@ -12,7 +12,17 @@
 import { onMounted } from 'vue'
 import { useConnectivity } from '~/composables/useConnectivity'
 
+const { t, localeProperties } = useI18n()
 const { bootstrapOffline, initConnectivityListeners } = useConnectivity()
+
+useHead(() => ({
+  htmlAttrs: {
+    lang: localeProperties.value.language || 'ru-RU'
+  },
+  meta: [
+    { name: 'description', content: t('meta.description') }
+  ]
+}))
 
 onMounted(() => {
   initConnectivityListeners()

@@ -9,7 +9,7 @@
         type="text"
         inputmode="numeric"
         maxlength="1"
-        :aria-label="`Цифра ${index + 1}`"
+        :aria-label="t('common.otpDigit', { index: index + 1 })"
         class="otp-box"
         :class="{ 'is-filled': !!digits[index] }"
         @input="onInput(index, $event)"
@@ -41,6 +41,7 @@ const emit = defineEmits<{
   (e: 'complete', val: string): void
 }>()
 
+const { t } = useI18n()
 const digits = ref<string[]>(Array(props.length).fill(''))
 const inputRefs = ref<HTMLInputElement[]>([])
 

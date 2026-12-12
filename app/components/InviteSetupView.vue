@@ -2,14 +2,18 @@
   <div class="invite-page">
     <TruckBackdrop mode="front" :dim="0.62" />
 
+    <div class="floating-lang">
+      <LanguageSwitcher variant="floating" />
+    </div>
+
     <main class="invite-main">
       <!-- STAGE 1: ACTIVATING / MANUAL CODE ENTRY -->
       <form v-if="stage === 'code'" class="invite-card" @submit.prevent="handleAcceptInvite">
         <div class="invite-header">
           <OpenKoqisLogo :dark="true" :size="24" />
-          <h1 class="invite-title">Активация приглашения</h1>
+          <h1 class="invite-title">{{ t('invite.title') }}</h1>
           <p class="invite-sub">
-            Введите 6-значный код, который вам передал администратор.
+            {{ t('invite.subtitle') }}
           </p>
         </div>
 
@@ -19,14 +23,14 @@
           <AppInput
             v-if="!hasUrlFlowId"
             v-model="flowIdInput"
-            label="Идентификатор приглашения"
+            :label="t('invite.flowIdLabel')"
             autocomplete="off"
             :dark="true"
             required
           />
           <AppInput
             v-model="codeInput"
-            label="Код приглашения"
+            :label="t('invite.codeLabel')"
             autocomplete="off"
             inputmode="numeric"
             :dark="true"
@@ -37,19 +41,19 @@
             class="btn-primary full"
             :disabled="isLoading || !flowIdInput.trim() || !codeInput.trim()"
           >
-            <span>{{ isLoading ? 'Проверяем…' : 'Продолжить' }}</span>
+            <span>{{ isLoading ? t('invite.checking') : t('common.continue') }}</span>
           </button>
         </div>
 
-        <NuxtLink to="/login" class="back-login-link">Вернуться ко входу</NuxtLink>
+        <NuxtLink to="/login" class="back-login-link">{{ t('invite.backToLogin') }}</NuxtLink>
       </form>
 
       <!-- STAGE 2: AUTO-ACTIVATING SPINNER -->
       <div v-else-if="stage === 'activating'" class="invite-card">
         <div class="invite-header">
           <OpenKoqisLogo :dark="true" :size="24" />
-          <h1 class="invite-title">Проверяем приглашение…</h1>
-          <p class="invite-sub">Подождите секунду, активируем ваш аккаунт.</p>
+          <h1 class="invite-title">{{ t('invite.activatingTitle') }}</h1>
+          <p class="invite-sub">{{ t('invite.activatingSub') }}</p>
         </div>
       </div>
 
@@ -57,12 +61,11 @@
       <div v-else class="invite-card">
         <div class="invite-header">
           <OpenKoqisLogo :dark="true" :size="24" />
-          <h1 class="invite-title">Добро пожаловать!</h1>
+          <h1 class="invite-title">{{ t('invite.welcomeTitle') }}</h1>
           <p class="invite-sub">
-            Приглашение для
-            <strong>{{ currentUser?.fullName || 'сотрудника' }}</strong>
-            <span v-if="currentUser?.login"> (@{{ currentUser.login }})</span>
-            принято. Выберите способ входа.
+            {{ t('invite.welcomeSubPrefix') }}
+            <strong>{{ currentUser?.fullName || t('invite.welcomeSubFallbackName') }}</strong>
+            <span v-if="currentUser?.login"> (@{{ currentUser.login }})</span>{{ t('invite.welcomeSubSuffix') }}
           </p>
         </div>
 
@@ -77,14 +80,14 @@
             @click="handleRegisterPasskey"
           >
             <KeyRound :size="18" />
-            <span>{{ isLoading ? 'Настраиваем…' : 'Настроить Passkey' }}</span>
+            <span>{{ isLoading ? t('invite.configuring') : t('setup.setupPasskey') }}</span>
           </button>
-          <p class="rec-caption">Рекомендуется · Touch ID, Face ID или ключ</p>
+          <p class="rec-caption">{{ t('login.passkeyRecommended') }}</p>
         </div>
 
         <!-- 2. OIDC Providers -->
         <template v-if="authMethods.oidcProviders.length > 0">
-          <div v-if="authMethods.passkey" class="divider">или привязать внешний аккаунт</div>
+          <div v-if="authMethods.passkey" class="divider">{{ t('setup.orLinkExternal') }}</div>
           <div class="auth-group">
             <button
               v-for="provider in authMethods.oidcProviders"
@@ -95,7 +98,7 @@
               @click="handleLinkOidc(provider.id)"
             >
               <OidcProviderIcon :provider-id="provider.id" :dark="true" />
-              <span>Привязать {{ provider.label }}</span>
+              <span>{{ t('setup.linkProvider', { provider: provider.label }) }}</span>
             </button>
           </div>
         </template>
@@ -103,11 +106,11 @@
         <!-- 3. Password (behind anti-password modal unless sole method) -->
         <template v-if="authMethods.password">
           <template v-if="passwordUnlocked || !authMethods.passkey">
-            <div v-if="authMethods.passkey || authMethods.oidcProviders.length > 0" class="divider">или пароль</div>
+            <div v-if="authMethods.passkey || authMethods.oidcProviders.length > 0" class="divider">{{ t('setup.orPassword') }}</div>
             <PasswordSetupForm
-              :warning-text="authMethods.passkey ? '⚠️ Вы выбрали пароль. Вы сможете заменить его на Passkey и удалить пароль позже в профиле.' : ''"
-              submit-label="Сохранить пароль и войти"
-              loading-label="Сохраняем…"
+              :warning-text="authMethods.passkey ? t('invite.passwordWarning') : ''"
+              :submit-label="t('invite.savePasswordAndSignIn')"
+              :loading-label="t('setup.saving')"
               :submit-variant="authMethods.passkey ? 'secondary' : 'primary'"
               :loading="isLoading"
               :dark="true"
@@ -122,7 +125,7 @@
             :disabled="isLoading"
             @click="showPasswordModal = true"
           >
-            Задать пароль (не рекомендуется)
+            {{ t('setup.setPasswordNotRecommended') }}
           </button>
         </template>
       </div>
@@ -130,14 +133,14 @@
 
     <PasswordWarningModal
       :open="showPasswordModal"
-      title="⚠️ Зачем пароль в 2026 году?"
+      :title="t('invite.passwordModal.title')"
       :bullets="[
-        'Passkey настраивается одним касанием Touch ID / Face ID.',
-        'Пароль придётся запоминать, а ещё его могут украсть злоумышленники.'
+        t('invite.passwordModal.bullet1'),
+        t('invite.passwordModal.bullet2')
       ]"
-      checkbox-label="Я понимаю, что пароль менее безопасен, чем Passkey"
-      primary-label="Настроить Passkey (Рекомендуется)"
-      proceed-label="Всё равно задать пароль"
+      :checkbox-label="t('invite.passwordModal.checkbox')"
+      :primary-label="t('invite.passwordModal.primary')"
+      :proceed-label="t('invite.passwordModal.proceed')"
       :dark="true"
       @close="showPasswordModal = false"
       @use-passkey="onModalUsePasskey"
@@ -156,6 +159,7 @@ const props = defineProps<{
   initialFlowId?: string
 }>()
 
+const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const {
@@ -191,7 +195,7 @@ const redeemInvite = async () => {
     stage.value = 'credentials'
   } catch (err: unknown) {
     errorMessage.value =
-      err instanceof Error ? err.message : 'Не удалось активировать приглашение. Проверьте код.'
+      err instanceof Error ? err.message : t('invite.errors.redeemFailed')
     stage.value = 'code'
   } finally {
     isLoading.value = false
@@ -220,7 +224,7 @@ const handleRegisterPasskey = async () => {
     await registerPasskey()
     await router.replace('/dashboard')
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось настроить Passkey.'
+    errorMessage.value = err instanceof Error ? err.message : t('setup.errors.passkeyFailed')
   } finally {
     isLoading.value = false
   }
@@ -233,7 +237,7 @@ const handleSetPassword = async (password: string) => {
     await setPassword(password)
     await router.replace('/dashboard')
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось сохранить пароль.'
+    errorMessage.value = err instanceof Error ? err.message : t('setup.errors.passwordFailed')
   } finally {
     isLoading.value = false
   }
@@ -248,7 +252,7 @@ const handleLinkOidc = async (providerId: string) => {
       await router.replace('/dashboard')
     }
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось привязать внешний аккаунт.'
+    errorMessage.value = err instanceof Error ? err.message : t('setup.errors.oidcFailed')
     isLoading.value = false
   }
 }
@@ -276,6 +280,13 @@ const onModalProceedPassword = () => {
   color: #F2F5F1;
   font-family: var(--font-sans);
   overflow: hidden;
+}
+
+.floating-lang {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 20;
 }
 
 .invite-main {

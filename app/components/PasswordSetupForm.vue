@@ -8,7 +8,7 @@
       <AppInput
         v-model="password"
         type="password"
-        label="Новый пароль"
+        :label="t('password.newPassword')"
         autocomplete="new-password"
         :dark="dark"
         required
@@ -28,16 +28,16 @@
 
       <ul class="pw-rules">
         <li class="pw-rule" :class="{ met: checks.len }">
-          {{ checks.len ? '✓' : '○' }} Минимум 8 символов
+          {{ checks.len ? '✓' : '○' }} {{ t('password.ruleLength') }}
         </li>
         <li class="pw-rule" :class="{ met: checks.case }">
-          {{ checks.case ? '✓' : '○' }} Заглавная и строчная
+          {{ checks.case ? '✓' : '○' }} {{ t('password.ruleCase') }}
         </li>
         <li class="pw-rule" :class="{ met: checks.num }">
-          {{ checks.num ? '✓' : '○' }} Хотя бы 1 цифра
+          {{ checks.num ? '✓' : '○' }} {{ t('password.ruleNumber') }}
         </li>
         <li class="pw-rule" :class="{ met: checks.sym }">
-          {{ checks.sym ? '✓' : '○' }} Спецсимвол (!@#$)
+          {{ checks.sym ? '✓' : '○' }} {{ t('password.ruleSymbol') }}
         </li>
       </ul>
     </div>
@@ -46,13 +46,13 @@
       <AppInput
         v-model="confirmPassword"
         type="password"
-        label="Повторите пароль"
+        :label="t('password.confirmPassword')"
         autocomplete="new-password"
         :dark="dark"
         required
       />
-      <span v-if="confirmPassword && matched" class="pw-match-ok">✓ Пароли совпадают</span>
-      <span v-else-if="confirmPassword && !matched" class="pw-match-err">Пароли не совпадают</span>
+      <span v-if="confirmPassword && matched" class="pw-match-ok">{{ t('password.matchOk') }}</span>
+      <span v-else-if="confirmPassword && !matched" class="pw-match-err">{{ t('password.matchErr') }}</span>
     </div>
 
     <div class="pw-actions" :class="{ 'is-row': showBack }">
@@ -63,14 +63,14 @@
         :disabled="loading"
         @click="emit('back')"
       >
-        Назад
+        {{ t('common.back') }}
       </button>
       <button
         type="submit"
         :class="[submitVariant === 'primary' ? 'btn-primary' : 'btn-secondary', { full: !showBack }]"
         :disabled="loading || !canSubmit"
       >
-        {{ loading ? loadingLabel : submitLabel }}
+        {{ loading ? resolvedLoadingLabel : resolvedSubmitLabel }}
       </button>
     </div>
   </form>
@@ -91,8 +91,8 @@ const props = withDefaults(
   }>(),
   {
     warningText: '',
-    submitLabel: 'Сохранить пароль',
-    loadingLabel: 'Сохраняем…',
+    submitLabel: '',
+    loadingLabel: '',
     submitVariant: 'secondary',
     showBack: false,
     loading: false,
@@ -104,6 +104,10 @@ const emit = defineEmits<{
   (e: 'submit', password: string): void
   (e: 'back'): void
 }>()
+
+const { t } = useI18n()
+const resolvedSubmitLabel = computed(() => props.submitLabel || t('password.savePassword'))
+const resolvedLoadingLabel = computed(() => props.loadingLabel || t('password.saving'))
 
 const password = ref('')
 const confirmPassword = ref('')
@@ -127,11 +131,11 @@ const barClass = computed(() => {
 })
 
 const strengthLabel = computed(() => {
-  if (!password.value) return 'Придумайте надёжный пароль'
-  if (score.value <= 1) return 'Слабый — нельзя сохранить'
-  if (score.value === 2) return 'Слабый — добавьте требования'
-  if (score.value === 3) return 'Почти готово'
-  return 'Надёжный пароль'
+  if (!password.value) return t('password.strengthEmpty')
+  if (score.value <= 1) return t('password.strengthVeryWeak')
+  if (score.value === 2) return t('password.strengthWeak')
+  if (score.value === 3) return t('password.strengthAlmost')
+  return t('password.strengthStrong')
 })
 
 const matched = computed(() => password.value.length > 0 && password.value === confirmPassword.value)

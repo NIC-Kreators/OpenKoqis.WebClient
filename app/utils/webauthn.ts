@@ -127,16 +127,19 @@ function serializeAttestation(cred: PublicKeyCredential): Record<string, unknown
   }
 }
 
-function mapWebAuthnError(err: unknown, fallback: string): Error {
+type TranslateFn = (key: string) => string
+
+function mapWebAuthnError(err: unknown, fallback: string, translate?: TranslateFn): Error {
+  const tr = (key: string, defaultText: string) => (translate ? translate(key) : defaultText)
   if (err instanceof DOMException) {
     if (err.name === 'NotAllowedError') {
-      return new Error('Операция Passkey отменена или истекло время ожидания.')
+      return new Error(tr('errors.webauthn.notAllowed', 'Операция Passkey отменена или истекло время ожидания.'))
     }
     if (err.name === 'InvalidStateError') {
-      return new Error('Этот Passkey уже зарегистрирован на данном устройстве.')
+      return new Error(tr('errors.webauthn.invalidState', 'Этот Passkey уже зарегистрирован на данном устройстве.'))
     }
     if (err.name === 'SecurityError') {
-      return new Error('Passkey недоступен на текущем домене или небезопасном соединении.')
+      return new Error(tr('errors.webauthn.security', 'Passkey недоступен на текущем домене или небезопасном соединении.'))
     }
   }
   return err instanceof Error ? err : new Error(fallback)
@@ -153,37 +156,41 @@ export function isWebAuthnSupported(): boolean {
 }
 
 export async function getPasskeyAssertion(
-  options: Record<string, unknown>
+  options: Record<string, unknown>,
+  translate?: TranslateFn
 ): Promise<Record<string, unknown>> {
+  const tr = (key: string, defaultText: string) => (translate ? translate(key) : defaultText)
   if (!isWebAuthnSupported()) {
-    throw new Error('Ваш браузер не поддерживает вход с помощью Passkey.')
+    throw new Error(tr('errors.webauthn.unsupportedSignIn', 'Ваш браузер не поддерживает вход с помощью Passkey.'))
   }
   try {
     const publicKey = parseRequestOptions(options)
     const cred = (await navigator.credentials.get({ publicKey })) as PublicKeyCredential | null
     if (!cred) {
-      throw new Error('Не удалось получить подтверждение Passkey.')
+      throw new Error(tr('errors.webauthn.noAssertion', 'Не удалось получить подтверждение Passkey.'))
     }
     return serializeAssertion(cred)
   } catch (err: unknown) {
-    throw mapWebAuthnError(err, 'Не удалось выполнить вход с помощью Passkey.')
+    throw mapWebAuthnError(err, tr('errors.webauthn.signInFailed', 'Не удалось выполнить вход с помощью Passkey.'), translate)
   }
 }
 
 export async function createPasskeyCredential(
-  options: Record<string, unknown>
+  options: Record<string, unknown>,
+  translate?: TranslateFn
 ): Promise<Record<string, unknown>> {
+  const tr = (key: string, defaultText: string) => (translate ? translate(key) : defaultText)
   if (!isWebAuthnSupported()) {
-    throw new Error('Ваш браузер не поддерживает создание Passkey.')
+    throw new Error(tr('errors.webauthn.unsupportedCreate', 'Ваш браузер не поддерживает создание Passkey.'))
   }
   try {
     const publicKey = parseCreationOptions(options)
     const cred = (await navigator.credentials.create({ publicKey })) as PublicKeyCredential | null
     if (!cred) {
-      throw new Error('Не удалось создать Passkey.')
+      throw new Error(tr('errors.webauthn.noCredential', 'Не удалось создать Passkey.'))
     }
     return serializeAttestation(cred)
   } catch (err: unknown) {
-    throw mapWebAuthnError(err, 'Не удалось зарегистрировать Passkey.')
+    throw mapWebAuthnError(err, tr('errors.webauthn.registerFailed', 'Не удалось зарегистрировать Passkey.'), translate)
   }
 }

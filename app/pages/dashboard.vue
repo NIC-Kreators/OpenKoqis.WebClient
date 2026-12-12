@@ -3,8 +3,8 @@
     <!-- Page Header -->
     <div class="page-header">
       <div>
-        <h1 class="page-title">Главная</h1>
-        <p class="page-subtitle">Общая сводка по всем контейнерам и активным оповещениям</p>
+        <h1 class="page-title">{{ t('dashboard.title') }}</h1>
+        <p class="page-subtitle">{{ t('dashboard.subtitle') }}</p>
       </div>
 
       <button
@@ -14,43 +14,43 @@
         @click="loadDashboardData()"
       >
         <RefreshCw :size="15" :class="{ 'is-spinning': isLoading }" />
-        <span>{{ isLoading ? 'Обновление…' : 'Обновить' }}</span>
+        <span>{{ isLoading ? t('dashboard.refreshing') : t('dashboard.refresh') }}</span>
       </button>
     </div>
 
     <!-- KPI Summary Strip (4 clean cards, no Cleaning card) -->
-    <section class="kpi-grid" aria-label="Сводка по контейнерам">
+    <section class="kpi-grid" :aria-label="t('dashboard.kpiAria')">
       <div class="kpi-card">
-        <div class="kpi-label">Всего контейнеров</div>
+        <div class="kpi-label">{{ t('dashboard.kpiTotal') }}</div>
         <div class="kpi-value tabular-nums">{{ totalContainers }}</div>
-        <div class="kpi-hint">Подключено к системе</div>
+        <div class="kpi-hint">{{ t('dashboard.kpiTotalHint') }}</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-label">
           <span class="dot dot-danger" />
-          <span>Требуют вывоза</span>
+          <span>{{ t('dashboard.kpiCritical') }}</span>
         </div>
         <div class="kpi-value tabular-nums">{{ criticalCount }}</div>
-        <div class="kpi-hint">Заполнены на 85% и выше</div>
+        <div class="kpi-hint">{{ t('dashboard.kpiCriticalHint') }}</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-label">
           <span class="dot dot-amber" />
-          <span>Почти заполнены</span>
+          <span>{{ t('dashboard.kpiWarning') }}</span>
         </div>
         <div class="kpi-value tabular-nums">{{ warningCount }}</div>
-        <div class="kpi-hint">Заполнение от 60% до 84%</div>
+        <div class="kpi-hint">{{ t('dashboard.kpiWarningHint') }}</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-label">
           <span class="dot dot-green" />
-          <span>В норме</span>
+          <span>{{ t('dashboard.kpiNormal') }}</span>
         </div>
         <div class="kpi-value tabular-nums">{{ normalCount }}</div>
-        <div class="kpi-hint">Заполнение менее 60%</div>
+        <div class="kpi-hint">{{ t('dashboard.kpiNormalHint') }}</div>
       </div>
     </section>
 
@@ -65,7 +65,7 @@
             @select="selectBin"
           />
           <template #fallback>
-            <div class="map-fallback">Загрузка карты…</div>
+            <div class="map-fallback">{{ t('dashboard.mapLoading') }}</div>
           </template>
         </ClientOnly>
       </div>
@@ -80,7 +80,7 @@
               @click="selectedBinId = null"
             >
               <ArrowLeft :size="15" />
-              <span>К списку</span>
+              <span>{{ t('dashboard.backToList') }}</span>
             </button>
 
             <span class="fill-badge" :class="getFillTone(selectedBin.fillLevelPct)">
@@ -97,7 +97,7 @@
             <div class="fill-meter-box">
               <div class="fill-meter-row">
                 <span class="fill-meter-pct tabular-nums">{{ selectedBin.fillLevelPct }}%</span>
-                <span class="fill-meter-caption">Заполнение</span>
+                <span class="fill-meter-caption">{{ t('dashboard.fillLevel') }}</span>
               </div>
               <div class="fill-track">
                 <div
@@ -110,19 +110,19 @@
 
             <div class="kv-grid">
               <div class="kv-item">
-                <span class="kv-label">Объём</span>
-                <span class="kv-val">{{ selectedBin.volumeM3 }} м³</span>
+                <span class="kv-label">{{ t('dashboard.volume') }}</span>
+                <span class="kv-val">{{ selectedBin.volumeM3 }} {{ t('dashboard.volumeUnit') }}</span>
               </div>
               <div class="kv-item">
-                <span class="kv-label">Температура</span>
+                <span class="kv-label">{{ t('dashboard.temperature') }}</span>
                 <span class="kv-val">{{ formatTemp(selectedBin.tempC) }}</span>
               </div>
               <div class="kv-item">
-                <span class="kv-label">Последний вывоз</span>
+                <span class="kv-label">{{ t('dashboard.lastPickup') }}</span>
                 <span class="kv-val">{{ formatDateTime(selectedBin.lastCleanedAt) }}</span>
               </div>
               <div class="kv-item">
-                <span class="kv-label">Тип площадки</span>
+                <span class="kv-label">{{ t('dashboard.siteType') }}</span>
                 <span class="kv-val">{{ formatBinType(selectedBin.type) }}</span>
               </div>
             </div>
@@ -132,7 +132,7 @@
         <!-- Default State: Priority Containers List -->
         <template v-else>
           <div class="side-card-head">
-            <h2 class="card-title">Требуют внимания</h2>
+            <h2 class="card-title">{{ t('dashboard.attentionTitle') }}</h2>
             <span class="count-pill">{{ attentionBins.length }}</span>
           </div>
 
@@ -156,7 +156,7 @@
 
           <div v-else class="empty-block">
             <CheckCircle2 :size="28" class="empty-ok-icon" />
-            <p class="empty-text">Все контейнеры в норме</p>
+            <p class="empty-text">{{ t('dashboard.allBinsNormal') }}</p>
           </div>
         </template>
       </aside>
@@ -168,7 +168,7 @@
       <div class="panel-card">
         <div class="panel-head">
           <div class="panel-head-left">
-            <h2 class="card-title">Активные оповещения</h2>
+            <h2 class="card-title">{{ t('dashboard.alertsTitle') }}</h2>
             <span v-if="alerts.length > 0" class="count-pill is-danger">{{ alerts.length }}</span>
           </div>
         </div>
@@ -187,18 +187,18 @@
             <button
               type="button"
               class="btn-ghost-sm"
-              title="Закрыть оповещение"
+              :title="t('dashboard.resolveAlertTitle')"
               @click="resolveAlert(alert.id)"
             >
               <Check :size="14" />
-              <span>Закрыть</span>
+              <span>{{ t('common.close') }}</span>
             </button>
           </div>
         </div>
 
         <div v-else class="empty-block">
           <CheckCircle2 :size="28" class="empty-ok-icon" />
-          <p class="empty-text">Всё спокойно — активных оповещений нет</p>
+          <p class="empty-text">{{ t('dashboard.noAlerts') }}</p>
         </div>
       </div>
 
@@ -206,9 +206,9 @@
       <div class="panel-card">
         <div class="panel-head">
           <div class="panel-head-left">
-            <h2 class="card-title">Сводка по районам</h2>
+            <h2 class="card-title">{{ t('dashboard.districtSummaryTitle') }}</h2>
           </div>
-          <span class="route-driver-tag">Среднее заполнение</span>
+          <span class="route-driver-tag">{{ t('dashboard.avgFillTag') }}</span>
         </div>
 
         <div v-if="districtStats.length > 0" class="stops-preview-list">
@@ -220,7 +220,8 @@
             <div class="stop-info">
               <div class="stop-addr">{{ ds.name }}</div>
               <div class="stop-sub">
-                Контейнеров: {{ ds.total }}{{ ds.criticalCount > 0 ? ` · требуют вывоза: ${ds.criticalCount}` : ' · все в норме' }}
+                {{ t('dashboard.districtContainers', { count: ds.total }) }} ·
+                {{ ds.criticalCount > 0 ? t('dashboard.districtCritical', { count: ds.criticalCount }) : t('dashboard.districtAllNormal') }}
               </div>
             </div>
             <span class="fill-badge tabular-nums" :class="getFillTone(ds.avgFill)">
@@ -230,7 +231,7 @@
         </div>
 
         <div v-else class="empty-block">
-          <p class="empty-text">Нет данных по районам</p>
+          <p class="empty-text">{{ t('dashboard.noDistrictData') }}</p>
         </div>
       </div>
     </section>
@@ -250,9 +251,10 @@ import { useTheme } from '~/composables/useTheme'
 import { useWasteStore } from '~/composables/useWasteStore'
 
 definePageMeta({
-  breadcrumbs: ['Главная']
+  breadcrumbKeys: ['nav.items.main']
 })
 
+const { t, localeProperties } = useI18n()
 const { isDark } = useTheme()
 const {
   containers,
@@ -308,9 +310,9 @@ const getFillTone = (pct: number) => {
 }
 
 const getFillStatusText = (pct: number) => {
-  if (pct >= 85) return 'Требует вывоза'
-  if (pct >= 60) return 'Почти заполнен'
-  return 'В норме'
+  if (pct >= 85) return t('dashboard.fillStatus.critical')
+  if (pct >= 60) return t('dashboard.fillStatus.warning')
+  return t('dashboard.fillStatus.normal')
 }
 
 const getAlertDotClass = (severity: AlertSeverity) => {
@@ -324,19 +326,16 @@ const formatTemp = (tempC: number) => {
 }
 
 const formatBinType = (type: BinType) => {
-  const map: Record<BinType, string> = {
-    Residential: 'Жилой двор',
-    Commercial: 'Коммерческая',
-    Public: 'Общественная'
-  }
-  return map[type] || type
+  const key = `dashboard.siteTypes.${type}`
+  const translated = t(key)
+  return translated !== key ? translated : type
 }
 
 const formatDateTime = (iso: string | null) => {
   if (!iso) return '—'
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return '—'
-  return d.toLocaleString('ru-RU', {
+  return d.toLocaleString(localeProperties.value.language || 'ru-RU', {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
@@ -347,7 +346,7 @@ const formatDateTime = (iso: string | null) => {
 const formatTime = (iso: string) => {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleTimeString('ru-RU', {
+  return d.toLocaleTimeString(localeProperties.value.language || 'ru-RU', {
     hour: '2-digit',
     minute: '2-digit'
   })

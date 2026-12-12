@@ -5,12 +5,23 @@ export type ConnectivityStatus = 'online' | 'server-down' | 'no-internet' | 'che
 
 let listenersBound = false
 
+function getActiveIntlLocale(): string {
+  try {
+    const i18n = useNuxtApp().$i18n as {
+      localeProperties?: { value?: { language?: string } }
+    } | undefined
+    return i18n?.localeProperties?.value?.language || 'ru-RU'
+  } catch {
+    return 'ru-RU'
+  }
+}
+
 function formatTimeHM(date: Date): string {
-  return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  return date.toLocaleTimeString(getActiveIntlLocale(), { hour: '2-digit', minute: '2-digit' })
 }
 
 function formatTimeHMS(date: Date): string {
-  return date.toLocaleTimeString('ru-RU', {
+  return date.toLocaleTimeString(getActiveIntlLocale(), {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit'

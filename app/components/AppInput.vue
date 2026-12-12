@@ -22,7 +22,7 @@
         v-if="type === 'password'"
         type="button"
         class="af-eye"
-        :aria-label="isPasswordShown ? 'Скрыть пароль' : 'Показать пароль'"
+        :aria-label="isPasswordShown ? t('common.hidePassword') : t('common.showPassword')"
         @click="isPasswordShown = !isPasswordShown"
       >
         <svg v-if="isPasswordShown" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -79,6 +79,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', val: string): void
 }>()
 
+const { t } = useI18n()
 const fallbackId = useId()
 const inputId = computed(() => props.id || `af-${fallbackId}`)
 const isPasswordShown = ref(false)

@@ -81,10 +81,19 @@ export function useAuth() {
     Boolean(currentUser.value && userCredentials.value && !hasConfiguredCredentials.value)
   )
 
+  const translate = (key: string): string => {
+    try {
+      const i18n = useNuxtApp().$i18n as { t?: (k: string) => string } | undefined
+      return i18n?.t ? i18n.t(key) : key
+    } catch {
+      return key
+    }
+  }
+
   const displayRoleName = computed(() => {
     if (!currentUser.value) return ''
     if (currentUser.value.isRoot) return 'Root Admin'
-    return currentUser.value.roleName || 'Пользователь'
+    return currentUser.value.roleName || translate('roles.fallback')
   })
 
   const loadCredentials = async (force = false): Promise<UserCredentialsResponse | null> => {
@@ -219,7 +228,7 @@ export function useAuth() {
     const { flowId, options } = await api.auth.startPasskeySignIn()
     const credential = config.public.useMockApi
       ? { id: 'mock-passkey-assertion' }
-      : await getPasskeyAssertion(options)
+      : await getPasskeyAssertion(options, translate)
     await api.auth.finishPasskeySignIn({ flowId, credential })
     await completeSignIn()
   }
@@ -261,7 +270,7 @@ export function useAuth() {
     const { flowId, options } = await api.auth.startPasskeyRegistration()
     const credential = config.public.useMockApi
       ? { id: 'mock-passkey-attestation' }
-      : await createPasskeyCredential(options)
+      : await createPasskeyCredential(options, translate)
     await api.auth.finishPasskeyRegistration({ flowId, credential })
     await loadCredentials(true)
   }

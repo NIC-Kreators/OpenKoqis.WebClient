@@ -10,6 +10,10 @@ This document describes the HTTP API surface required by `openkoqis-webclient`, 
 
 All client calls go through `IOpenKoqisApi` ([app/api/interface.ts](../app/api/interface.ts)), with `MockOpenKoqisApi` for local development and `HttpOpenKoqisApi` for live integration.
 
+### Localization (`Accept-Language`)
+
+`OpenKoqis.Api` accepts the standard `Accept-Language` HTTP header and returns localized `ProblemDetails` error messages. `HttpOpenKoqisApi` sends the active BCP 47 locale (`ru`, `en`, or `kk`) in `Accept-Language` on every request.
+
 ---
 
 ## 1. Humans Module (`OpenKoqis.Humans.HttpApi` — Implemented v1)

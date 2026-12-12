@@ -2,6 +2,10 @@
   <div class="login-page theme-dark">
     <TruckBackdrop mode="front" :dim="0.62" />
 
+    <div class="floating-lang">
+      <LanguageSwitcher variant="floating" />
+    </div>
+
     <main class="login-main">
       <!-- EMAIL CODE STEP 1: ENTER EMAIL/LOGIN -->
       <form
@@ -11,12 +15,12 @@
       >
         <button type="button" class="back-link" @click="resetEmailFlow">
           <ArrowLeft :size="16" />
-          <span>Назад</span>
+          <span>{{ t('common.back') }}</span>
         </button>
 
         <div class="otp-header">
-          <h1 class="login-title text-left">Вход по коду из Email</h1>
-          <p class="login-sub text-left">Отправим одноразовый 6-значный код на вашу почту.</p>
+          <h1 class="login-title text-left">{{ t('login.emailCodeTitle') }}</h1>
+          <p class="login-sub text-left">{{ t('login.emailCodeSub') }}</p>
         </div>
 
         <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
@@ -24,7 +28,7 @@
         <AppInput
           v-model="emailLogin"
           type="text"
-          label="Email или логин"
+          :label="t('login.emailOrLogin')"
           autocomplete="email"
           :dark="true"
           required
@@ -32,7 +36,7 @@
 
         <button type="submit" class="btn-primary full" :disabled="isLoading || !emailLogin.trim()">
           <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
-          <span>{{ isLoading ? 'Отправляем…' : 'Получить код на почту' }}</span>
+          <span>{{ isLoading ? t('login.sending') : t('login.sendCode') }}</span>
         </button>
       </form>
 
@@ -44,13 +48,13 @@
       >
         <button type="button" class="back-link" @click="emailStep = isEmailCodeOnly ? 'idle' : 'request'; errorMessage = null">
           <ArrowLeft :size="16" />
-          <span>Назад</span>
+          <span>{{ t('common.back') }}</span>
         </button>
 
         <div class="otp-header">
-          <h1 class="login-title text-left">Проверьте почту</h1>
+          <h1 class="login-title text-left">{{ t('login.checkEmailTitle') }}</h1>
           <p class="login-sub text-left">
-            Отправили 6-значный код для <strong>{{ maskedEmailLogin }}</strong>
+            {{ t('login.checkEmailSubPrefix') }}<strong>{{ maskedEmailLogin }}</strong>
           </p>
         </div>
 
@@ -60,7 +64,7 @@
           <OtpInput v-model="emailCode" :dark="true" />
           <div class="resend-row">
             <span v-if="resendSeconds > 0" class="resend-hint">
-              Отправить повторно через {{ formattedResendTime }}
+              {{ t('login.resendIn', { time: formattedResendTime }) }}
             </span>
             <button
               v-else
@@ -69,14 +73,14 @@
               :disabled="isLoading"
               @click="handleResendEmailCode"
             >
-              Отправить код повторно
+              {{ t('login.resendCode') }}
             </button>
           </div>
         </div>
 
         <button type="submit" class="btn-primary full" :disabled="isLoading || emailCode.length < 6">
           <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
-          <span>{{ isLoading ? 'Проверяем…' : 'Подтвердить и войти' }}</span>
+          <span>{{ isLoading ? t('login.verifying') : t('login.confirmAndSignIn') }}</span>
         </button>
       </form>
 
@@ -84,7 +88,7 @@
       <div v-else class="login-card">
         <div class="login-header">
           <OpenKoqisLogo :dark="true" :size="24" />
-          <h1 class="login-title">Вход</h1>
+          <h1 class="login-title">{{ t('login.title') }}</h1>
           <p v-if="subtitle" class="login-sub">{{ subtitle }}</p>
         </div>
 
@@ -100,16 +104,16 @@
               @click="handlePasskeyLogin"
             >
               <KeyRound :size="18" />
-              <span>Войти через Passkey</span>
+              <span>{{ t('login.passkeyButton') }}</span>
             </button>
             <p v-if="showRecommendedPasskey" class="rec-caption">
-              Рекомендуется · Touch ID, Face ID или ключ
+              {{ t('login.passkeyRecommended') }}
             </p>
           </div>
 
           <!-- 2. OIDC / SSO Providers -->
           <template v-if="methods.oidcProviders.length > 0">
-            <div v-if="methods.passkey" class="divider">или</div>
+            <div v-if="methods.passkey" class="divider">{{ t('common.or') }}</div>
             <div class="auth-group">
               <button
                 v-for="provider in methods.oidcProviders"
@@ -124,25 +128,25 @@
                   :dark="true"
                   :on-primary="isSingleOidcOnly"
                 />
-                <span>Войти через {{ provider.label }}</span>
+                <span>{{ t('login.oidcSignIn', { provider: provider.label }) }}</span>
               </button>
             </div>
           </template>
 
           <!-- 3. Email Code (2-step) -->
           <template v-if="methods.emailCode">
-            <div v-if="methods.passkey || methods.oidcProviders.length > 0" class="divider">или</div>
+            <div v-if="methods.passkey || methods.oidcProviders.length > 0" class="divider">{{ t('common.or') }}</div>
             <form v-if="isEmailCodeOnly" class="form-stack" @submit.prevent="handleStartEmailCode">
               <AppInput
                 v-model="emailLogin"
                 type="text"
-                label="Email или логин"
+                :label="t('login.emailOrLogin')"
                 autocomplete="email"
                 :dark="true"
                 required
               />
               <button type="submit" class="btn-primary full" :disabled="isLoading || !emailLogin.trim()">
-                <span>{{ isLoading ? 'Отправляем…' : 'Получить код на почту' }}</span>
+                <span>{{ isLoading ? t('login.sending') : t('login.sendCode') }}</span>
               </button>
             </form>
             <div v-else class="auth-group">
@@ -152,7 +156,7 @@
                 :disabled="isLoading"
                 @click="emailStep = 'request'; errorMessage = null"
               >
-                Войти по коду из Email
+                {{ t('login.emailCodeButton') }}
               </button>
             </div>
           </template>
@@ -162,7 +166,7 @@
             <form v-if="isPasswordOnly" class="form-stack" @submit.prevent="handlePasswordLogin">
               <AppInput
                 v-model="loginId"
-                label="Логин или Email"
+                :label="t('login.loginOrEmail')"
                 autocomplete="username"
                 :dark="true"
                 required
@@ -170,26 +174,26 @@
               <AppInput
                 v-model="password"
                 type="password"
-                label="Пароль"
+                :label="t('login.password')"
                 autocomplete="current-password"
                 :dark="true"
                 required
               />
               <button type="submit" class="btn-primary full" :disabled="isLoading">
                 <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
-                <span>{{ isLoading ? 'Входим…' : 'Войти' }}</span>
+                <span>{{ isLoading ? t('login.signingIn') : t('login.signIn') }}</span>
               </button>
             </form>
 
             <template v-else-if="passwordUnlocked">
-              <div class="divider">вход по паролю</div>
+              <div class="divider">{{ t('login.passwordDivider') }}</div>
               <div class="shame-alert">
-                ⚠️ Пароль — наименее защищённый способ входа. После входа рекомендуем удалить его в разделе «Вход и безопасность».
+                {{ t('login.passwordShameAlert') }}
               </div>
               <form class="form-stack" @submit.prevent="handlePasswordLogin">
                 <AppInput
                   v-model="loginId"
-                  label="Логин или Email"
+                  :label="t('login.loginOrEmail')"
                   autocomplete="username"
                   :dark="true"
                   required
@@ -197,14 +201,14 @@
                 <AppInput
                   v-model="password"
                   type="password"
-                  label="Пароль"
+                  :label="t('login.password')"
                   autocomplete="current-password"
                   :dark="true"
                   required
                 />
                 <button type="submit" class="btn-secondary full" :disabled="isLoading">
                   <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
-                  <span>{{ isLoading ? 'Входим…' : 'Войти по паролю' }}</span>
+                  <span>{{ isLoading ? t('login.signingIn') : t('login.signInWithPassword') }}</span>
                 </button>
               </form>
             </template>
@@ -216,13 +220,13 @@
               :disabled="isLoading"
               @click="showPasswordModal = true"
             >
-              Войти по паролю (не рекомендуется)
+              {{ t('login.passwordNotRecommended') }}
             </button>
           </template>
         </template>
 
         <div v-else class="empty-notice">
-          На сервере не включён ни один способ входа. Обратитесь к администратору.
+          {{ t('login.noMethodsNotice') }}
         </div>
       </div>
     </main>
@@ -230,15 +234,15 @@
     <!-- Anti-password warning modal -->
     <PasswordWarningModal
       :open="showPasswordModal"
-      title="⚠️ Вы правда хотите входить по паролю?"
+      :title="t('login.passwordModal.title')"
       :bullets="[
-        'Пароли легко украсть через фишинг и утечки.',
-        'Passkey (Touch ID / Face ID) работает за 1 секунду и никогда не утекает.',
-        'Вы можете удалить пароль в разделе «Вход и безопасность» сразу после входа.'
+        t('login.passwordModal.bullet1'),
+        t('login.passwordModal.bullet2'),
+        t('login.passwordModal.bullet3')
       ]"
-      checkbox-label="Я понимаю риски и всё равно хочу ввести пароль"
-      primary-label="Войти через Passkey (Рекомендуется)"
-      proceed-label="Всё равно войти по паролю"
+      :checkbox-label="t('login.passwordModal.checkbox')"
+      :primary-label="t('login.passwordModal.primary')"
+      :proceed-label="t('login.passwordModal.proceed')"
       :dark="true"
       @close="showPasswordModal = false"
       @use-passkey="onModalUsePasskey"
@@ -257,6 +261,7 @@ import { useToast } from '~/composables/useToast'
 
 definePageMeta({ layout: false })
 
+const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const toast = useToast()
@@ -312,12 +317,12 @@ const showRecommendedPasskey = computed(
 )
 
 const subtitle = computed(() => {
-  if (!hasAnyMethod.value) return 'Нет активных способов входа'
+  if (!hasAnyMethod.value) return t('login.subtitleNoMethods')
   if (methods.value.passkey && !methods.value.password && !methods.value.emailCode && !hasOidc.value) {
-    return 'Touch ID, Face ID или ключ безопасности'
+    return t('login.subtitlePasskeyOnly')
   }
   if (isSingleOidcOnly.value) {
-    return 'Единый вход вашей организации'
+    return t('login.subtitleSingleOidc')
   }
   return ''
 })
@@ -371,10 +376,10 @@ onMounted(async () => {
     } catch (err: unknown) {
       if (isNetworkError(err)) {
         toast.showNetworkError(err, {
-          message: 'Не удалось завершить вход. Попробуйте снова чуть позже.'
+          message: t('login.errors.oidcNetwork')
         })
       } else {
-        errorMessage.value = err instanceof Error ? err.message : 'Не удалось завершить вход.'
+        errorMessage.value = err instanceof Error ? err.message : t('login.errors.oidcFailed')
       }
     } finally {
       isLoading.value = false
@@ -407,12 +412,12 @@ const handlePasswordLogin = async () => {
   } catch (err: unknown) {
     if (isNetworkError(err)) {
       toast.showNetworkError(err, {
-        message: 'Не удалось выполнить вход. Введённые данные сохранены — попробуйте снова чуть позже.',
-        retryLabel: 'Повторить вход',
+        message: t('login.errors.passwordNetwork'),
+        retryLabel: t('login.errors.retrySignIn'),
         onRetry: handlePasswordLogin
       })
     } else {
-      errorMessage.value = err instanceof Error ? err.message : 'Ошибка входа. Проверьте логин и пароль.'
+      errorMessage.value = err instanceof Error ? err.message : t('login.errors.passwordFailed')
     }
   } finally {
     isLoading.value = false
@@ -428,12 +433,12 @@ const handlePasskeyLogin = async () => {
   } catch (err: unknown) {
     if (isNetworkError(err)) {
       toast.showNetworkError(err, {
-        message: 'Не удалось выполнить вход. Попробуйте снова чуть позже.',
-        retryLabel: 'Повторить вход',
+        message: t('login.errors.passkeyNetwork'),
+        retryLabel: t('login.errors.retrySignIn'),
         onRetry: handlePasskeyLogin
       })
     } else {
-      errorMessage.value = err instanceof Error ? err.message : 'Не удалось войти с помощью Passkey.'
+      errorMessage.value = err instanceof Error ? err.message : t('login.errors.passkeyFailed')
     }
   } finally {
     isLoading.value = false
@@ -452,12 +457,12 @@ const handleOidcLogin = async (providerId: string) => {
   } catch (err: unknown) {
     if (isNetworkError(err)) {
       toast.showNetworkError(err, {
-        message: 'Не удалось выполнить вход. Попробуйте снова чуть позже.',
-        retryLabel: 'Повторить вход',
+        message: t('login.errors.genericNetwork'),
+        retryLabel: t('login.errors.retrySignIn'),
         onRetry: () => handleOidcLogin(providerId)
       })
     } else {
-      errorMessage.value = err instanceof Error ? err.message : 'Не удалось выполнить вход.'
+      errorMessage.value = err instanceof Error ? err.message : t('login.errors.genericFailed')
     }
     isLoading.value = false
   }
@@ -475,12 +480,12 @@ const handleStartEmailCode = async () => {
   } catch (err: unknown) {
     if (isNetworkError(err)) {
       toast.showNetworkError(err, {
-        message: 'Не удалось отправить код на почту. Введённый адрес сохранён.',
-        retryLabel: 'Повторить',
+        message: t('login.errors.emailSendNetwork'),
+        retryLabel: t('common.retry'),
         onRetry: handleStartEmailCode
       })
     } else {
-      errorMessage.value = err instanceof Error ? err.message : 'Не удалось отправить код на почту.'
+      errorMessage.value = err instanceof Error ? err.message : t('login.errors.emailSendFailed')
     }
   } finally {
     isLoading.value = false
@@ -498,12 +503,12 @@ const handleResendEmailCode = async () => {
   } catch (err: unknown) {
     if (isNetworkError(err)) {
       toast.showNetworkError(err, {
-        message: 'Не удалось повторно отправить код. Попробуйте снова чуть позже.',
-        retryLabel: 'Повторить',
+        message: t('login.errors.emailResendNetwork'),
+        retryLabel: t('common.retry'),
         onRetry: handleResendEmailCode
       })
     } else {
-      errorMessage.value = err instanceof Error ? err.message : 'Не удалось повторно отправить код.'
+      errorMessage.value = err instanceof Error ? err.message : t('login.errors.emailResendFailed')
     }
   } finally {
     isLoading.value = false
@@ -519,12 +524,12 @@ const handleFinishEmailCode = async () => {
   } catch (err: unknown) {
     if (isNetworkError(err)) {
       toast.showNetworkError(err, {
-        message: 'Не удалось проверить код. Введённый код сохранён — попробуйте снова.',
-        retryLabel: 'Повторить',
+        message: t('login.errors.emailVerifyNetwork'),
+        retryLabel: t('common.retry'),
         onRetry: handleFinishEmailCode
       })
     } else {
-      errorMessage.value = err instanceof Error ? err.message : 'Неверный или истёкший код.'
+      errorMessage.value = err instanceof Error ? err.message : t('login.errors.emailVerifyFailed')
     }
   } finally {
     isLoading.value = false
@@ -543,6 +548,13 @@ const handleFinishEmailCode = async () => {
   overflow: hidden;
   font-family: var(--font-sans);
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.floating-lang {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 20;
 }
 
 .theme-dark {

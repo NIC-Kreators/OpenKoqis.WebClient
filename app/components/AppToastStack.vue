@@ -35,7 +35,7 @@
       <button
         type="button"
         class="toast-close"
-        aria-label="Закрыть"
+        :aria-label="t('common.close')"
         @click="dismiss(item.id)"
       >
         <X :size="15" />
@@ -51,6 +51,7 @@ import { Check, Clock, WifiOff, X } from 'lucide-vue-next'
 import { useToast, type ToastItem } from '~/composables/useToast'
 import { useTheme } from '~/composables/useTheme'
 
+const { t } = useI18n()
 const route = useRoute()
 const { toasts, dismiss } = useToast()
 const { isDark } = useTheme()

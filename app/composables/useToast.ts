@@ -84,6 +84,17 @@ export function useToast() {
     return id
   }
 
+  const tr = (key: string, params?: Record<string, unknown>): string => {
+    try {
+      const i18n = useNuxtApp().$i18n as {
+        t?: (k: string, p?: Record<string, unknown>) => string
+      } | undefined
+      return i18n?.t ? i18n.t(key, params) : key
+    } catch {
+      return key
+    }
+  }
+
   const showNetworkError = (
     err: unknown,
     options?: {
@@ -100,13 +111,13 @@ export function useToast() {
     if (timedOut) {
       return push({
         tone: 'amber',
-        title: 'Сервер отвечает слишком долго',
+        title: tr('toast.timeoutTitle'),
         message:
           options?.message ||
           (options?.actionLabel
-            ? `Не удалось выполнить «${options.actionLabel}» вовремя. Повторите попытку.`
-            : 'Запрос не завершился вовремя. Повторите попытку.'),
-        retryLabel: options?.onRetry ? (options.retryLabel ?? 'Повторить') : undefined,
+            ? tr('toast.timeoutWithAction', { action: options.actionLabel })
+            : tr('toast.timeoutGeneric')),
+        retryLabel: options?.onRetry ? (options.retryLabel ?? tr('common.retry')) : undefined,
         onRetry: options?.onRetry,
         autoHideMs: options?.onRetry ? 0 : 5000,
         dedupeKey: options?.actionLabel ? `net:${options.actionLabel}` : 'net:timeout'
@@ -116,13 +127,13 @@ export function useToast() {
     if (browserOffline) {
       return push({
         tone: 'amber',
-        title: 'Нет подключения к сети',
+        title: tr('toast.offlineTitle'),
         message:
           options?.message ||
           (options?.actionLabel
-            ? `Не удалось выполнить «${options.actionLabel}». Проверьте подключение к интернету.`
-            : 'Проверьте подключение к интернету и повторите попытку.'),
-        retryLabel: options?.onRetry ? (options.retryLabel ?? 'Повторить') : undefined,
+            ? tr('toast.offlineWithAction', { action: options.actionLabel })
+            : tr('toast.offlineGeneric')),
+        retryLabel: options?.onRetry ? (options.retryLabel ?? tr('common.retry')) : undefined,
         onRetry: options?.onRetry,
         autoHideMs: options?.onRetry ? 0 : 5000,
         dedupeKey: options?.actionLabel ? `net:${options.actionLabel}` : 'net:offline'
@@ -131,24 +142,24 @@ export function useToast() {
 
     return push({
       tone: 'danger',
-      title: 'Нет связи с сервером',
+      title: tr('toast.serverDownTitle'),
       message:
         options?.message ||
         (options?.actionLabel
-          ? `Не удалось выполнить «${options.actionLabel}». Попробуйте снова чуть позже.`
-          : 'Не удалось выполнить запрос. Попробуйте снова чуть позже.'),
-      retryLabel: options?.onRetry ? (options.retryLabel ?? 'Повторить') : undefined,
+          ? tr('toast.serverDownWithAction', { action: options.actionLabel })
+          : tr('toast.serverDownGeneric')),
+      retryLabel: options?.onRetry ? (options.retryLabel ?? tr('common.retry')) : undefined,
       onRetry: options?.onRetry,
       autoHideMs: options?.onRetry ? 0 : 5000,
       dedupeKey: options?.actionLabel ? `net:${options.actionLabel}` : 'net:server-down'
     })
   }
 
-  const showRestored = (message = 'Данные на странице обновлены.') => {
+  const showRestored = (message?: string) => {
     return push({
       tone: 'green',
-      title: 'Связь восстановлена',
-      message,
+      title: tr('toast.restoredTitle'),
+      message: message ?? tr('toast.restoredDefault'),
       autoHideMs: 4000,
       dedupeKey: 'net:restored'
     })

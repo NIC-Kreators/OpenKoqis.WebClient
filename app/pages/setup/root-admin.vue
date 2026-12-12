@@ -5,11 +5,14 @@
     <main class="wizard-container">
       <header class="wizard-header">
         <OpenKoqisLogo :dark="true" :size="24" />
-        <span class="first-launch-tag">Первый запуск</span>
+        <div class="wizard-header-right">
+          <span class="first-launch-tag">{{ t('setup.firstLaunch') }}</span>
+          <LanguageSwitcher variant="floating" />
+        </div>
       </header>
 
       <div class="step-indicator">
-        <span class="step-label">Шаг {{ currentStep }} из 5</span>
+        <span class="step-label">{{ t('setup.stepOf', { current: currentStep, total: 5 }) }}</span>
         <div class="step-bars" aria-hidden="true">
           <span class="step-bar" :class="{ 'is-active': currentStep >= 1 }" />
           <span class="step-bar" :class="{ 'is-active': currentStep >= 2 }" />
@@ -21,17 +24,17 @@
 
       <!-- STEP 1: WELCOME -->
       <section v-if="currentStep === 1" class="step-content anim-fade">
-        <h1 class="step-title">Добро пожаловать в&nbsp;OpenKoqis</h1>
+        <h1 class="step-title">{{ t('setup.step1Title') }}</h1>
         <p class="step-paragraph">
-          Открытая платформа для умного вывоза мусора. Датчики в контейнерах сообщают об уровне заполнения, а система помогает планировать маршруты.
+          {{ t('setup.step1Desc1') }}
         </p>
         <p class="step-paragraph">
-          Сначала настроим Root Admin — главный аккаунт этой установки.
+          {{ t('setup.step1Desc2') }}
         </p>
 
         <footer class="wizard-footer">
           <button type="button" class="action-btn-primary" @click="currentStep = 2">
-            <span>Начать</span>
+            <span>{{ t('setup.start') }}</span>
             <ArrowRight :size="17" />
           </button>
         </footer>
@@ -40,9 +43,9 @@
       <!-- STEP 2: WHO IS ROOT -->
       <section v-else-if="currentStep === 2" class="step-content anim-fade">
         <div class="title-group">
-          <h1 class="step-title">Кто такой Root Admin</h1>
+          <h1 class="step-title">{{ t('setup.step2Title') }}</h1>
           <p class="step-paragraph">
-            Главный аккаунт установки. Важно знать, чем он отличается от обычного.
+            {{ t('setup.step2Desc') }}
           </p>
         </div>
 
@@ -52,8 +55,8 @@
               <KeyRound :size="20" color="#4CD137" />
             </span>
             <div class="feature-texts">
-              <strong class="feature-name">Полный доступ</strong>
-              <span class="feature-desc">Видит и меняет любые данные, роли и настройки системы.</span>
+              <strong class="feature-name">{{ t('setup.features.fullAccessTitle') }}</strong>
+              <span class="feature-desc">{{ t('setup.features.fullAccessDesc') }}</span>
             </div>
           </li>
 
@@ -62,8 +65,8 @@
               <Users :size="20" color="#4CD137" />
             </span>
             <div class="feature-texts">
-              <strong class="feature-name">Управляет администраторами</strong>
-              <span class="feature-desc">Создаёт других администраторов и распределяет права доступа.</span>
+              <strong class="feature-name">{{ t('setup.features.manageAdminsTitle') }}</strong>
+              <span class="feature-desc">{{ t('setup.features.manageAdminsDesc') }}</span>
             </div>
           </li>
 
@@ -72,8 +75,8 @@
               <ShieldCheck :size="20" color="#F2A93B" />
             </span>
             <div class="feature-texts">
-              <strong class="feature-name">Его важно защитить</strong>
-              <span class="feature-desc">Надёжно защитите вход и никому не передавайте доступ.</span>
+              <strong class="feature-name">{{ t('setup.features.protectTitle') }}</strong>
+              <span class="feature-desc">{{ t('setup.features.protectDesc') }}</span>
             </div>
           </li>
 
@@ -82,18 +85,18 @@
               <Clock :size="20" color="#4CD137" />
             </span>
             <div class="feature-texts">
-              <strong class="feature-name">Не для каждого дня</strong>
-              <span class="feature-desc">Для повседневной работы создайте отдельный аккаунт администратора.</span>
+              <strong class="feature-name">{{ t('setup.features.notDailyTitle') }}</strong>
+              <span class="feature-desc">{{ t('setup.features.notDailyDesc') }}</span>
             </div>
           </li>
         </ul>
 
         <footer class="wizard-footer">
           <button type="button" class="action-btn-secondary" @click="currentStep = 1">
-            Назад
+            {{ t('common.back') }}
           </button>
           <button type="button" class="action-btn-primary" @click="currentStep = 3">
-            <span>Дальше</span>
+            <span>{{ t('common.next') }}</span>
             <ArrowRight :size="17" />
           </button>
         </footer>
@@ -102,9 +105,9 @@
       <!-- STEP 3: ACCOUNT DATA (NO PASSWORD) -->
       <section v-else-if="currentStep === 3" class="step-content anim-fade">
         <div class="title-group">
-          <h1 class="step-title">Создайте Root Admin</h1>
+          <h1 class="step-title">{{ t('setup.step3Title') }}</h1>
           <p class="step-paragraph">
-            Введите токен инициализации и данные аккаунта.
+            {{ t('setup.step3Desc') }}
           </p>
         </div>
 
@@ -115,7 +118,7 @@
         <form class="step-form" @submit.prevent="submitRootAccount">
           <AppInput
             v-model="form.setupToken"
-            label="Токен инициализации"
+            :label="t('setup.setupToken')"
             autocomplete="off"
             required
           />
@@ -123,13 +126,13 @@
           <div class="fields-row">
             <AppInput
               v-model="form.login"
-              label="Логин"
+              :label="t('setup.login')"
               autocomplete="username"
               required
             />
             <AppInput
               v-model="form.fullName"
-              label="Полное имя"
+              :label="t('setup.fullName')"
               autocomplete="name"
               required
             />
@@ -138,20 +141,20 @@
           <AppInput
             v-model="form.email"
             type="email"
-            label="Email (необязательно)"
+            :label="t('setup.emailOptional')"
             autocomplete="email"
           />
 
           <footer class="wizard-footer">
             <button type="button" class="action-btn-secondary" :disabled="isSubmitting" @click="currentStep = 2">
-              Назад
+              {{ t('common.back') }}
             </button>
             <button
               type="submit"
               class="action-btn-primary"
               :disabled="isSubmitting || !canSubmitAccount"
             >
-              <span>{{ isSubmitting ? 'Создание…' : 'Дальше' }}</span>
+              <span>{{ isSubmitting ? t('setup.creating') : t('common.next') }}</span>
               <ArrowRight v-if="!isSubmitting" :size="17" />
             </button>
           </footer>
@@ -161,7 +164,7 @@
       <!-- STEP 4: CONFIGURE SIGN-IN (PASSKEY-FIRST / OIDC / PASSWORD) -->
       <section v-else-if="currentStep === 4" class="step-content anim-fade">
         <div class="title-group">
-          <h1 class="step-title">Настройте вход</h1>
+          <h1 class="step-title">{{ t('setup.step4Title') }}</h1>
           <p class="step-paragraph">
             {{ step4Subtitle }}
           </p>
@@ -180,13 +183,13 @@
               @click="handleRegisterPasskey"
             >
               <KeyRound :size="18" />
-              <span>{{ isSubmitting ? 'Регистрация Passkey…' : 'Настроить Passkey' }}</span>
+              <span>{{ isSubmitting ? t('setup.registeringPasskey') : t('setup.setupPasskey') }}</span>
             </button>
-            <p class="rec-caption">Рекомендуется · Touch ID, Face ID или ключ</p>
+            <p class="rec-caption">{{ t('login.passkeyRecommended') }}</p>
           </div>
 
           <template v-if="authMethods.oidcProviders.length > 0">
-            <div v-if="authMethods.passkey" class="divider">или привязать внешний аккаунт</div>
+            <div v-if="authMethods.passkey" class="divider">{{ t('setup.orLinkExternal') }}</div>
             <div class="oidc-group">
               <button
                 v-for="provider in authMethods.oidcProviders"
@@ -201,18 +204,18 @@
                   :dark="true"
                   :on-primary="isSingleOidcOnly"
                 />
-                <span>Привязать {{ provider.label }}</span>
+                <span>{{ t('setup.linkProvider', { provider: provider.label }) }}</span>
               </button>
             </div>
           </template>
 
           <template v-if="authMethods.password">
             <template v-if="passwordUnlocked || (!authMethods.passkey && authMethods.oidcProviders.length === 0)">
-              <div v-if="authMethods.passkey || authMethods.oidcProviders.length > 0" class="divider">или пароль</div>
+              <div v-if="authMethods.passkey || authMethods.oidcProviders.length > 0" class="divider">{{ t('setup.orPassword') }}</div>
               <PasswordSetupForm
-                :warning-text="authMethods.passkey ? '⚠️ Вы задаёте пароль для Root Admin. Рекомендуем добавить Passkey и удалить пароль позже.' : ''"
-                submit-label="Сохранить и завершить"
-                loading-label="Сохраняем…"
+                :warning-text="authMethods.passkey ? t('setup.passwordWarning') : ''"
+                :submit-label="t('setup.saveAndFinish')"
+                :loading-label="t('setup.saving')"
                 :submit-variant="authMethods.passkey || authMethods.oidcProviders.length > 0 ? 'secondary' : 'primary'"
                 :loading="isSubmitting"
                 :dark="true"
@@ -227,7 +230,7 @@
                 :disabled="isSubmitting"
                 @click="showPasswordModal = true"
               >
-                Задать пароль (не рекомендуется)
+                {{ t('setup.setPasswordNotRecommended') }}
               </button>
             </div>
           </template>
@@ -241,30 +244,30 @@
         </div>
 
         <div class="title-group">
-          <h1 class="step-title">Root Admin готов</h1>
+          <h1 class="step-title">{{ t('setup.step5Title') }}</h1>
           <p class="step-paragraph">
-            Аккаунт и вход настроены. Что сделать дальше:
+            {{ t('setup.step5Desc') }}
           </p>
         </div>
 
         <ol class="next-steps-list">
           <li class="next-step-item">
             <span class="step-num">1</span>
-            <span>Создайте администратора для повседневной работы</span>
+            <span>{{ t('setup.nextStep1') }}</span>
           </li>
           <li class="next-step-item">
             <span class="step-num">2</span>
-            <span>Добавьте первые контейнеры с датчиками</span>
+            <span>{{ t('setup.nextStep2') }}</span>
           </li>
           <li class="next-step-item">
             <span class="step-num">3</span>
-            <span>Добавьте технику для планирования вывоза</span>
+            <span>{{ t('setup.nextStep3') }}</span>
           </li>
         </ol>
 
         <footer class="wizard-footer">
           <NuxtLink :to="isAuthenticated ? '/dashboard' : '/login'" class="action-btn-primary">
-            <span>{{ isAuthenticated ? 'Открыть панель управления' : 'Перейти ко входу' }}</span>
+            <span>{{ isAuthenticated ? t('setup.openDashboard') : t('setup.goToLogin') }}</span>
             <ArrowRight :size="17" />
           </NuxtLink>
         </footer>
@@ -274,14 +277,14 @@
     <!-- Anti-password warning modal for Step 4 -->
     <PasswordWarningModal
       :open="showPasswordModal"
-      title="⚠️ Для Root Admin пароль особенно опасен"
+      :title="t('setup.passwordModal.title')"
       :bullets="[
-        'Root Admin имеет полный доступ ко всей системе.',
-        'Passkey защищён от фишинга и не может утечь в базе паролей.'
+        t('setup.passwordModal.bullet1'),
+        t('setup.passwordModal.bullet2')
       ]"
-      checkbox-label="Я осознаю риски и всё равно хочу задать пароль для Root Admin"
-      primary-label="Настроить Passkey (Рекомендуется)"
-      proceed-label="Всё равно задать пароль"
+      :checkbox-label="t('setup.passwordModal.checkbox')"
+      :primary-label="t('setup.passwordModal.primary')"
+      :proceed-label="t('setup.passwordModal.proceed')"
       :dark="true"
       @close="showPasswordModal = false"
       @use-passkey="onModalUsePasskey"
@@ -296,6 +299,8 @@ import { ArrowRight, Check, Clock, KeyRound, ShieldCheck, Users } from 'lucide-v
 import { useAuth } from '~/composables/useAuth'
 
 definePageMeta({ layout: false })
+
+const { t } = useI18n()
 
 const {
   authMethods,
@@ -318,15 +323,15 @@ const isSingleOidcOnly = computed(
 
 const step4Subtitle = computed(() => {
   if (authMethods.value.passkey && authMethods.value.oidcProviders.length > 0) {
-    return 'Защитите аккаунт Root Admin с помощью Passkey (Touch ID / Face ID / ключ безопасности) или привяжите внешний аккаунт.'
+    return t('setup.step4SubPasskeyOidc')
   }
   if (authMethods.value.passkey) {
-    return 'Защитите аккаунт Root Admin с помощью Passkey (Touch ID / Face ID / ключ безопасности).'
+    return t('setup.step4SubPasskey')
   }
   if (authMethods.value.oidcProviders.length > 0) {
-    return 'Привяжите внешний аккаунт для входа в Root Admin.'
+    return t('setup.step4SubOidc')
   }
-  return 'Задайте пароль для входа в аккаунт Root Admin.'
+  return t('setup.step4SubPassword')
 })
 
 const shouldResumeCredentialStep = computed(
@@ -386,7 +391,7 @@ const submitRootAccount = async () => {
       currentStep.value = 5
     }
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось создать Root Admin.'
+    errorMessage.value = err instanceof Error ? err.message : t('setup.errors.createFailed')
   } finally {
     isSubmitting.value = false
   }
@@ -399,7 +404,7 @@ const handleRegisterPasskey = async () => {
     await registerPasskey()
     currentStep.value = 5
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось настроить Passkey.'
+    errorMessage.value = err instanceof Error ? err.message : t('setup.errors.passkeyFailed')
   } finally {
     isSubmitting.value = false
   }
@@ -412,7 +417,7 @@ const handleSetPassword = async (password: string) => {
     await setPassword(password)
     currentStep.value = 5
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось сохранить пароль.'
+    errorMessage.value = err instanceof Error ? err.message : t('setup.errors.passwordFailed')
   } finally {
     isSubmitting.value = false
   }
@@ -428,7 +433,7 @@ const handleLinkOidc = async (providerId: string) => {
     }
   } catch (err: unknown) {
     errorMessage.value =
-      err instanceof Error ? err.message : 'Не удалось привязать внешний аккаунт.'
+      err instanceof Error ? err.message : t('setup.errors.oidcFailed')
     isSubmitting.value = false
   }
 }
@@ -472,6 +477,12 @@ const onModalProceedPassword = () => {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.wizard-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .first-launch-tag,

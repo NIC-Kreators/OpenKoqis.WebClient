@@ -16,7 +16,7 @@
 
       <nav
         class="sidebar-nav"
-        aria-label="Основная навигация"
+        :aria-label="t('nav.ariaMain')"
         @scroll="hideNavTooltip"
       >
         <div
@@ -57,14 +57,14 @@
         <button
           type="button"
           class="collapse-footer-btn"
-          :title="isCollapsed ? 'Развернуть меню' : 'Свернуть меню'"
+          :title="isCollapsed ? t('nav.expandMenu') : t('nav.collapseMenu')"
           @click="toggleSidebar"
         >
           <ChevronsLeft
             class="collapse-footer-icon"
             :class="{ 'is-rotated': isCollapsed }"
           />
-          <span class="collapse-footer-text">Свернуть меню</span>
+          <span class="collapse-footer-text">{{ t('nav.collapseMenu') }}</span>
         </button>
       </div>
     </aside>
@@ -74,7 +74,7 @@
       <!-- TOPBAR -->
       <header class="topbar">
         <div class="topbar-left">
-          <nav class="breadcrumbs" aria-label="Навигационная цепочка">
+          <nav class="breadcrumbs" :aria-label="t('nav.ariaBreadcrumbs')">
             <span>OpenKoqis</span>
             <template v-for="(crumb, idx) in breadcrumbs" :key="crumb">
               <span class="crumb-sep">/</span>
@@ -94,7 +94,7 @@
             role="status"
           >
             <span class="conn-pill-dot" />
-            <span>{{ connectivityStatus === 'no-internet' ? 'Нет сети' : 'Нет связи' }}</span>
+            <span>{{ connectivityStatus === 'no-internet' ? t('topbar.noInternet') : t('topbar.noConnection') }}</span>
           </div>
 
           <!-- Notifications Bell -->
@@ -102,7 +102,7 @@
             <button
               type="button"
               class="icon-btn notif-btn"
-              title="Уведомления"
+              :title="t('topbar.notifications')"
               @click="togglePopover('notif')"
             >
               <Bell :size="17" />
@@ -113,7 +113,7 @@
 
             <div class="notif-popover" :class="{ open: openPopover === 'notif' }">
               <div class="notif-head">
-                <span class="notif-head-title">Уведомления</span>
+                <span class="notif-head-title">{{ t('topbar.notifications') }}</span>
                 <span v-if="alerts.length > 0" class="notif-count-sub">
                   {{ alerts.length }}
                 </span>
@@ -140,7 +140,7 @@
                         @click="handleResolveAlert(alert.id)"
                       >
                         <Check :size="12" />
-                        <span>Закрыть</span>
+                        <span>{{ t('common.close') }}</span>
                       </button>
                     </div>
                   </div>
@@ -148,44 +148,19 @@
               </div>
 
               <div v-else class="notif-empty">
-                Активных уведомлений нет
+                {{ t('topbar.noNotifications') }}
               </div>
             </div>
           </div>
 
           <!-- Language Selector -->
-          <div ref="langRef" class="popover-wrap">
-            <button
-              type="button"
-              class="lang-btn"
-              title="Выбрать язык"
-              @click="togglePopover('lang')"
-            >
-              <Globe :size="15" />
-              <span>{{ currentLang }}</span>
-              <ChevronDown :size="12" class="caret-icon" />
-            </button>
-
-            <div class="lang-dropdown" :class="{ open: openPopover === 'lang' }">
-              <button
-                v-for="lang in languages"
-                :key="lang.code"
-                type="button"
-                class="lang-item"
-                :class="{ active: currentLang === lang.code }"
-                @click="selectLang(lang.code)"
-              >
-                <span>{{ lang.label }}</span>
-                <span class="lang-code-sub">{{ lang.code }}</span>
-              </button>
-            </div>
-          </div>
+          <LanguageSwitcher variant="topbar" />
 
           <!-- Theme Toggle -->
           <button
             type="button"
             class="icon-btn"
-            :title="isDark ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'"
+            :title="isDark ? t('topbar.switchToLight') : t('topbar.switchToDark')"
             @click="toggleTheme"
           >
             <Sun v-if="isDark" :size="17" />
@@ -208,7 +183,7 @@
               <div class="user-dd-head">
                 <div class="user-dd-name">{{ displayUserName }}</div>
                 <div class="user-dd-login">
-                  @{{ currentUser?.login || 'user' }} · {{ displayRoleRu }}
+                  @{{ currentUser?.login || 'user' }} · {{ displayRoleLocalized }}
                 </div>
               </div>
               <button
@@ -218,7 +193,7 @@
               >
                 <Sun v-if="isDark" :size="15" />
                 <Moon v-else :size="15" />
-                <span>{{ isDark ? 'Светлая тема' : 'Тёмная тема' }}</span>
+                <span>{{ isDark ? t('topbar.lightTheme') : t('topbar.darkTheme') }}</span>
               </button>
               <div class="dd-sep" />
               <button
@@ -227,7 +202,7 @@
                 @click="handleLogout"
               >
                 <LogOut :size="15" />
-                <span>Выйти</span>
+                <span>{{ t('topbar.signOut') }}</span>
               </button>
             </div>
           </div>
@@ -296,6 +271,7 @@ interface NavItem {
 
 const SIDEBAR_STORAGE_KEY = 'openkoqis_sidebar_collapsed'
 
+const { t, localeProperties } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { currentUser, displayRoleName, signOut } = useAuth()
@@ -308,8 +284,8 @@ const handleOfflineRetry = async () => {
   if (isOffline.value) {
     useToast().push({
       tone: 'danger',
-      title: 'Сервер всё ещё не отвечает',
-      message: 'Попробуем подключиться снова, когда вы повторите действие.',
+      title: t('topbar.retryStillOfflineTitle'),
+      message: t('topbar.retryStillOfflineMessage'),
       autoHideMs: 3500,
       dedupeKey: 'net:banner-retry'
     })
@@ -318,47 +294,39 @@ const handleOfflineRetry = async () => {
 
 const isCollapsed = ref(false)
 const navTooltip = ref<{ text: string; top: number; left: number } | null>(null)
-const openPopover = ref<'notif' | 'lang' | 'user' | null>(null)
-const currentLang = ref<'RU' | 'EN' | 'KZ'>('RU')
+const openPopover = ref<'notif' | 'user' | null>(null)
 const toastMessage = ref<string | null>(null)
 let toastTimer: ReturnType<typeof setTimeout> | null = null
 
 const notifRef = ref<HTMLElement | null>(null)
-const langRef = ref<HTMLElement | null>(null)
 const userRef = ref<HTMLElement | null>(null)
 
-const languages: Array<{ code: 'RU' | 'EN' | 'KZ'; label: string }> = [
-  { code: 'RU', label: 'Русский' },
-  { code: 'EN', label: 'English' },
-  { code: 'KZ', label: 'Қазақша' }
-]
-
-const navSections: Array<{ label: string; items: NavItem[] }> = [
+const navSections = computed<Array<{ label: string; items: NavItem[] }>>(() => [
   {
-    label: 'Обзор',
+    label: t('nav.sections.overview'),
     items: [
-      { id: 'main', label: 'Главная', to: '/dashboard', icon: Home },
-      { id: 'metrics', label: 'Метрики', icon: LayoutDashboard }
+      { id: 'main', label: t('nav.items.main'), to: '/dashboard', icon: Home },
+      { id: 'metrics', label: t('nav.items.metrics'), icon: LayoutDashboard }
     ]
   },
   {
-    label: 'Операции',
+    label: t('nav.sections.operations'),
     items: [
-      { id: 'bins', label: 'Контейнеры', icon: Trash2 },
-      { id: 'devices', label: 'Устройства', icon: Cpu },
-      { id: 'drivers', label: 'Водители', icon: Truck },
-      { id: 'driver-view', label: 'Режим водителя', icon: Navigation }
+      { id: 'bins', label: t('nav.items.bins'), icon: Trash2 },
+      { id: 'devices', label: t('nav.items.devices'), icon: Cpu },
+      { id: 'drivers', label: t('nav.items.drivers'), icon: Truck },
+      { id: 'driver-view', label: t('nav.items.driverView'), icon: Navigation }
     ]
   },
   {
-    label: 'Управление',
+    label: t('nav.sections.management'),
     items: [
-      { id: 'users', label: 'Пользователи', icon: Users },
-      { id: 'settings', label: 'Настройки', icon: Settings }
+      { id: 'users', label: t('nav.items.users'), icon: Users },
+      { id: 'settings', label: t('nav.items.settings'), icon: Settings }
     ]
   },
   {
-    label: 'DEVELOPMENT',
+    label: t('nav.sections.development'),
     items: [
       { id: 'dev-map', label: 'Карта (legacy)', to: '/dev/legacy', query: { tab: 'map' }, icon: MapIcon },
       { id: 'dev-routes', label: 'Маршруты (legacy)', to: '/dev/legacy', query: { tab: 'truckbrain' }, icon: RouteIcon },
@@ -369,7 +337,7 @@ const navSections: Array<{ label: string; items: NavItem[] }> = [
       { id: 'dev-splash', label: 'Заставка (/)', to: '/', icon: Play }
     ]
   }
-]
+])
 
 const legacyTabTitles: Record<string, string> = {
   map: 'Карта (legacy)',
@@ -381,6 +349,9 @@ const legacyTabTitles: Record<string, string> = {
 }
 
 const breadcrumbs = computed<string[]>(() => {
+  if (Array.isArray(route.meta.breadcrumbKeys) && route.meta.breadcrumbKeys.length > 0) {
+    return (route.meta.breadcrumbKeys as string[]).map(key => t(key))
+  }
   if (Array.isArray(route.meta.breadcrumbs) && route.meta.breadcrumbs.length > 0) {
     return route.meta.breadcrumbs as string[]
   }
@@ -389,24 +360,24 @@ const breadcrumbs = computed<string[]>(() => {
     return ['DEVELOPMENT', legacyTabTitles[tab] || 'Карта (legacy)']
   }
   if (route.path === '/dashboard') {
-    return ['Главная']
+    return [t('nav.items.main')]
   }
-  return ['Главная']
+  return [t('nav.items.main')]
 })
 
 const displayUserName = computed(() => {
-  return currentUser.value?.fullName || currentUser.value?.login || 'Пользователь'
+  return currentUser.value?.fullName || currentUser.value?.login || t('common.user')
 })
 
-const displayRoleRu = computed(() => {
+const displayRoleLocalized = computed(() => {
   const role = displayRoleName.value
   const map: Record<string, string> = {
-    'Root Admin': 'Администратор',
-    Dispatcher: 'Диспетчер',
-    Driver: 'Водитель',
-    Analyst: 'Аналитик'
+    'Root Admin': t('roles.rootAdmin'),
+    Dispatcher: t('roles.dispatcher'),
+    Driver: t('roles.driver'),
+    Analyst: t('roles.analyst')
   }
-  return map[role] || role || 'Пользователь'
+  return map[role] || role || t('roles.fallback')
 })
 
 const userInitials = computed(() => {
@@ -444,7 +415,7 @@ const handleNavClick = (item: NavItem) => {
     void router.push(item.query ? { path: item.to, query: item.query } : item.to)
     return
   }
-  showToast(`Раздел «${item.label}» скоро появится`)
+  showToast(t('nav.comingSoon', { section: item.label }))
 }
 
 const showNavTooltip = (event: Event, text: string) => {
@@ -471,13 +442,8 @@ const toggleSidebar = () => {
   }
 }
 
-const togglePopover = (key: 'notif' | 'lang' | 'user') => {
+const togglePopover = (key: 'notif' | 'user') => {
   openPopover.value = openPopover.value === key ? null : key
-}
-
-const selectLang = (code: 'RU' | 'EN' | 'KZ') => {
-  currentLang.value = code
-  openPopover.value = null
 }
 
 const handleToggleThemeFromMenu = () => {
@@ -498,14 +464,16 @@ const handleLogout = async () => {
 const formatAlertTime = (ts: string) => {
   const d = new Date(ts)
   if (Number.isNaN(d.getTime())) return ts
-  return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleTimeString(localeProperties.value.language || 'ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit'
+  })
 }
 
 const handleDocumentClick = (e: MouseEvent) => {
   const target = e.target as Node
   if (
     notifRef.value?.contains(target) ||
-    langRef.value?.contains(target) ||
     userRef.value?.contains(target)
   ) {
     return

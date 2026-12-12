@@ -23,7 +23,7 @@
         @click="toggleRoute"
       >
         <RouteIcon :size="14" />
-        <span>Маршрут</span>
+        <span>{{ t('map.route') }}</span>
       </button>
     </div>
 
@@ -61,6 +61,8 @@ const emit = defineEmits<{
   (e: 'select', bin: Container): void
 }>()
 
+const { t, locale } = useI18n()
+
 const mapContainerRef = ref<HTMLDivElement | null>(null)
 const selectedDistricts = ref<string[]>(['all'])
 const showRoutePolyline = ref(true)
@@ -75,7 +77,7 @@ let depotMarker: any = null
 const districts = computed(() => {
   const unique = Array.from(new Set(props.containers.map(c => c.district))).sort()
   return [
-    { id: 'all', name: 'Все районы' },
+    { id: 'all', name: t('map.allDistricts') },
     ...unique.map(d => ({ id: d, name: d.replace(' район', '') }))
   ]
 })
@@ -110,9 +112,9 @@ const toggleDistrict = (distId: string) => {
 }
 
 const getFillLabel = (pct: number) => {
-  if (pct >= 85) return 'Требует вывоза'
-  if (pct >= 60) return 'Почти заполнен'
-  return 'В норме'
+  if (pct >= 85) return t('dashboard.fillStatus.critical')
+  if (pct >= 60) return t('dashboard.fillStatus.warning')
+  return t('dashboard.fillStatus.normal')
 }
 
 onMounted(async () => {
@@ -177,7 +179,7 @@ const addDepotMarker = () => {
           <circle cx="17" cy="18" r="2"/>
           <circle cx="7" cy="18" r="2"/>
         </svg>
-        <span>Автобаза</span>
+        <span>${t('map.depot')}</span>
       </div>
     `,
     iconSize: [104, 32],
@@ -185,7 +187,7 @@ const addDepotMarker = () => {
   })
 
   depotMarker = L.marker(depotCoords, { icon: depotIcon })
-    .bindPopup(`<strong>${depot.name}</strong><br><span style="color:#6B7280">Точка старта и финиша рейса</span>`)
+    .bindPopup(`<strong>${depot.name}</strong><br><span style="color:#6B7280">${t('map.depotPopupSub')}</span>`)
     .addTo(mapInstance)
 }
 
@@ -234,7 +236,7 @@ const renderMarkers = () => {
         <div style="font-weight: 600; margin-bottom: 2px;">${bin.address}</div>
         <div style="font-size: 12px; color: #6B7280; margin-bottom: 6px;">${bin.district}</div>
         <div style="font-weight: 600;">
-          Заполнение: <span style="color: ${pctColor}">${bin.fillLevelPct}%</span>
+          ${t('map.fillLabel')}: <span style="color: ${pctColor}">${bin.fillLevelPct}%</span>
         </div>
         <div style="font-size: 12px; color: #4B5563;">${getFillLabel(bin.fillLevelPct)}</div>
       </div>
@@ -280,7 +282,7 @@ const drawRoute = () => {
   }).addTo(mapInstance)
 
   routePolylineLayer.bindTooltip(
-    `<strong>Текущий маршрут</strong><br>Остановок: ${visibleStops.length} · ${props.route.distanceKm} км`,
+    `<strong>${t('map.currentRoute')}</strong><br>${t('map.routeTooltipMeta', { count: visibleStops.length, distance: props.route.distanceKm })}`,
     { sticky: true }
   )
 }
@@ -344,6 +346,14 @@ watch(
   },
   { deep: true }
 )
+
+watch(locale, () => {
+  addDepotMarker()
+  renderMarkers()
+  if (showRoutePolyline.value) {
+    drawRoute()
+  }
+})
 </script>
 
 <style>

@@ -15,7 +15,7 @@
 
         <div class="auth-modal-actions">
           <button type="button" class="btn-primary full" @click="emit('use-passkey')">
-            {{ primaryLabel }}
+            {{ resolvedPrimaryLabel }}
           </button>
           <button
             type="button"
@@ -23,7 +23,7 @@
             :disabled="!acknowledged"
             @click="emit('proceed')"
           >
-            {{ proceedLabel }}
+            {{ resolvedProceedLabel }}
           </button>
         </div>
       </div>
@@ -32,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -45,8 +45,8 @@ const props = withDefaults(
     dark?: boolean
   }>(),
   {
-    primaryLabel: 'Настроить Passkey (Рекомендуется)',
-    proceedLabel: 'Всё равно продолжить с паролем',
+    primaryLabel: '',
+    proceedLabel: '',
     dark: true
   }
 )
@@ -56,6 +56,10 @@ const emit = defineEmits<{
   (e: 'use-passkey'): void
   (e: 'proceed'): void
 }>()
+
+const { t } = useI18n()
+const resolvedPrimaryLabel = computed(() => props.primaryLabel || t('password.modalDefaultPrimary'))
+const resolvedProceedLabel = computed(() => props.proceedLabel || t('password.modalDefaultProceed'))
 
 const acknowledged = ref(false)
 
