@@ -259,7 +259,7 @@
     }
     .step-bars {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 6px;
     }
     .step-bar {
@@ -951,9 +951,9 @@
       <a href="#loading">Загрузка</a>
       <a href="#ra-1">Root · 1</a>
       <a href="#ra-2">Root · 2</a>
-      <a href="#ra-3a">Root · 3A</a>
-      <a href="#ra-3b">Root · 3B</a>
+      <a href="#ra-3">Root · 3</a>
       <a href="#ra-4">Root · 4</a>
+      <a href="#ra-5">Root · 5</a>
       <a href="#login">Вход</a>
       <a href="#email-code">Email-код</a>
       <a href="#invite-setup">Приглашение</a>
@@ -1000,9 +1000,10 @@
           </header>
 
           <div class="step-ind">
-            <span class="wizard-tag">Шаг 1 из 4</span>
+            <span class="wizard-tag">Шаг 1 из 5</span>
             <div class="step-bars" aria-hidden="true">
               <span class="step-bar active"></span>
+              <span class="step-bar"></span>
               <span class="step-bar"></span>
               <span class="step-bar"></span>
               <span class="step-bar"></span>
@@ -1045,10 +1046,11 @@
           </header>
 
           <div class="step-ind">
-            <span class="wizard-tag">Шаг 2 из 4</span>
+            <span class="wizard-tag">Шаг 2 из 5</span>
             <div class="step-bars" aria-hidden="true">
               <span class="step-bar active"></span>
               <span class="step-bar active"></span>
+              <span class="step-bar"></span>
               <span class="step-bar"></span>
               <span class="step-bar"></span>
             </div>
@@ -1101,7 +1103,7 @@
 
             <div class="btn-row">
               <a href="#ra-1" class="btn-secondary">Назад</a>
-              <a href="#ra-3a" class="btn-primary">
+              <a href="#ra-3" class="btn-primary">
                 <span>Дальше</span>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </a>
@@ -1112,12 +1114,12 @@
     </section>
 
     <!-- ================================================================
-         4. ROOT ADMIN · 3 РЕЖИМ А (СОЗДАЁМ БЕЗ ПАРОЛЯ → ИНВАЙТ / PASSKEY)
+         4. ROOT ADMIN · 3 ДАННЫЕ АККАУНТА
          ================================================================ -->
-    <section class="board" id="ra-3a">
+    <section class="board" id="ra-3">
       <div class="board-head">
-        <h2 class="board-title">4. Root Admin · 3 Режим А (создаём новый аккаунт)</h2>
-        <span class="board-note">Без пароля — сервер создаёт Root Admin и возвращает инвайт для настройки Passkey / способа входа на следующем шаге</span>
+        <h2 class="board-title">4. Root Admin · 3 Данные аккаунта</h2>
+        <span class="board-note">Токен инициализации, логин и имя. Для нового аккаунта далее откроется шаг 4 (настройка входа); для существующего внешнего — сразу шаг 5 «Готово».</span>
       </div>
       <div class="frame frame-900">
         <div class="truck-slot" data-placement="right" data-dim="0.9"></div>
@@ -1129,11 +1131,12 @@
           </header>
 
           <div class="step-ind">
-            <span class="wizard-tag">Шаг 3 из 4</span>
+            <span class="wizard-tag">Шаг 3 из 5</span>
             <div class="step-bars" aria-hidden="true">
               <span class="step-bar active"></span>
               <span class="step-bar active"></span>
               <span class="step-bar active"></span>
+              <span class="step-bar"></span>
               <span class="step-bar"></span>
             </div>
           </div>
@@ -1141,7 +1144,7 @@
           <section class="wizard-body">
             <div>
               <h1 class="h1-brand" style="margin-bottom:8px">Создайте Root Admin</h1>
-              <p class="lead-p">Введите токен инициализации и данные аккаунта. Способ входа (Passkey или другой) вы настроите на следующем шаге.</p>
+              <p class="lead-p">Введите токен инициализации и данные аккаунта.</p>
             </div>
 
             <form class="form-stack" style="max-width:460px" onsubmit="event.preventDefault()">
@@ -1172,8 +1175,8 @@
 
               <div class="btn-row">
                 <a href="#ra-2" class="btn-secondary">Назад</a>
-                <a href="#invite-setup" class="btn-primary">
-                  <span>Создать и настроить вход</span>
+                <a href="#ra-4" class="btn-primary">
+                  <span>Дальше</span>
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                 </a>
               </div>
@@ -1184,24 +1187,21 @@
     </section>
 
     <!-- ================================================================
-         5. ROOT ADMIN · 3 РЕЖИМ Б (НАЗНАЧАЕМ + ТОКЕН + ПОДТВЕРЖДЕНИЕ ВХОДА)
+         5. ROOT ADMIN · 4 НАСТРОЙКА ВХОДА (PASSKEY-FIRST / ПАРОЛЬ)
          ================================================================ -->
-    <section class="board" id="ra-3b">
+    <section class="board" id="ra-4">
       <div class="board-head">
-        <h2 class="board-title">5. Root Admin · 3 Режим Б (назначаем существующий аккаунт)</h2>
-        <span class="board-note">Токен инициализации + подтверждение, что аккаунт рабочий (пароль без повтора, Passkey или OAuth — без деталей про IdP)</span>
+        <h2 class="board-title">5. Root Admin · 4 Настройка входа</h2>
+        <span class="board-note">Происходит сразу внутри мастера до экрана «Готово». Пропускается, если привязан существующий внешний аккаунт.</span>
       </div>
-
       <div class="auth-toolbar">
         <div class="auth-toolbar-row">
-          <span class="toolbar-label">Способ подтверждения аккаунта:</span>
-          <button type="button" class="preset-btn active" data-rb-mode="default">По умолчанию (Passkey + Google + Apple)</button>
-          <button type="button" class="preset-btn" data-rb-mode="password">Логин и пароль (без повтора)</button>
-          <button type="button" class="preset-btn" data-rb-mode="all">Пароль + Passkey + OAuth</button>
+          <span class="toolbar-label">Состояние шага:</span>
+          <button type="button" class="preset-btn active" data-ra4-view="passkey">По умолчанию (Passkey-first)</button>
+          <button type="button" class="preset-btn" data-ra4-view="password">Создание пароля (2 поля + правила)</button>
         </div>
       </div>
-
-      <div class="frame frame-900">
+      <div class="frame frame-900" id="ra4-frame">
         <div class="truck-slot" data-placement="right" data-dim="0.9"></div>
         <div class="wizard-scrim"></div>
         <main class="wizard-main">
@@ -1211,8 +1211,9 @@
           </header>
 
           <div class="step-ind">
-            <span class="wizard-tag">Шаг 3 из 4</span>
+            <span class="wizard-tag">Шаг 4 из 5</span>
             <div class="step-bars" aria-hidden="true">
+              <span class="step-bar active"></span>
               <span class="step-bar active"></span>
               <span class="step-bar active"></span>
               <span class="step-bar active"></span>
@@ -1222,26 +1223,41 @@
 
           <section class="wizard-body">
             <div>
-              <h1 class="h1-brand" style="margin-bottom:8px">Назначьте Root Admin</h1>
-              <p class="lead-p">
-                Введите токен инициализации и войдите в аккаунт, чтобы подтвердить его и назначить Root Admin.
-              </p>
+              <h1 class="h1-brand" style="margin-bottom:8px">Настройте вход</h1>
+              <p class="lead-p">Защитите аккаунт Root Admin с помощью Passkey (Touch ID / Face ID / ключ безопасности).</p>
             </div>
 
-            <div id="rb-form-root" style="max-width:440px">
-              <!-- Rendered dynamically by script below -->
-            </div>
+            <div id="ra4-cred-root" style="max-width:440px"></div>
           </section>
         </main>
+
+        <!-- Anti-password modal inside Step 4 -->
+        <div class="auth-modal-backdrop" id="ra4-shame-modal">
+          <div class="auth-modal-box">
+            <h3 class="auth-modal-title">⚠️ Для Root Admin пароль особенно опасен</h3>
+            <ul class="auth-modal-list">
+              <li>Root Admin имеет полный доступ ко всей системе.</li>
+              <li>Passkey защищён от фишинга и не может утечь в базе паролей.</li>
+            </ul>
+            <label class="shame-check">
+              <input type="checkbox" id="ra4-shame-cb" />
+              <span>Я осознаю риски и всё равно хочу задать пароль для Root Admin</span>
+            </label>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+              <button type="button" class="btn-primary full" id="ra4-shame-use-pk">Настроить Passkey (Рекомендуется)</button>
+              <button type="button" class="shame-link" id="ra4-shame-proceed" disabled>Всё равно задать пароль</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ================================================================
-         6. ROOT ADMIN · 4 ГОТОВО
+         6. ROOT ADMIN · 5 ГОТОВО
          ================================================================ -->
-    <section class="board" id="ra-4">
+    <section class="board" id="ra-5">
       <div class="board-head">
-        <h2 class="board-title">6. Root Admin · 4 Готово</h2>
+        <h2 class="board-title">6. Root Admin · 5 Готово</h2>
       </div>
       <div class="frame frame-900">
         <div class="truck-slot" data-placement="right" data-dim="0.9"></div>
@@ -1253,8 +1269,9 @@
           </header>
 
           <div class="step-ind">
-            <span class="wizard-tag">Шаг 4 из 4</span>
+            <span class="wizard-tag">Шаг 5 из 5</span>
             <div class="step-bars" aria-hidden="true">
+              <span class="step-bar active"></span>
               <span class="step-bar active"></span>
               <span class="step-bar active"></span>
               <span class="step-bar active"></span>
@@ -1269,7 +1286,7 @@
 
             <div>
               <h1 class="h1-brand" style="margin-bottom:8px">Root Admin готов</h1>
-              <p class="lead-p">Установка готова к работе. Что сделать дальше:</p>
+              <p class="lead-p">Аккаунт и вход настроены. Что сделать дальше:</p>
             </div>
 
             <ol class="next-list">
@@ -1288,8 +1305,8 @@
             </ol>
 
             <div class="btn-row">
-              <a href="#login" class="btn-primary">
-                <span>Перейти ко входу</span>
+              <a href="./user-management.html" class="btn-primary">
+                <span>Открыть панель управления</span>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </a>
             </div>
@@ -1402,7 +1419,22 @@
     <section class="board" id="invite-setup">
       <div class="board-head">
         <h2 class="board-title">9. Приглашение и первичная настройка входа</h2>
-        <span class="board-note">Администратор никогда не задаёт пароль — сотрудник открывает ссылку-приглашение и настраивает Passkey (рекомендуется) или пароль</span>
+        <span class="board-note">Путь: Админ создаёт пользователя → отправляет ссылку-приглашение (или код) → сотрудник открывает ссылку и привязывает Passkey, SSO или пароль</span>
+      </div>
+      <div class="auth-toolbar">
+        <div class="auth-toolbar-row">
+          <span class="toolbar-label">Экран:</span>
+          <button type="button" class="preset-btn active" data-inv-view="passkey">Выбор способа входа</button>
+          <button type="button" class="preset-btn" data-inv-view="password">Создание пароля (2 поля + правила)</button>
+          <button type="button" class="preset-btn" data-inv-view="code">Ввод кода вручную</button>
+        </div>
+        <div class="auth-toolbar-row">
+          <span class="toolbar-label">Доступные SSO:</span>
+          <button type="button" class="toggle-chip on" data-inv-sso="google"><span class="dot"></span>Google</button>
+          <button type="button" class="toggle-chip on" data-inv-sso="apple"><span class="dot"></span>Apple</button>
+          <button type="button" class="toggle-chip on" data-inv-sso="github"><span class="dot"></span>GitHub</button>
+          <button type="button" class="toggle-chip" data-inv-sso="corpSso"><span class="dot"></span>Корп. SSO</button>
+        </div>
       </div>
       <div class="frame frame-900" id="invite-frame">
         <div class="truck-slot" data-placement="center" data-dim="0.35"></div>
@@ -1432,11 +1464,11 @@
     </section>
 
     <!-- ================================================================
-         9. UI-КИТ — APPLE-STYLE FLOATING INPUTS & BUTTONS
+         10. UI-КИТ — APPLE-STYLE FLOATING INPUTS & BUTTONS
          ================================================================ -->
     <section class="board" id="components">
       <div class="board-head">
-        <h2 class="board-title">9. UI-кит — минималистичные поля (как на сайтах Apple) и кнопки</h2>
+        <h2 class="board-title">10. UI-кит — минималистичные поля (как на сайтах Apple) и кнопки</h2>
         <span class="board-note">Кликните по полям, чтобы увидеть плавный переход floating label</span>
       </div>
       <div class="frame">
@@ -1618,6 +1650,7 @@
       passkey: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4"/><path d="M18 5l2 2"/><path d="M15 8l2 2"/></svg>`,
       google: `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.14-4.06 1.14-3.12 0-5.77-2.11-6.72-4.95H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28V6.62H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.99-3.1z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.1C6.23 6.88 8.88 4.77 12 4.77z"/></svg>`,
       apple: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>`,
+      github: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.93c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.97 10.97 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>`,
       eye: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>`
     };
 
@@ -1654,76 +1687,6 @@
     document.getElementById('demo-pk-s').innerHTML = `${ICONS.passkey}<span>Войти с помощью Passkey</span>`;
     document.getElementById('demo-google').innerHTML = `${ICONS.google}<span>Войти через Google</span>`;
     document.getElementById('demo-apple').innerHTML = `${ICONS.apple}<span>Войти через Apple</span>`;
-
-    /* =====================================================================
-       ROOT ADMIN MODE B (Initialization Token + live account verification)
-       ===================================================================== */
-    let rbMode = 'default';
-
-    function renderModeB() {
-      const root = document.getElementById('rb-form-root');
-      const showPass = rbMode === 'password' || rbMode === 'all';
-      const showAlt = rbMode === 'default' || rbMode === 'all';
-
-      let html = `<form class="form-stack" onsubmit="event.preventDefault()">`;
-
-      // Always require Initialization Token
-      html += `
-        <div class="af-field">
-          <input id="rb-token" class="af-input" type="text" placeholder=" " autocomplete="off" />
-          <label class="af-label" for="rb-token">Токен инициализации</label>
-        </div>
-      `;
-
-      // Password verification (Login + single Password, NO confirmation field)
-      if (showPass) {
-        html += `
-          <div class="af-field">
-            <input id="rb-login" class="af-input" type="text" placeholder=" " value="admin.city" autocomplete="username" />
-            <label class="af-label" for="rb-login">Логин</label>
-          </div>
-          <div class="af-field">
-            <input id="rb-pass" class="af-input has-right" type="password" placeholder=" " autocomplete="current-password" />
-            <label class="af-label" for="rb-pass">Пароль</label>
-            <button type="button" class="af-eye" data-toggle-pass="rb-pass" aria-label="Показать пароль">${ICONS.eye}</button>
-          </div>
-          <a href="#ra-4" class="btn-primary full">Подтвердить и назначить</a>
-        `;
-      }
-
-      // Passwordless / OAuth / Passkey verification
-      if (showAlt) {
-        if (showPass) {
-          html += `<div class="divider">или подтвердите через</div>`;
-        }
-        const pkCls = showPass ? 'btn-oauth' : 'btn-primary full';
-        html += `
-          <div class="auth-group">
-            <a href="#ra-4" class="${pkCls}" style="text-decoration:none">${ICONS.passkey}<span>Подтвердить через Passkey</span></a>
-            ${!showPass ? `<div class="divider">или</div>` : ''}
-            <a href="#ra-4" class="btn-oauth" style="text-decoration:none">${ICONS.google}<span>Войти через Google</span></a>
-            <a href="#ra-4" class="btn-oauth" style="text-decoration:none">${ICONS.apple}<span>Войти через Apple</span></a>
-          </div>
-        `;
-      }
-
-      html += `
-        <div class="btn-row" style="margin-top:4px">
-          <a href="#ra-2" class="btn-secondary">Назад</a>
-        </div>
-      </form>`;
-
-      root.innerHTML = html;
-      bindPasswordToggles(root);
-    }
-
-    document.querySelectorAll('[data-rb-mode]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        rbMode = btn.dataset.rbMode;
-        document.querySelectorAll('[data-rb-mode]').forEach(b => b.classList.toggle('active', b === btn));
-        renderModeB();
-      });
-    });
 
     /* =====================================================================
        FLEXIBLE LOGIN BOARD (PASSKEY-FIRST + ANTI-PASSWORD SHAMING)
@@ -1902,16 +1865,196 @@
     };
 
     /* =====================================================================
-       INVITE & FIRST-TIME SETUP BOARD
+       ROOT ADMIN STEP 4 — CREDENTIAL SETUP (INSIDE WIZARD, BEFORE DONE!)
        ===================================================================== */
-    let invitePasswordUnlocked = false;
+    let ra4PasswordUnlocked = false;
+    function renderRa4Step() {
+      const root = document.getElementById('ra4-cred-root');
+      let html = `
+        <div class="auth-group">
+          <a href="#ra-5" class="btn-primary full" style="text-decoration:none">
+            ${ICONS.passkey}
+            <span>Настроить Passkey</span>
+            <span class="rec-pill">Рекомендуется</span>
+          </a>
+        </div>
+      `;
+
+      if (ra4PasswordUnlocked) {
+        html += `
+          <div class="divider" style="margin:16px 0">или пароль</div>
+          <div class="shame-alert" style="margin-bottom:14px">
+            ⚠️ Вы задаёте пароль для Root Admin. Рекомендуем добавить Passkey и удалить пароль позже.
+          </div>
+          <form class="form-stack" onsubmit="event.preventDefault()">
+            <div class="form-col">
+              <div class="af-field">
+                <input id="ra4-pass" class="af-input has-right" type="password" placeholder=" " autocomplete="new-password" />
+                <label class="af-label" for="ra4-pass">Новый пароль</label>
+                <button type="button" class="af-eye" data-toggle-pass="ra4-pass" aria-label="Показать пароль">${ICONS.eye}</button>
+              </div>
+              <div class="strength-bar-wrap">
+                <div class="strength-bars" id="ra4-strength-bars">
+                  <span class="s-bar"></span><span class="s-bar"></span><span class="s-bar"></span><span class="s-bar"></span>
+                </div>
+                <span class="af-hint" id="ra4-strength-label">Придумайте надёжный пароль</span>
+              </div>
+              <ul class="pw-rules" id="ra4-pw-rules">
+                <li class="pw-rule" data-rule="len">○ Минимум 8 символов</li>
+                <li class="pw-rule" data-rule="case">○ Заглавная и строчная</li>
+                <li class="pw-rule" data-rule="num">○ Хотя бы 1 цифра</li>
+                <li class="pw-rule" data-rule="sym">○ Спецсимвол (!@#$)</li>
+              </ul>
+            </div>
+
+            <div class="form-col">
+              <div class="af-field">
+                <input id="ra4-pass2" class="af-input" type="password" placeholder=" " autocomplete="new-password" />
+                <label class="af-label" for="ra4-pass2">Повторите пароль</label>
+              </div>
+              <span id="ra4-pass-match" class="af-hint"></span>
+            </div>
+
+            <div class="btn-row" style="margin-top:4px">
+              <a href="#ra-3" class="btn-secondary">Назад</a>
+              <button type="button" class="btn-primary" id="ra4-pass-submit" disabled>Сохранить и завершить</button>
+            </div>
+          </form>
+        `;
+      } else {
+        html += `
+          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:12px">
+            <button type="button" class="shame-link" id="btn-ra4-reveal-pass" style="align-self:flex-start;padding-left:0">Задать пароль (не рекомендуется)</button>
+            <a href="#ra-3" class="btn-secondary">Назад</a>
+          </div>
+        `;
+      }
+
+      root.innerHTML = html;
+      bindPasswordToggles(root);
+
+      const p1 = document.getElementById('ra4-pass');
+      const p2 = document.getElementById('ra4-pass2');
+      if (p1 && p2) {
+        const validateRa4 = () => {
+          const v = p1.value;
+          const v2 = p2.value;
+          const checks = {
+            len: v.length >= 8,
+            case: /[A-ZА-Я]/.test(v) && /[a-zа-я]/.test(v),
+            num: /\d/.test(v),
+            sym: /[^A-Za-zА-Яа-я0-9]/.test(v)
+          };
+          const score = Object.values(checks).filter(Boolean).length;
+          const rulesEl = document.getElementById('ra4-pw-rules');
+          Object.entries(checks).forEach(([k, met]) => {
+            const li = rulesEl.querySelector(`[data-rule="${k}"]`);
+            if (li) {
+              li.classList.toggle('met', met);
+              li.textContent = (met ? '✓ ' : '○ ') + li.textContent.slice(2);
+            }
+          });
+          const barCls = score <= 1 ? 'bad' : (score <= 3 ? 'warn' : 'ok');
+          document.querySelectorAll('#ra4-strength-bars .s-bar').forEach((b, i) => {
+            b.className = 's-bar' + (i < score ? ' ' + barCls : '');
+          });
+          const labels = ['Придумайте надёжный пароль', 'Слабый — нельзя сохранить', 'Слабый — добавьте требования', 'Почти готово', 'Надёжный пароль'];
+          document.getElementById('ra4-strength-label').textContent = v ? labels[score] : labels[0];
+
+          const matchEl = document.getElementById('ra4-pass-match');
+          const matched = v.length > 0 && v === v2;
+          if (!v2) { matchEl.className = 'af-hint'; matchEl.textContent = ''; }
+          else if (matched) { matchEl.className = 'pw-match-ok'; matchEl.textContent = '✓ Пароли совпадают'; }
+          else { matchEl.className = 'pw-match-err'; matchEl.textContent = 'Пароли не совпадают'; }
+
+          const submitBtn = document.getElementById('ra4-pass-submit');
+          submitBtn.disabled = !(score === 4 && matched);
+          submitBtn.onclick = () => { if (!submitBtn.disabled) location.hash = '#ra-5'; };
+        };
+        p1.addEventListener('input', validateRa4);
+        p2.addEventListener('input', validateRa4);
+        validateRa4();
+      }
+
+      const revBtn = document.getElementById('btn-ra4-reveal-pass');
+      if (revBtn) {
+        revBtn.onclick = () => {
+          const modal = document.getElementById('ra4-shame-modal');
+          const cb = document.getElementById('ra4-shame-cb');
+          const proc = document.getElementById('ra4-shame-proceed');
+          cb.checked = false;
+          proc.disabled = true;
+          cb.onchange = () => { proc.disabled = !cb.checked; };
+          modal.classList.add('open');
+        };
+      }
+    }
+
+    function syncRa4Toolbar() {
+      document.querySelectorAll('[data-ra4-view]').forEach(btn => {
+        btn.classList.toggle('active', (btn.dataset.ra4View === 'password') === ra4PasswordUnlocked);
+      });
+    }
+    document.querySelectorAll('[data-ra4-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ra4PasswordUnlocked = btn.dataset.ra4View === 'password';
+        syncRa4Toolbar();
+        renderRa4Step();
+      });
+    });
+    document.getElementById('ra4-shame-use-pk').onclick = () => {
+      document.getElementById('ra4-shame-modal').classList.remove('open');
+    };
+    document.getElementById('ra4-shame-proceed').onclick = () => {
+      document.getElementById('ra4-shame-modal').classList.remove('open');
+      ra4PasswordUnlocked = true;
+      syncRa4Toolbar();
+      renderRa4Step();
+    };
+
+    /* =====================================================================
+       INVITE & FIRST-TIME SETUP BOARD (PASSKEY + SSO PROVIDERS + PASSWORD)
+       ===================================================================== */
+    const inviteState = {
+      view: 'passkey', // 'passkey' | 'password' | 'code'
+      google: true,
+      apple: true,
+      github: true,
+      corpSso: false
+    };
+
     function renderInviteCard() {
       const root = document.getElementById('invite-card-root');
+
+      if (inviteState.view === 'code') {
+        root.innerHTML = `
+          <div class="login-header">
+            ${logoMarkup(24, true)}
+            <h1 class="login-title">Активация приглашения</h1>
+            <p class="login-sub">Введите 6-значный код, который вам передал администратор (если открыли страницу без прямой ссылки).</p>
+          </div>
+          <form class="form-stack" onsubmit="event.preventDefault()">
+            <div class="af-field">
+              <input id="inv-code-input" class="af-input" type="text" placeholder=" " value="482 910" autocomplete="off" />
+              <label class="af-label" for="inv-code-input">Код приглашения</label>
+            </div>
+            <button type="button" class="btn-primary full" id="btn-accept-invite-code">Продолжить</button>
+          </form>
+        `;
+        document.getElementById('btn-accept-invite-code').onclick = () => {
+          inviteState.view = 'passkey';
+          syncInviteToolbar();
+          renderInviteCard();
+        };
+        return;
+      }
+
+      const hasSso = inviteState.google || inviteState.apple || inviteState.github || inviteState.corpSso;
       let html = `
         <div class="login-header">
           ${logoMarkup(24, true)}
           <h1 class="login-title">Добро пожаловать!</h1>
-          <p class="login-sub">Приглашение для <strong>Emily Chen</strong> (@emily.chen) принято. Настройте способ входа.</p>
+          <p class="login-sub">Приглашение для <strong>Emily Chen</strong> (@emily.chen) принято. Выберите способ входа.</p>
         </div>
 
         <div class="auth-group">
@@ -1923,7 +2066,16 @@
         </div>
       `;
 
-      if (invitePasswordUnlocked) {
+      if (hasSso) {
+        html += `<div class="divider">или привязать внешний аккаунт</div><div class="auth-group">`;
+        if (inviteState.corpSso) html += `<button type="button" class="btn-oauth"><span>Привязать корпоративный SSO</span></button>`;
+        if (inviteState.google) html += `<button type="button" class="btn-oauth">${ICONS.google}<span>Привязать Google</span></button>`;
+        if (inviteState.apple) html += `<button type="button" class="btn-oauth">${ICONS.apple}<span>Привязать Apple</span></button>`;
+        if (inviteState.github) html += `<button type="button" class="btn-oauth">${ICONS.github}<span>Привязать GitHub</span></button>`;
+        html += `</div>`;
+      }
+
+      if (inviteState.view === 'password') {
         html += `
           <div class="divider">или пароль</div>
           <div class="shame-alert">
@@ -2036,9 +2188,35 @@
     };
     document.getElementById('invite-shame-proceed').onclick = () => {
       document.getElementById('invite-shame-modal').classList.remove('open');
-      invitePasswordUnlocked = true;
+      inviteState.view = 'password';
+      syncInviteToolbar();
       renderInviteCard();
     };
+
+    function syncInviteToolbar() {
+      document.querySelectorAll('[data-inv-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.invView === inviteState.view);
+      });
+      document.querySelectorAll('[data-inv-sso]').forEach(btn => {
+        btn.classList.toggle('on', !!inviteState[btn.dataset.invSso]);
+      });
+    }
+
+    document.querySelectorAll('[data-inv-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        inviteState.view = btn.dataset.invView;
+        syncInviteToolbar();
+        renderInviteCard();
+      });
+    });
+
+    document.querySelectorAll('[data-inv-sso]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        inviteState[btn.dataset.invSso] = !inviteState[btn.dataset.invSso];
+        syncInviteToolbar();
+        renderInviteCard();
+      });
+    });
 
     function syncToolbar() {
       document.querySelectorAll('[data-auth-toggle]').forEach(btn => {
@@ -2111,8 +2289,8 @@
     });
 
     bindPasswordToggles();
-    renderModeB();
     syncToolbar();
+    renderRa4Step();
     renderLoginCard();
     renderInviteCard();
   </script>
