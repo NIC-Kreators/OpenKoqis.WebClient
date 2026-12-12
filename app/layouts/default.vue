@@ -14,7 +14,11 @@
         </NuxtLink>
       </div>
 
-      <nav class="sidebar-nav" aria-label="Основная навигация">
+      <nav
+        class="sidebar-nav"
+        aria-label="Основная навигация"
+        @scroll="hideNavTooltip"
+      >
         <div
           v-for="section in navSections"
           :key="section.label"
@@ -28,14 +32,26 @@
             type="button"
             class="nav-item"
             :class="{ active: isNavActive(item) }"
-            :data-tooltip="item.label"
             @click="handleNavClick(item)"
+            @mouseenter="showNavTooltip($event, item.label)"
+            @mouseleave="hideNavTooltip"
+            @focus="showNavTooltip($event, item.label)"
+            @blur="hideNavTooltip"
           >
             <component :is="item.icon" class="nav-icon" />
             <span class="nav-item-text">{{ item.label }}</span>
           </button>
         </div>
       </nav>
+
+      <div
+        v-if="isCollapsed && navTooltip"
+        class="nav-floating-tooltip"
+        role="tooltip"
+        :style="{ top: `${navTooltip.top}px`, left: `${navTooltip.left}px` }"
+      >
+        {{ navTooltip.text }}
+      </div>
 
       <div class="sidebar-footer">
         <button
@@ -301,6 +317,7 @@ const handleOfflineRetry = async () => {
 }
 
 const isCollapsed = ref(false)
+const navTooltip = ref<{ text: string; top: number; left: number } | null>(null)
 const openPopover = ref<'notif' | 'lang' | 'user' | null>(null)
 const currentLang = ref<'RU' | 'EN' | 'KZ'>('RU')
 const toastMessage = ref<string | null>(null)
@@ -430,8 +447,25 @@ const handleNavClick = (item: NavItem) => {
   showToast(`Раздел «${item.label}» скоро появится`)
 }
 
+const showNavTooltip = (event: Event, text: string) => {
+  if (!isCollapsed.value) return
+  const target = event.currentTarget as HTMLElement | null
+  if (!target) return
+  const rect = target.getBoundingClientRect()
+  navTooltip.value = {
+    text,
+    top: rect.top + rect.height / 2,
+    left: rect.right + 10
+  }
+}
+
+const hideNavTooltip = () => {
+  navTooltip.value = null
+}
+
 const toggleSidebar = () => {
   isCollapsed.value = !isCollapsed.value
+  navTooltip.value = null
   if (import.meta.client) {
     localStorage.setItem(SIDEBAR_STORAGE_KEY, String(isCollapsed.value))
   }
@@ -640,7 +674,7 @@ onUnmounted(() => {
   background: var(--bg-chrome);
   display: flex;
   flex-direction: column;
-  transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
   user-select: none;
   position: sticky;
   top: 0;
@@ -657,46 +691,20 @@ onUnmounted(() => {
   padding: 0 14px 0 18px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
+  overflow: hidden;
+  transition: padding 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .app-shell.is-collapsed .sidebar-brand {
-  padding: 0 10px;
-  justify-content: center;
+  padding: 0 15.5px;
 }
 
 .ok-logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
   min-width: 0;
   text-decoration: none;
-}
-
-.ok-logo-mark {
-  flex: none;
-}
-
-.ok-logo-text {
-  font-family: var(--font-brand);
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.ok-logo-open {
-  color: var(--text-1);
-}
-
-.ok-logo-koqis {
-  color: #4CD137;
-}
-
-.app-shell.is-collapsed .ok-logo-text {
-  display: none;
 }
 
 .sidebar-nav {
@@ -706,7 +714,7 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 18px;
   overflow-y: auto;
-  overflow-x: visible;
+  overflow-x: hidden;
 }
 
 .nav-section {
@@ -795,12 +803,9 @@ onUnmounted(() => {
   display: none;
 }
 
-.app-shell.is-collapsed .nav-item::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  left: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%) translateX(-4px);
+.nav-floating-tooltip {
+  position: fixed;
+  transform: translateY(-50%);
   background: #18181B;
   color: #F4F4F5;
   font-size: 12px;
@@ -809,15 +814,8 @@ onUnmounted(() => {
   border-radius: 7px;
   white-space: nowrap;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.12s ease, transform 0.12s ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   z-index: 60;
-}
-
-.app-shell.is-collapsed .nav-item:hover::after {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
 }
 
 .sidebar-footer {

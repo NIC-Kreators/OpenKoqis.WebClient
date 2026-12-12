@@ -95,8 +95,9 @@
     </svg>
 
     <span
-      v-if="!iconOnly"
       aria-hidden="true"
+      class="ok-logo-text"
+      :class="{ 'is-hidden': iconOnly }"
       :style="textStyle"
     >
       <span :style="{ color: inkColor }">open</span><span style="color: #4CD137">koqis</span>
@@ -132,7 +133,6 @@ const inkColor = computed(() => (props.dark ? '#F2F5F1' : '#0E1410'))
 const containerStyle = computed(() => ({
   display: 'inline-flex',
   alignItems: 'center',
-  gap: `${gap.value}px`,
   userSelect: 'none' as const
 }))
 
@@ -141,7 +141,8 @@ const textStyle = computed(() => ({
   fontWeight: 700,
   fontSize: `${fontSize.value}px`,
   letterSpacing: '0.02em',
-  lineHeight: 1
+  lineHeight: 1,
+  marginLeft: props.iconOnly ? '0px' : `${gap.value}px`
 }))
 </script>
 
@@ -150,6 +151,28 @@ const textStyle = computed(() => ({
   display: block;
   flex-shrink: 0;
   overflow: visible;
+}
+
+.ok-logo-text {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 200px;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    max-width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin-left 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.18s ease,
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: max-width, opacity, transform;
+}
+
+.ok-logo-text.is-hidden {
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
 }
 
 .ok-logo-root.is-loading .ok-truck-rig {
@@ -245,6 +268,10 @@ const textStyle = computed(() => ({
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ok-logo-text {
+    transition: none;
+  }
+
   .ok-logo-root.is-loading .ok-truck-rig,
   .ok-logo-root.is-loading .ok-truck-body,
   .ok-logo-root.is-loading .ok-wheel-rim,
