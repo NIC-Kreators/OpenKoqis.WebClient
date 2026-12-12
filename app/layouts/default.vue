@@ -10,15 +10,7 @@
     <aside class="sidebar">
       <div class="sidebar-brand">
         <NuxtLink to="/dashboard" class="ok-logo" aria-label="OpenKoqis">
-          <svg viewBox="0 0 56 36" width="34" height="22" aria-hidden="true" class="ok-logo-mark">
-            <rect x="0" y="3" width="35" height="23" rx="4" fill="#4CD137" />
-            <path d="M37 10 H46.5 L55 18.5 V26 H37 Z" fill="#4CD137" />
-            <circle cx="10" cy="29.5" r="5.5" fill="#4CD137" />
-            <circle cx="45" cy="29.5" r="5.5" fill="#4CD137" />
-          </svg>
-          <span class="ok-logo-text">
-            <span class="ok-logo-open">open</span><span class="ok-logo-koqis">koqis</span>
-          </span>
+          <OpenKoqisLogo :dark="isDark" :size="22" :icon-only="isCollapsed" />
         </NuxtLink>
       </div>
 
