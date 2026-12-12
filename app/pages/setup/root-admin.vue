@@ -172,17 +172,18 @@
         </div>
 
         <div class="step-form">
-          <button
-            v-if="authMethods.passkey"
-            type="button"
-            class="action-btn-primary full"
-            :disabled="isSubmitting"
-            @click="handleRegisterPasskey"
-          >
-            <KeyRound :size="18" />
-            <span>{{ isSubmitting ? 'Регистрация Passkey…' : 'Настроить Passkey' }}</span>
-            <span class="rec-pill">Рекомендуется</span>
-          </button>
+          <div v-if="authMethods.passkey" class="passkey-cta-group">
+            <button
+              type="button"
+              class="action-btn-primary full"
+              :disabled="isSubmitting"
+              @click="handleRegisterPasskey"
+            >
+              <KeyRound :size="18" />
+              <span>{{ isSubmitting ? 'Регистрация Passkey…' : 'Настроить Passkey' }}</span>
+            </button>
+            <p class="rec-caption">Рекомендуется · Touch ID, Face ID или ключ</p>
+          </div>
 
           <template v-if="authMethods.oidcProviders.length > 0">
             <div v-if="authMethods.passkey" class="divider">или привязать внешний аккаунт</div>
@@ -665,12 +666,18 @@ const onModalProceedPassword = () => {
   text-decoration: underline;
 }
 
-.rec-pill {
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(7, 18, 9, 0.16);
-  font-size: 11px;
-  font-weight: 700;
+.passkey-cta-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rec-caption {
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgba(242, 245, 241, 0.55);
 }
 
 .divider {

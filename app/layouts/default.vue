@@ -553,6 +553,27 @@ onUnmounted(() => {
   --badge-green-ink: #166534;
   --shadow-pop: 0 10px 30px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
 
+  /* Glassmorphism Tokens (Light) */
+  --glass-topbar: rgba(236, 238, 243, 0.72);
+  --glass-pop-bg: rgba(255, 255, 255, 0.78);
+  --glass-pop-border: rgba(255, 255, 255, 0.82);
+  --glass-pop-shadow:
+    0 16px 40px rgba(15, 23, 42, 0.12),
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-tab-hover-bg: rgba(255, 255, 255, 0.52);
+  --glass-tab-hover-border: rgba(255, 255, 255, 0.72);
+  --glass-tab-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --glass-tab-active-bg: linear-gradient(
+    180deg,
+    rgba(148, 238, 114, 0.78) 0%,
+    rgba(126, 224, 88, 0.62) 100%
+  );
+  --glass-tab-active-border: rgba(76, 209, 55, 0.38);
+  --glass-tab-active-shadow:
+    0 3px 12px rgba(76, 209, 55, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.68);
+
   display: flex;
   min-height: 100vh;
   width: 100%;
@@ -592,6 +613,30 @@ onUnmounted(() => {
   --badge-green-bg: rgba(76, 209, 55, 0.14);
   --badge-green-ink: #7FE06C;
   --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px #2F3631;
+
+  /* Glassmorphism Tokens (Dark) */
+  --glass-topbar: rgba(5, 7, 6, 0.72);
+  --glass-pop-bg: linear-gradient(
+    180deg,
+    rgba(26, 31, 28, 0.74) 0%,
+    rgba(14, 18, 16, 0.68) 100%
+  );
+  --glass-pop-border: rgba(255, 255, 255, 0.13);
+  --glass-pop-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --glass-tab-hover-bg: rgba(255, 255, 255, 0.06);
+  --glass-tab-hover-border: rgba(255, 255, 255, 0.1);
+  --glass-tab-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-tab-active-bg: linear-gradient(
+    180deg,
+    rgba(76, 209, 55, 0.24) 0%,
+    rgba(76, 209, 55, 0.12) 100%
+  );
+  --glass-tab-active-border: rgba(127, 224, 108, 0.28);
+  --glass-tab-active-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 /* =========================================================================
@@ -703,8 +748,8 @@ onUnmounted(() => {
   align-items: center;
   gap: 11px;
   padding: 9px 11px;
-  border-radius: 9px;
-  border: none;
+  border-radius: 10px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-2);
   font-family: inherit;
@@ -713,16 +758,24 @@ onUnmounted(() => {
   cursor: pointer;
   text-align: left;
   width: 100%;
-  transition: background 0.14s ease, color 0.14s ease;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .nav-item:hover {
-  background: var(--bg-hover);
+  background: var(--glass-tab-hover-bg);
+  border-color: var(--glass-tab-hover-border);
+  box-shadow: var(--glass-tab-hover-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
   color: var(--text-1);
 }
 
 .nav-item.active {
-  background: var(--bg-nav-active);
+  background: var(--glass-tab-active-bg);
+  border-color: var(--glass-tab-active-border);
+  box-shadow: var(--glass-tab-active-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
   color: var(--text-nav-active);
   font-weight: 600;
 }
@@ -834,7 +887,9 @@ onUnmounted(() => {
 
 .topbar {
   height: 56px;
-  background: var(--bg-chrome);
+  background: var(--glass-topbar);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
   padding: 0 28px 0 8px;
   display: flex;
   align-items: center;
@@ -929,10 +984,12 @@ onUnmounted(() => {
   top: calc(100% + 8px);
   right: 0;
   width: 340px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--shadow-pop);
+  background: var(--glass-pop-bg);
+  border: 1px solid var(--glass-pop-border);
+  border-radius: 14px;
+  box-shadow: var(--glass-pop-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
   z-index: 65;
   display: none;
   overflow: hidden;
@@ -1098,10 +1155,12 @@ onUnmounted(() => {
   top: calc(100% + 8px);
   right: 0;
   width: 156px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: var(--shadow-pop);
+  background: var(--glass-pop-bg);
+  border: 1px solid var(--glass-pop-border);
+  border-radius: 12px;
+  box-shadow: var(--glass-pop-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
   padding: 5px;
   z-index: 60;
   display: none;
@@ -1192,10 +1251,12 @@ onUnmounted(() => {
   top: calc(100% + 8px);
   right: 0;
   width: 244px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--shadow-pop);
+  background: var(--glass-pop-bg);
+  border: 1px solid var(--glass-pop-border);
+  border-radius: 14px;
+  box-shadow: var(--glass-pop-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
   padding: 6px;
   z-index: 60;
   display: none;

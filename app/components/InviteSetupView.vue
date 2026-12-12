@@ -1,6 +1,6 @@
 <template>
   <div class="invite-page">
-    <TruckBackdrop mode="front" :dim="0.48" />
+    <TruckBackdrop mode="front" :dim="0.62" />
 
     <main class="invite-main">
       <!-- STAGE 1: ACTIVATING / MANUAL CODE ENTRY -->
@@ -78,8 +78,8 @@
           >
             <KeyRound :size="18" />
             <span>{{ isLoading ? 'Настраиваем…' : 'Настроить Passkey' }}</span>
-            <span class="rec-pill">Рекомендуется</span>
           </button>
+          <p class="rec-caption">Рекомендуется · Touch ID, Face ID или ключ</p>
         </div>
 
         <!-- 2. OIDC Providers -->
@@ -294,10 +294,17 @@ const onModalProceedPassword = () => {
   max-width: 440px;
   padding: 36px;
   border-radius: 22px;
-  background: rgba(14, 17, 15, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(16px);
+  background: linear-gradient(
+    180deg,
+    rgba(26, 31, 28, 0.54) 0%,
+    rgba(12, 15, 13, 0.44) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -384,12 +391,12 @@ const onModalProceedPassword = () => {
   width: 100%;
 }
 
-.rec-pill {
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(7, 18, 9, 0.16);
-  font-size: 11px;
-  font-weight: 700;
+.rec-caption {
+  margin: -4px 0 0;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgba(242, 245, 241, 0.55);
 }
 
 .btn-oauth {
