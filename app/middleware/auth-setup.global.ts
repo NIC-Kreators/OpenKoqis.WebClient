@@ -22,7 +22,13 @@ export default defineNuxtRouteMiddleware(async to => {
     return navigateTo(target, { replace: true })
   }
 
-  const { isRootConfigured, rootStatusKnown } = await loadAuthState()
+  const { isRootConfigured, rootStatusKnown, apiReachable } = await loadAuthState()
+
+  // Server is unreachable on bootstrap: stop here and let OfflineScreen render
+  // while preserving the current URL (never start Root Admin onboarding!).
+  if (!apiReachable) {
+    return
+  }
 
   // Allow / (loading splash) to render its reveal animation briefly before redirecting
   if (to.path === '/') {
@@ -30,8 +36,8 @@ export default defineNuxtRouteMiddleware(async to => {
     return
   }
 
-  // Show Root Admin creation page ONLY when the backend confirms no Root Admin exists yet.
-  if (!isRootConfigured) {
+  // Show Root Admin creation page ONLY when the backend explicitly confirms no Root Admin exists yet.
+  if (rootStatusKnown && !isRootConfigured) {
     if (to.path !== '/setup/root-admin') {
       return redirect('/setup/root-admin')
     }

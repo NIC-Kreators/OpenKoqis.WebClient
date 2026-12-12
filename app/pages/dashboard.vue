@@ -11,7 +11,7 @@
         type="button"
         class="btn btn-secondary"
         :disabled="isLoading"
-        @click="loadDashboardData"
+        @click="loadDashboardData()"
       >
         <RefreshCw :size="15" :class="{ 'is-spinning': isLoading }" />
         <span>{{ isLoading ? 'Обновление…' : 'Обновить' }}</span>

@@ -249,12 +249,15 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ArrowLeft, KeyRound, Loader2 } from 'lucide-vue-next'
+import { isNetworkError } from '~/api/http/HttpOpenKoqisApi'
 import { useAuth } from '~/composables/useAuth'
+import { useToast } from '~/composables/useToast'
 
 definePageMeta({ layout: false })
 
 const router = useRouter()
 const route = useRoute()
+const toast = useToast()
 const {
   authMethods,
   signInWithPassword,
@@ -364,7 +367,13 @@ onMounted(async () => {
       await completeOidcSignIn(code)
       await router.replace('/dashboard')
     } catch (err: unknown) {
-      errorMessage.value = err instanceof Error ? err.message : 'Не удалось завершить вход.'
+      if (isNetworkError(err)) {
+        toast.showNetworkError(err, {
+          message: 'Не удалось завершить вход. Попробуйте снова чуть позже.'
+        })
+      } else {
+        errorMessage.value = err instanceof Error ? err.message : 'Не удалось завершить вход.'
+      }
     } finally {
       isLoading.value = false
     }
@@ -394,7 +403,15 @@ const handlePasswordLogin = async () => {
     await signInWithPassword(loginId.value, password.value)
     await router.replace('/dashboard')
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Ошибка входа. Проверьте логин и пароль.'
+    if (isNetworkError(err)) {
+      toast.showNetworkError(err, {
+        message: 'Не удалось выполнить вход. Введённые данные сохранены — попробуйте снова чуть позже.',
+        retryLabel: 'Повторить вход',
+        onRetry: handlePasswordLogin
+      })
+    } else {
+      errorMessage.value = err instanceof Error ? err.message : 'Ошибка входа. Проверьте логин и пароль.'
+    }
   } finally {
     isLoading.value = false
   }
@@ -407,7 +424,15 @@ const handlePasskeyLogin = async () => {
     await signInWithPasskey()
     await router.replace('/dashboard')
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось войти с помощью Passkey.'
+    if (isNetworkError(err)) {
+      toast.showNetworkError(err, {
+        message: 'Не удалось выполнить вход. Попробуйте снова чуть позже.',
+        retryLabel: 'Повторить вход',
+        onRetry: handlePasskeyLogin
+      })
+    } else {
+      errorMessage.value = err instanceof Error ? err.message : 'Не удалось войти с помощью Passkey.'
+    }
   } finally {
     isLoading.value = false
   }
@@ -423,7 +448,15 @@ const handleOidcLogin = async (providerId: string) => {
       await router.replace('/dashboard')
     }
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось выполнить вход.'
+    if (isNetworkError(err)) {
+      toast.showNetworkError(err, {
+        message: 'Не удалось выполнить вход. Попробуйте снова чуть позже.',
+        retryLabel: 'Повторить вход',
+        onRetry: () => handleOidcLogin(providerId)
+      })
+    } else {
+      errorMessage.value = err instanceof Error ? err.message : 'Не удалось выполнить вход.'
+    }
     isLoading.value = false
   }
 }
@@ -438,7 +471,15 @@ const handleStartEmailCode = async () => {
     emailStep.value = 'verify'
     startResendCountdown(60)
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось отправить код на почту.'
+    if (isNetworkError(err)) {
+      toast.showNetworkError(err, {
+        message: 'Не удалось отправить код на почту. Введённый адрес сохранён.',
+        retryLabel: 'Повторить',
+        onRetry: handleStartEmailCode
+      })
+    } else {
+      errorMessage.value = err instanceof Error ? err.message : 'Не удалось отправить код на почту.'
+    }
   } finally {
     isLoading.value = false
   }
@@ -453,7 +494,15 @@ const handleResendEmailCode = async () => {
     emailCode.value = ''
     startResendCountdown(60)
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось повторно отправить код.'
+    if (isNetworkError(err)) {
+      toast.showNetworkError(err, {
+        message: 'Не удалось повторно отправить код. Попробуйте снова чуть позже.',
+        retryLabel: 'Повторить',
+        onRetry: handleResendEmailCode
+      })
+    } else {
+      errorMessage.value = err instanceof Error ? err.message : 'Не удалось повторно отправить код.'
+    }
   } finally {
     isLoading.value = false
   }
@@ -466,7 +515,15 @@ const handleFinishEmailCode = async () => {
     await finishEmailCodeSignIn(emailFlowId.value, emailLogin.value, emailCode.value)
     await router.replace('/dashboard')
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Неверный или истёкший код.'
+    if (isNetworkError(err)) {
+      toast.showNetworkError(err, {
+        message: 'Не удалось проверить код. Введённый код сохранён — попробуйте снова.',
+        retryLabel: 'Повторить',
+        onRetry: handleFinishEmailCode
+      })
+    } else {
+      errorMessage.value = err instanceof Error ? err.message : 'Неверный или истёкший код.'
+    }
   } finally {
     isLoading.value = false
   }

@@ -7,8 +7,9 @@ import type {
   UserCredentialsResponse,
   UserResponse
 } from '~/api/types'
-import { ApiError } from '~/api/http/HttpOpenKoqisApi'
+import { ApiError, isNetworkError } from '~/api/http/HttpOpenKoqisApi'
 import { useApi } from '~/composables/useApi'
+import { useConnectivity } from '~/composables/useConnectivity'
 import { createPasskeyCredential, getPasskeyAssertion } from '~/utils/webauthn'
 
 const LEGACY_TOKEN_KEYS = [
@@ -100,19 +101,43 @@ export function useAuth() {
     methods: AuthMethodsResponse
     isRootConfigured: boolean
     rootStatusKnown: boolean
+    apiReachable: boolean
   }> => {
     if (!force && authStateLoaded.value && isRootConfigured.value !== null) {
       return {
         methods: authMethods.value,
         isRootConfigured: isRootConfigured.value,
-        rootStatusKnown: rootStatusKnown.value
+        rootStatusKnown: rootStatusKnown.value,
+        apiReachable: true
       }
     }
 
+    const connectivity = useConnectivity()
     const [methodsResult, rootResult] = await Promise.allSettled([
       api.auth.getAuthMethods(),
       api.auth.getRootSetupStatus()
     ])
+
+    const methodsNetErr = methodsResult.status === 'rejected' && isNetworkError(methodsResult.reason)
+    const rootNetErr = rootResult.status === 'rejected' && isNetworkError(rootResult.reason)
+
+    // If the API is unreachable on bootstrap, NEVER guess isRootConfigured=false
+    // and never start Root Admin onboarding. Show the full-screen OfflineScreen instead.
+    if (rootNetErr || (methodsNetErr && rootResult.status === 'rejected')) {
+      authStateLoaded.value = false
+      rootStatusKnown.value = false
+      const browserOffline =
+        import.meta.client && typeof navigator !== 'undefined' && navigator.onLine === false
+      connectivity.setBootstrapOffline(true, browserOffline ? 'no-internet' : 'server-down')
+      return {
+        methods: authMethods.value,
+        isRootConfigured: true,
+        rootStatusKnown: false,
+        apiReachable: false
+      }
+    }
+
+    connectivity.setBootstrapOffline(false)
 
     if (methodsResult.status === 'fulfilled') {
       authMethods.value = methodsResult.value
@@ -122,9 +147,9 @@ export function useAuth() {
       isRootConfigured.value = rootResult.value.isRootConfigured
       rootStatusKnown.value = true
     } else {
-      // Backend may not expose /api/v1/auth/root/status yet (404).
-      // Default to configured=true so / routes to /login, while rootStatusKnown=false
-      // allows direct visits to /setup/root-admin for manual setup/testing.
+      // Backend responded with a non-network error (e.g. 404 if /api/v1/auth/root/status
+      // is not exposed yet). Default to configured=true so / routes to /login, while
+      // rootStatusKnown=false allows direct visits to /setup/root-admin for manual setup/testing.
       const err = rootResult.reason
       const is404 = err instanceof ApiError && err.status === 404
       isRootConfigured.value = true
@@ -135,7 +160,8 @@ export function useAuth() {
     return {
       methods: authMethods.value,
       isRootConfigured: isRootConfigured.value,
-      rootStatusKnown: rootStatusKnown.value
+      rootStatusKnown: rootStatusKnown.value,
+      apiReachable: true
     }
   }
 
@@ -246,7 +272,12 @@ export function useAuth() {
       sessionRestored.value = true
       await loadCredentials(true)
       return true
-    } catch {
+    } catch (err: unknown) {
+      if (isNetworkError(err)) {
+        // Server unreachable during session check: don't wipe an existing session
+        // or permanently mark sessionRestored so we can retry when back online.
+        return Boolean(currentUser.value)
+      }
       currentUser.value = null
       effectiveAccess.value = []
       userCredentials.value = null

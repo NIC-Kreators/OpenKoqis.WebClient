@@ -78,6 +78,17 @@
         </div>
 
         <div class="topbar-right">
+          <!-- Compact offline status pill when connection drops mid-session -->
+          <div
+            v-if="isOffline && !bootstrapOffline"
+            class="conn-pill"
+            :class="connectivityStatus === 'no-internet' ? 'is-amber' : 'is-danger'"
+            role="status"
+          >
+            <span class="conn-pill-dot" />
+            <span>{{ connectivityStatus === 'no-internet' ? 'Нет сети' : 'Нет связи' }}</span>
+          </div>
+
           <!-- Notifications Bell -->
           <div ref="notifRef" class="popover-wrap">
             <button
@@ -215,6 +226,9 @@
         </div>
       </header>
 
+      <!-- Non-blocking in-app offline banner -->
+      <OfflineBanner :dark="isDark" :on-retry="handleOfflineRetry" />
+
       <!-- WORKSPACE -->
       <main class="workspace">
         <slot />
@@ -259,7 +273,9 @@ import {
   Users
 } from 'lucide-vue-next'
 import { useAuth } from '~/composables/useAuth'
+import { useConnectivity } from '~/composables/useConnectivity'
 import { useTheme } from '~/composables/useTheme'
+import { useToast } from '~/composables/useToast'
 import { useWasteStore } from '~/composables/useWasteStore'
 
 interface NavItem {
@@ -275,8 +291,22 @@ const SIDEBAR_STORAGE_KEY = 'openkoqis_sidebar_collapsed'
 const route = useRoute()
 const router = useRouter()
 const { currentUser, displayRoleName, signOut } = useAuth()
+const { status: connectivityStatus, isOffline, bootstrapOffline } = useConnectivity()
 const { isDark, initTheme, toggleTheme } = useTheme()
-const { alerts, resolveAlert } = useWasteStore()
+const { alerts, resolveAlert, loadDashboardData } = useWasteStore()
+
+const handleOfflineRetry = async () => {
+  await loadDashboardData({ silentErrorToast: true })
+  if (isOffline.value) {
+    useToast().push({
+      tone: 'danger',
+      title: 'Сервер всё ещё не отвечает',
+      message: 'Попробуем подключиться снова, когда вы повторите действие.',
+      autoHideMs: 3500,
+      dedupeKey: 'net:banner-retry'
+    })
+  }
+}
 
 const isCollapsed = ref(false)
 const openPopover = ref<'notif' | 'lang' | 'user' | null>(null)
@@ -1282,4 +1312,49 @@ onUnmounted(() => {
     padding: 0 16px 0 8px;
   }
 }
+/* ============================================================================
+   CONNECTION PILL (OFFLINE IN TOPBAR)
+   ============================================================================ */
+.conn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.conn-pill.is-danger {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border: 1px solid #FECACA;
+}
+
+.conn-pill.is-amber {
+  background: #FFFBEB;
+  color: #B45309;
+  border: 1px solid #FDE68A;
+}
+
+.theme-dark .conn-pill.is-danger {
+  background: rgba(224, 79, 64, 0.16);
+  color: #FF8A7E;
+  border-color: rgba(224, 79, 64, 0.32);
+}
+
+.theme-dark .conn-pill.is-amber {
+  background: rgba(242, 169, 59, 0.16);
+  color: #FCD34D;
+  border-color: rgba(242, 169, 59, 0.32);
+}
+
+.conn-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 </style>

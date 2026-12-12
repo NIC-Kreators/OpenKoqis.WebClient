@@ -7,7 +7,9 @@ import type {
   ForecastOverviewDto,
   WasteRouteDto
 } from '~/api/types'
+import { isNetworkError } from '~/api/http/HttpOpenKoqisApi'
 import { useApi } from '~/composables/useApi'
+import { useToast } from '~/composables/useToast'
 
 const containers = ref<BinDto[]>([])
 const alerts = ref<AlertDto[]>([])
@@ -38,7 +40,7 @@ export function useWasteStore() {
   const activeAlerts = computed(() => alerts.value.filter(a => !a.isResolved))
   const manualDetourBinIds = computed(() => currentRoute.value?.manualDetourBinIds ?? [])
 
-  const loadDashboardData = async () => {
+  const loadDashboardData = async (options?: { silentErrorToast?: boolean }) => {
     isLoading.value = true
     lastError.value = null
     try {
@@ -56,6 +58,12 @@ export function useWasteStore() {
       forecastOverview.value = forecastRes
     } catch (err: unknown) {
       lastError.value = err instanceof Error ? err.message : 'Не удалось загрузить данные с сервера.'
+      if (!options?.silentErrorToast && isNetworkError(err)) {
+        useToast().showNetworkError(err, {
+          actionLabel: 'Обновить данные',
+          onRetry: () => loadDashboardData()
+        })
+      }
     } finally {
       isLoading.value = false
     }
@@ -78,19 +86,56 @@ export function useWasteStore() {
     const target = containers.value.find(c => c.id === binId)
     if (!target) return
     const nextStatus = target.status === 'Cleaning' ? 'Working' : 'Cleaning'
-    await api.bins.updateStatus(binId, nextStatus)
-    await refreshOperationalState()
+    try {
+      await api.bins.updateStatus(binId, nextStatus)
+      await refreshOperationalState()
+    } catch (err: unknown) {
+      if (isNetworkError(err)) {
+        useToast().showNetworkError(err, {
+          actionLabel: `Обновить статус (${target.address})`,
+          onRetry: () => toggleContainerStatus(binId)
+        })
+        return
+      }
+      throw err
+    }
   }
 
   const confirmPickup = async (binId: string, notes?: string) => {
-    await api.pickups.confirmPickup({ binId, notes })
-    await refreshOperationalState()
+    const target = containers.value.find(c => c.id === binId)
+    const label = target ? `Подтвердить вывоз (${target.address})` : 'Подтвердить вывоз'
+    try {
+      await api.pickups.confirmPickup({ binId, notes })
+      await refreshOperationalState()
+    } catch (err: unknown) {
+      if (isNetworkError(err)) {
+        useToast().showNetworkError(err, {
+          actionLabel: label,
+          onRetry: () => confirmPickup(binId, notes)
+        })
+        return
+      }
+      throw err
+    }
   }
 
   const resolveAlert = async (alertId: string) => {
-    await api.alerts.resolve(alertId)
-    alerts.value = alerts.value.filter(a => a.id !== alertId)
-    summary.value = await api.system.getDashboardSummary()
+    const target = alerts.value.find(a => a.id === alertId)
+    const label = target ? `Закрыть тревогу (${target.address})` : 'Закрыть тревогу'
+    try {
+      await api.alerts.resolve(alertId)
+      alerts.value = alerts.value.filter(a => a.id !== alertId)
+      summary.value = await api.system.getDashboardSummary()
+    } catch (err: unknown) {
+      if (isNetworkError(err)) {
+        useToast().showNetworkError(err, {
+          actionLabel: label,
+          onRetry: () => resolveAlert(alertId)
+        })
+        return
+      }
+      throw err
+    }
   }
 
   const isManualDetour = (binId: string): boolean => {
@@ -98,10 +143,23 @@ export function useWasteStore() {
   }
 
   const toggleManualDetour = async (binId: string) => {
-    if (isManualDetour(binId)) {
-      currentRoute.value = await api.routes.removeDetour(binId)
-    } else {
-      currentRoute.value = await api.routes.addDetour(binId)
+    const target = containers.value.find(c => c.id === binId)
+    const label = target ? `Изменить маршрут (${target.address})` : 'Изменить маршрут'
+    try {
+      if (isManualDetour(binId)) {
+        currentRoute.value = await api.routes.removeDetour(binId)
+      } else {
+        currentRoute.value = await api.routes.addDetour(binId)
+      }
+    } catch (err: unknown) {
+      if (isNetworkError(err)) {
+        useToast().showNetworkError(err, {
+          actionLabel: label,
+          onRetry: () => toggleManualDetour(binId)
+        })
+        return
+      }
+      throw err
     }
   }
 

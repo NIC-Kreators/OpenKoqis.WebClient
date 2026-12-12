@@ -12,24 +12,26 @@
 import { onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '~/composables/useAuth'
+import { useConnectivity } from '~/composables/useConnectivity'
 
 definePageMeta({ layout: false })
 
 const router = useRouter()
-const { isRootConfigured, isAuthenticated, currentUser, needsCredentialSetup } = useAuth()
+const { isRootConfigured, rootStatusKnown, isAuthenticated, currentUser, needsCredentialSetup } = useAuth()
+const { bootstrapOffline } = useConnectivity()
 
 let redirected = false
 let fallbackTimer: ReturnType<typeof setTimeout> | null = null
 
 const proceed = () => {
-  if (redirected) return
+  if (redirected || bootstrapOffline.value) return
   redirected = true
   if (fallbackTimer) {
     clearTimeout(fallbackTimer)
     fallbackTimer = null
   }
 
-  if (isRootConfigured.value === false) {
+  if (rootStatusKnown.value && isRootConfigured.value === false) {
     void router.replace('/setup/root-admin')
     return
   }

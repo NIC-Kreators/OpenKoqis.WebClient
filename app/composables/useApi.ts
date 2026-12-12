@@ -1,6 +1,7 @@
 import type { IOpenKoqisApi } from '~/api/interface'
 import { HttpOpenKoqisApi } from '~/api/http/HttpOpenKoqisApi'
 import { MockOpenKoqisApi } from '~/api/mock/MockOpenKoqisApi'
+import { useConnectivity } from '~/composables/useConnectivity'
 
 let apiInstance: IOpenKoqisApi | null = null
 
@@ -18,7 +19,17 @@ export function useApi(): IOpenKoqisApi {
     })
   } else {
     apiInstance = new HttpOpenKoqisApi({
-      baseUrl: String(config.public.apiBaseUrl)
+      baseUrl: String(config.public.apiBaseUrl),
+      onOnline: () => {
+        if (import.meta.client) {
+          useConnectivity().markOnline()
+        }
+      },
+      onOffline: reason => {
+        if (import.meta.client) {
+          useConnectivity().markOffline(reason)
+        }
+      }
     })
   }
 

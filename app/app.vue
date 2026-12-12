@@ -1,13 +1,22 @@
 <template>
   <div class="openkoqis-app">
-    <NuxtLayout>
+    <OfflineScreen v-if="bootstrapOffline" />
+    <NuxtLayout v-else>
       <NuxtPage />
     </NuxtLayout>
+    <AppToastStack />
   </div>
 </template>
 
 <script setup lang="ts">
-// OpenKoqis Root App
+import { onMounted } from 'vue'
+import { useConnectivity } from '~/composables/useConnectivity'
+
+const { bootstrapOffline, initConnectivityListeners } = useConnectivity()
+
+onMounted(() => {
+  initConnectivityListeners()
+})
 </script>
 
 <style>

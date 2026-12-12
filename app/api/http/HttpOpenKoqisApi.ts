@@ -41,21 +41,75 @@ export class ApiError extends Error {
   readonly type?: string | null
   readonly title?: string | null
   readonly detail?: string | null
+  readonly isNetworkError: boolean
+  readonly isTimeout: boolean
 
-  constructor(message: string, problem?: ProblemDetails, status?: number) {
+  constructor(
+    message: string,
+    problem?: ProblemDetails,
+    status?: number,
+    options?: { isNetworkError?: boolean; isTimeout?: boolean }
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status ?? problem?.status ?? undefined
     this.type = problem?.type ?? null
     this.title = problem?.title ?? null
     this.detail = problem?.detail ?? null
+    this.isNetworkError = Boolean(options?.isNetworkError)
+    this.isTimeout = Boolean(options?.isTimeout)
   }
+}
+
+export function isNetworkError(err: unknown): boolean {
+  if (err instanceof ApiError) {
+    return err.isNetworkError
+  }
+  if (err instanceof Error) {
+    const msg = err.message.toLowerCase()
+    return (
+      err.name === 'FetchError' ||
+      err.name === 'AbortError' ||
+      err.name === 'TimeoutError' ||
+      msg.includes('failed to fetch') ||
+      msg.includes('networkerror') ||
+      msg.includes('load failed') ||
+      msg.includes('econnrefused') ||
+      msg.includes('enotfound') ||
+      msg.includes('etimedout') ||
+      msg.includes('fetch failed')
+    )
+  }
+  return false
+}
+
+export function isTimeoutError(err: unknown): boolean {
+  if (err instanceof ApiError) {
+    return err.isTimeout
+  }
+  if (err instanceof Error) {
+    const msg = err.message.toLowerCase()
+    return (
+      err.name === 'AbortError' ||
+      err.name === 'TimeoutError' ||
+      msg.includes('timeout') ||
+      msg.includes('timed out') ||
+      msg.includes('aborted')
+    )
+  }
+  return false
 }
 
 export interface HttpApiOptions {
   baseUrl: string
   /** Optional token provider for non-browser/native clients; browser clients rely on HttpOnly session cookies. */
   getAccessToken?: () => string | null
+  /** Optional timeout in milliseconds for HTTP requests (default 12000). */
+  timeoutMs?: number
+  /** Called whenever any HTTP request receives a response from the server. */
+  onOnline?: () => void
+  /** Called whenever an HTTP request fails due to network/timeout/gateway unavailability. */
+  onOffline?: (reason: 'server-down' | 'no-internet', isTimeout: boolean) => void
 }
 
 /**
@@ -68,10 +122,16 @@ export interface HttpApiOptions {
 export class HttpOpenKoqisApi implements IOpenKoqisApi {
   private readonly baseUrl: string
   private readonly getAccessToken?: () => string | null
+  private readonly timeoutMs: number
+  private readonly onOnline?: () => void
+  private readonly onOffline?: (reason: 'server-down' | 'no-internet', isTimeout: boolean) => void
 
   constructor(options: HttpApiOptions) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, '')
     this.getAccessToken = options.getAccessToken
+    this.timeoutMs = options.timeoutMs ?? 12000
+    this.onOnline = options.onOnline
+    this.onOffline = options.onOffline
   }
 
   private async request<T>(
@@ -95,34 +155,74 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
     }
 
     try {
-      return await $fetch<T>(`${this.baseUrl}${path}`, {
+      const result = await $fetch<T>(`${this.baseUrl}${path}`, {
         method: options.method ?? 'GET',
         body: options.body as Record<string, unknown> | undefined,
         query: options.query,
         headers,
-        credentials: 'include'
+        credentials: 'include',
+        timeout: this.timeoutMs
       })
+      this.onOnline?.()
+      return result
     } catch (err: unknown) {
       const fetchErr = err as {
+        name?: string
         status?: number
         statusCode?: number
         response?: { status?: number }
         data?: ProblemDetails | string
         message?: string
+        cause?: { name?: string; code?: string; message?: string }
       }
       const status = fetchErr.response?.status ?? fetchErr.statusCode ?? fetchErr.status
+      const rawMessage = (fetchErr.message || '').toLowerCase()
+      const causeName = (fetchErr.cause?.name || '').toLowerCase()
+      const causeCode = (fetchErr.cause?.code || '').toLowerCase()
+
+      const timedOut =
+        status === 408 ||
+        status === 504 ||
+        fetchErr.name === 'AbortError' ||
+        fetchErr.name === 'TimeoutError' ||
+        causeName === 'aborterror' ||
+        causeName === 'timeouterror' ||
+        causeCode === 'etimedout' ||
+        rawMessage.includes('timeout') ||
+        rawMessage.includes('timed out') ||
+        rawMessage.includes('aborted')
+
+      const gatewayDown = status === 502 || status === 503 || status === 504
+      const noHttpResponse = status === undefined || status === 0
+      const networkFailure = noHttpResponse || gatewayDown || timedOut
+
+      if (networkFailure) {
+        const browserOffline = import.meta.client && typeof navigator !== 'undefined' && navigator.onLine === false
+        const reason: 'server-down' | 'no-internet' = browserOffline ? 'no-internet' : 'server-down'
+        this.onOffline?.(reason, timedOut)
+      } else {
+        // Server responded with a normal HTTP error (4xx/500) — it is reachable
+        this.onOnline?.()
+      }
+
       const problem =
         fetchErr.data && typeof fetchErr.data === 'object'
           ? (fetchErr.data as ProblemDetails)
           : undefined
-      const message =
-        problem?.detail ||
-        problem?.title ||
-        (typeof fetchErr.data === 'string' && fetchErr.data.trim() ? fetchErr.data : null) ||
-        fetchErr.message ||
-        'Ошибка при обращении к серверу.'
+      const message = networkFailure
+        ? timedOut
+          ? 'Сервер отвечает слишком долго.'
+          : 'Нет связи с сервером.'
+        : problem?.detail ||
+          problem?.title ||
+          (typeof fetchErr.data === 'string' && fetchErr.data.trim() ? fetchErr.data : null) ||
+          fetchErr.message ||
+          'Ошибка при обращении к серверу.'
 
-      throw new ApiError(message, problem, status)
+      throw new ApiError(message, problem, status, {
+        isNetworkError: networkFailure,
+        isTimeout: timedOut
+      })
     }
   }
 
