@@ -162,8 +162,8 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         address: 'пр. Аль-Фараби, 77 (ТРЦ Esentai Mall)',
         type: 'Overflow',
         severity: 'Critical',
-        title: 'Критическое переполнение контейнера',
-        message: 'Уровень заполнения 96.2% держится ≥ 2 замеров подряд.',
+        title: 'Контейнер переполнен',
+        message: 'Уровень заполнения превысил 95% и требует срочного вывоза.',
         ts: '2026-11-16T17:22:00Z',
         isResolved: false,
         resolvedAt: null
@@ -175,8 +175,8 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         address: 'ул. Тимирязева, 42 (КазНУ)',
         type: 'CleaningTimeout',
         severity: 'Warning',
-        title: 'Зависание в статусе Cleaning (> 1 часа)',
-        message: 'Контейнер находится в статусе «Cleaning» более 75 минут.',
+        title: 'Задержка обслуживания контейнера',
+        message: 'Обслуживание контейнера длится более 1 часа.',
         ts: '2026-11-16T17:10:00Z',
         isResolved: false,
         resolvedAt: null
@@ -188,8 +188,8 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         address: 'ул. Толе би / ул. Ауэзова',
         type: 'UnmarkedEmptying',
         severity: 'Info',
-        title: 'Автодетекция вывоза (Unmarked Emptying)',
-        message: 'Уровень заполнения резко снизился без цикла Cleaning. Факт вывоза зафиксирован на сервере.',
+        title: 'Зафиксирован внеплановый вывоз',
+        message: 'Уровень заполнения снизился — вывоз отмечен автоматически.',
         ts: '2026-11-16T15:15:00Z',
         isResolved: false,
         resolvedAt: null

@@ -1,6 +1,8 @@
 <template>
   <div class="openkoqis-app">
-    <NuxtPage />
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
   </div>
 </template>
 

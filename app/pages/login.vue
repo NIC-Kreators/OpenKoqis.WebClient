@@ -176,6 +176,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuth } from '~/composables/useAuth'
 
+definePageMeta({ layout: false })
+
 const router = useRouter()
 const route = useRoute()
 const {

@@ -53,8 +53,19 @@ app/
 │   └── setup/root-admin.vue     # First-launch Root Admin wizard
 └── types/waste.ts               # Re-exports clean domain DTO aliases from ~/api/types
 docs/
-└── API_REQUIREMENTS.md          # Backend v1 contract specification & proposals for OpenKoqis.Api
+├── API_REQUIREMENTS.md          # Backend v1 contract specification & proposals for OpenKoqis.Api
+└── mockups/                     # Standalone HTML UX mockups used to validate flows before Vue implementation
 ```
+
+---
+
+## UX & Mockups Workflow
+
+We design and validate UX **through standalone HTML mockups in `docs/mockups/` before building or reworking pages in Vue/Nuxt** (unless the user explicitly asks to implement directly in code):
+
+1. **Mockup first, Vue second:** For any new page or major redesign, create or update a self-contained `.html` file in `docs/mockups/` (see `docs/mockups/auth-and-loading.html` and `docs/mockups/user-management.html` for reference) and wait for user validation before implementing it in `app/pages/`.
+2. **Focus on UX and interaction, not UI perfection:** Mockups can be simple and do not need final visual polish, but they **must** clearly express how inputs, panels, drawers/modals, filters, states, and transitions work together.
+3. **Minimalistic, user-friendly UI language:** Keep all user-facing copy clean and domain-natural in Russian. Do not expose internal/technical jargon (e.g., `TruckBrain`, `CVRP`, `OpenStreetMap`, raw coordinates, `Smart Data Models`, `Node UUID`) or invent synthetic identifiers (e.g., `RT-ALM-CURRENT`) that do not exist on the backend. Put technical/API implementation notes outside the app frame (e.g., in an external dev-notes block) if needed.
 
 ---
 

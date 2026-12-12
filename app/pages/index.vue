@@ -13,6 +13,8 @@ import { onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '~/composables/useAuth'
 
+definePageMeta({ layout: false })
+
 const router = useRouter()
 const { authOptions, isAuthenticated } = useAuth()
 

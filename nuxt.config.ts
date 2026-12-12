@@ -12,11 +12,11 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      title: 'OpenKoqis — Мониторинг и маршрутизация ТБО (Алматы)',
+      title: 'OpenKoqis — Мониторинг и вывоз ТБО',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Платформа мониторинга заполненности мусорных контейнеров, прогнозирования и оптимизации маршрутов мусоровозов (Smart Data Models, СанПиН РК, OpenStreetMap Алматы)' }
+        { name: 'description', content: 'Платформа мониторинга заполненности контейнеров и планирования маршрутов вывоза ТБО' }
       ],
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },

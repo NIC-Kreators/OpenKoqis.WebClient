@@ -336,6 +336,8 @@
 import { ref, computed } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 
+definePageMeta({ layout: false })
+
 const { authOptions, createRootAdmin, linkRootAdmin } = useAuth()
 
 const currentStep = ref(1)
