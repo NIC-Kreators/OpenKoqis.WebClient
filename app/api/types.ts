@@ -12,85 +12,50 @@ export interface PageResponse<T> {
 }
 
 // ============================================================================
-// Humans Module (aligned 1:1 with OpenKoqis.Humans.HttpApi on branch andrey/68)
+// Humans Module (aligned 1:1 with OpenKoqis.Humans.HttpApi v1)
 // ============================================================================
 
-export type RootAdminMode = 'CreateLocal' | 'LinkExternal'
+export interface ProblemDetails {
+  type?: string | null
+  title?: string | null
+  status?: number | null
+  detail?: string | null
+  instance?: string | null
+}
 
-export type OAuthProviderType = 'google' | 'apple' | 'oidc' | 'custom'
-
-export interface OAuthProviderDto {
+export interface OidcProviderResponse {
   id: string
-  type: OAuthProviderType
-  displayName: string
+  label: string
 }
 
-export interface AuthMethodsDto {
+export interface AuthMethodsResponse {
   password: boolean
-  passkeys: boolean
-  smsOtp: boolean
-  oauthProviders: OAuthProviderDto[]
-}
-
-export interface AuthOptionsResponse {
-  rootAdmin: {
-    isConfigured: boolean
-    mode: RootAdminMode
-  }
-  methods: AuthMethodsDto
+  passkey: boolean
+  emailCode: boolean
+  oidcProviders: OidcProviderResponse[]
+  recommendedMethod: string | null
 }
 
 export interface RootSetupStatusResponse {
   isRootConfigured: boolean
 }
 
+export interface AuthSessionResponse {
+  identityId: string
+  sessionToken: string
+}
+
+export interface InviteResponse {
+  flowId: string
+  code: string
+  expiresAt: string
+}
+
 export interface CreateRootAdminRequest {
   setupToken: string
   login: string
   fullName: string
-  password: string
-}
-
-export interface LinkRootAdminRequest {
-  setupToken: string
-  method: 'password' | 'passkey' | 'oauth'
-  login?: string
-  password?: string
-  providerId?: string
-  oauthCode?: string
-  codeVerifier?: string
-  passkeyChallengeId?: string
-  passkeyCredential?: unknown
-}
-
-export interface PasskeyOptionsResponse {
-  challengeId: string
-  publicKey: Record<string, unknown>
-}
-
-export interface PasskeyVerifyRequest {
-  challengeId: string
-  credential: unknown
-}
-
-export interface OAuthExchangeRequest {
-  code: string
-  codeVerifier?: string
-  redirectUri?: string
-}
-
-export interface SmsOtpRequest {
-  phoneNumber: string
-}
-
-export interface SmsOtpVerifyRequest {
-  phoneNumber: string
-  code: string
-}
-
-export interface TokensResponse {
-  accessToken: string
-  refreshToken: string
+  email?: string | null
 }
 
 export interface UserResponse {
@@ -110,7 +75,7 @@ export interface UserResponse {
 
 export interface CreateRootAdminResponse {
   user: UserResponse
-  tokens: TokensResponse
+  invite: InviteResponse | null
 }
 
 export interface SignInRequest {
@@ -118,12 +83,66 @@ export interface SignInRequest {
   password: string
 }
 
-export interface RefreshTokensRequest {
-  refreshToken: string
+export interface PasskeyChallengeResponse {
+  flowId: string
+  options: Record<string, unknown>
 }
 
-export interface SignOutRequest {
-  refreshToken: string
+export interface FinishPasskeySignInRequest {
+  flowId: string
+  credential: unknown
+}
+
+export interface StartEmailCodeSignInRequest {
+  login: string
+}
+
+export interface EmailCodeChallengeResponse {
+  flowId: string
+}
+
+export interface FinishEmailCodeSignInRequest {
+  flowId: string
+  login: string
+  code: string
+}
+
+export interface OidcIdTokenSignInRequest {
+  idToken: string
+  nonce?: string | null
+}
+
+export interface AcceptInviteRequest {
+  flowId: string
+  code: string
+}
+
+export interface SetPasswordRequest {
+  password: string
+}
+
+export interface FinishPasskeyRegistrationRequest {
+  flowId: string
+  credential: unknown
+}
+
+export interface PasskeyInfoResponse {
+  id: string
+  displayName: string
+  addedAt: string | null
+}
+
+export interface LinkedOidcProviderResponse {
+  provider: string
+  subject: string
+}
+
+export interface UserCredentialsResponse {
+  hasPassword: boolean
+  passkeys: PasskeyInfoResponse[]
+  oidcProviders: LinkedOidcProviderResponse[]
+  canRemovePassword: boolean
+  canRemovePasskey: boolean
 }
 
 export interface CurrentUserResponse {

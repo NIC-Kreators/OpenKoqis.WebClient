@@ -1,7 +1,9 @@
 import type { IOpenKoqisApi } from '../interface'
 import type {
+  AcceptInviteRequest,
   AlertDto,
-  AuthOptionsResponse,
+  AuthMethodsResponse,
+  AuthSessionResponse,
   BinDto,
   BinForecastDto,
   BinStatus,
@@ -11,34 +13,32 @@ import type {
   CreateRootAdminResponse,
   CurrentUserResponse,
   DashboardSummaryDto,
+  EmailCodeChallengeResponse,
+  FinishEmailCodeSignInRequest,
+  FinishPasskeyRegistrationRequest,
+  FinishPasskeySignInRequest,
   ForecastOverviewDto,
   GetAlertsParams,
   GetBinsParams,
   GetRolesParams,
   GetUsersParams,
-  LinkRootAdminRequest,
-  OAuthExchangeRequest,
+  OidcIdTokenSignInRequest,
   PageResponse,
-  PasskeyOptionsResponse,
-  PasskeyVerifyRequest,
+  PasskeyChallengeResponse,
   PickupDto,
-  RefreshTokensRequest,
   RoleSummaryResponse,
-  RootAdminMode,
   RootSetupStatusResponse,
+  SetPasswordRequest,
   SignInRequest,
-  SignOutRequest,
-  SmsOtpRequest,
-  SmsOtpVerifyRequest,
-  TokensResponse,
+  StartEmailCodeSignInRequest,
   TruckDto,
+  UserCredentialsResponse,
   UserResponse,
   WasteRouteDto
 } from '../types'
 
 interface MockOptions {
   initialRootConfigured?: boolean
-  rootAdminMode?: RootAdminMode
 }
 
 function paginate<T>(items: T[], page = 1, pageSize = 20): PageResponse<T> {
@@ -55,8 +55,12 @@ function paginate<T>(items: T[], page = 1, pageSize = 20): PageResponse<T> {
 
 export class MockOpenKoqisApi implements IOpenKoqisApi {
   private isRootConfigured: boolean
-  private rootAdminMode: RootAdminMode
   private activeUserId: string | null = null
+  private pendingInviteUserId: string | null = null
+  private mockHasPassword = true
+  private mockPasskeys = [
+    { id: 'mock-pk-1', displayName: 'MacBook Touch ID', addedAt: '2026-11-10T10:00:00Z' }
+  ]
   private usersData: UserResponse[]
   private rolesData: RoleSummaryResponse[]
   private binsData: BinDto[]
@@ -70,7 +74,6 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
 
   constructor(options: MockOptions = {}) {
     this.isRootConfigured = options.initialRootConfigured ?? true
-    this.rootAdminMode = options.rootAdminMode ?? 'CreateLocal'
 
     const now = new Date().toISOString()
 
@@ -587,22 +590,16 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
   }
 
   auth = {
-    getAuthOptions: async (): Promise<AuthOptionsResponse> => {
+    getAuthMethods: async (): Promise<AuthMethodsResponse> => {
       return {
-        rootAdmin: {
-          isConfigured: this.isRootConfigured,
-          mode: this.rootAdminMode
-        },
-        // Default deployment config: Google, Apple, and Passkeys enabled (no password required)
-        methods: {
-          password: false,
-          passkeys: true,
-          smsOtp: false,
-          oauthProviders: [
-            { id: 'google', type: 'google', displayName: 'Google' },
-            { id: 'apple', type: 'apple', displayName: 'Apple' }
-          ]
-        }
+        password: true,
+        passkey: true,
+        emailCode: true,
+        oidcProviders: [
+          { id: 'google', label: 'Google' },
+          { id: 'apple', label: 'Apple' }
+        ],
+        recommendedMethod: 'passkey'
       }
     },
 
@@ -617,15 +614,15 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
       if (!req.setupToken.trim()) {
         throw new Error('Укажите токен инициализации.')
       }
-      if (!req.login.trim() || !req.fullName.trim() || req.password.length < 12) {
-        throw new Error('Проверьте корректность логина, имени и пароля (минимум 12 символов).')
+      if (!req.login.trim() || !req.fullName.trim()) {
+        throw new Error('Укажите логин и полное имя.')
       }
 
       const rootUser: UserResponse = {
         id: '00000000-0000-7000-8000-000000000001',
-        identityId: `kc-root-${Date.now()}`,
+        identityId: `mock-root-${Date.now()}`,
         login: req.login.trim(),
-        email: null,
+        email: req.email?.trim() || null,
         phoneNumber: null,
         fullName: req.fullName.trim(),
         isRoot: true,
@@ -638,61 +635,21 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
 
       this.usersData = [rootUser, ...this.usersData.filter(u => !u.isRoot)]
       this.isRootConfigured = true
-      this.activeUserId = rootUser.id
+      this.pendingInviteUserId = rootUser.id
+      this.mockHasPassword = false
+      this.mockPasskeys = []
 
       return {
         user: rootUser,
-        tokens: {
-          accessToken: `mock-access-${rootUser.id}`,
-          refreshToken: `mock-refresh-${rootUser.id}`
+        invite: {
+          flowId: `mock-root-invite-${Date.now()}`,
+          code: '482910',
+          expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString()
         }
       }
     },
 
-    linkRootAdmin: async (req: LinkRootAdminRequest): Promise<CreateRootAdminResponse> => {
-      if (this.isRootConfigured) {
-        throw new Error('Root Admin уже настроен.')
-      }
-      if (!req.setupToken.trim()) {
-        throw new Error('Укажите токен инициализации.')
-      }
-      if (req.method === 'password' && (!req.login?.trim() || !req.password)) {
-        throw new Error('Введите логин и пароль для подтверждения аккаунта.')
-      }
-
-      const resolvedLogin =
-        req.login?.trim() ||
-        (req.method === 'oauth' && req.providerId ? `${req.providerId}.root` : 'passkey.root')
-
-      const rootUser: UserResponse = {
-        id: '00000000-0000-7000-8000-000000000001',
-        identityId: `ext-root-${Date.now()}`,
-        login: resolvedLogin,
-        email: `${resolvedLogin}@openkoqis.internal`,
-        phoneNumber: null,
-        fullName: 'Root Administrator',
-        isRoot: true,
-        roleId: null,
-        roleName: null,
-        dedicatedAccess: ['*:*'],
-        locationId: null,
-        deletedAt: null
-      }
-
-      this.usersData = [rootUser, ...this.usersData.filter(u => !u.isRoot)]
-      this.isRootConfigured = true
-      this.activeUserId = rootUser.id
-
-      return {
-        user: rootUser,
-        tokens: {
-          accessToken: `mock-access-${rootUser.id}`,
-          refreshToken: `mock-refresh-${rootUser.id}`
-        }
-      }
-    },
-
-    signIn: async (req: SignInRequest): Promise<TokensResponse> => {
+    signInWithPassword: async (req: SignInRequest): Promise<AuthSessionResponse> => {
       const login = req.login.trim().toLowerCase()
       if (!login || !req.password) {
         throw new Error('Введите логин и пароль.')
@@ -708,83 +665,151 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
       this.activeUserId = matched.id
 
       return {
-        accessToken: `mock-access-${matched.id}`,
-        refreshToken: `mock-refresh-${matched.id}`
+        identityId: matched.identityId,
+        sessionToken: `mock-session-${matched.id}`
       }
     },
 
-    beginPasskeySignIn: async (): Promise<PasskeyOptionsResponse> => {
+    startPasskeySignIn: async (): Promise<PasskeyChallengeResponse> => {
       return {
-        challengeId: `mock-challenge-${Date.now()}`,
-        publicKey: { challenge: 'mock-webauthn-challenge' }
+        flowId: `mock-passkey-flow-${Date.now()}`,
+        options: { challenge: 'bW9jay13ZWJhdXRobi1jaGFsbGVuZ2U' }
       }
     },
 
-    verifyPasskeySignIn: async (_req: PasskeyVerifyRequest): Promise<TokensResponse> => {
+    finishPasskeySignIn: async (_req: FinishPasskeySignInRequest): Promise<AuthSessionResponse> => {
       const user = this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
       this.activeUserId = user.id
       return {
-        accessToken: `mock-access-${user.id}`,
-        refreshToken: `mock-refresh-${user.id}`
+        identityId: user.identityId,
+        sessionToken: `mock-session-${user.id}`
       }
     },
 
-    getOAuthAuthorizeUrl: (providerId: string, redirectUri: string): string => {
-      const sep = redirectUri.includes('?') ? '&' : '?'
-      return `${redirectUri}${sep}provider=${encodeURIComponent(providerId)}&code=mock-oauth-code`
+    startEmailCodeSignIn: async (req: StartEmailCodeSignInRequest): Promise<EmailCodeChallengeResponse> => {
+      if (!req.login.trim()) {
+        throw new Error('Введите email или логин.')
+      }
+      return {
+        flowId: `mock-code-flow-${Date.now()}`
+      }
     },
 
-    exchangeOAuthCode: async (_providerId: string, req: OAuthExchangeRequest): Promise<TokensResponse> => {
-      if (!req.code) {
+    finishEmailCodeSignIn: async (req: FinishEmailCodeSignInRequest): Promise<AuthSessionResponse> => {
+      if (req.code.trim().length < 6) {
+        throw new Error('Введите 6-значный код из письма.')
+      }
+      const login = req.login.trim().toLowerCase()
+      const user =
+        this.usersData.find(
+          u =>
+            u.login.toLowerCase() === login ||
+            (u.email && u.email.toLowerCase() === login)
+        ) ?? this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
+      this.activeUserId = user.id
+      return {
+        identityId: user.identityId,
+        sessionToken: `mock-session-${user.id}`
+      }
+    },
+
+    getOidcSignInUrl: (providerId: string): string => {
+      return `/login?code=mock-oidc-code-${encodeURIComponent(providerId)}`
+    },
+
+    completeOidcSignIn: async (code: string): Promise<AuthSessionResponse> => {
+      if (!code) {
         throw new Error('Отсутствует код авторизации.')
       }
       const user = this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
       this.activeUserId = user.id
       return {
-        accessToken: `mock-access-${user.id}`,
-        refreshToken: `mock-refresh-${user.id}`
+        identityId: user.identityId,
+        sessionToken: `mock-session-${user.id}`
       }
     },
 
-    requestSmsOtp: async (req: SmsOtpRequest): Promise<void> => {
-      if (!req.phoneNumber.trim()) {
-        throw new Error('Введите номер телефона.')
-      }
-    },
-
-    verifySmsOtp: async (req: SmsOtpVerifyRequest): Promise<TokensResponse> => {
-      if (req.code.trim().length < 6) {
-        throw new Error('Введите 6-значный код из SMS.')
+    signInWithOidcIdToken: async (_providerId: string, req: OidcIdTokenSignInRequest): Promise<AuthSessionResponse> => {
+      if (!req.idToken) {
+        throw new Error('Отсутствует ID токен.')
       }
       const user = this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
       this.activeUserId = user.id
       return {
-        accessToken: `mock-access-${user.id}`,
-        refreshToken: `mock-refresh-${user.id}`
+        identityId: user.identityId,
+        sessionToken: `mock-session-${user.id}`
       }
     },
 
-    refresh: async (req: RefreshTokensRequest): Promise<TokensResponse> => {
-      if (!req.refreshToken) {
-        throw new Error('Refresh token is missing.')
+    acceptInvite: async (req: AcceptInviteRequest): Promise<AuthSessionResponse> => {
+      if (!req.flowId.trim() || !req.code.trim()) {
+        throw new Error('Укажите идентификатор и код приглашения.')
       }
-      const userId = this.activeUserId ?? this.usersData[1]?.id ?? this.usersData[0]!.id
+      const user =
+        this.usersData.find(u => u.id === this.pendingInviteUserId) ??
+        this.usersData.find(u => !u.isRoot) ??
+        this.usersData[0]!
+      this.activeUserId = user.id
+      this.pendingInviteUserId = null
       return {
-        accessToken: `mock-access-${userId}`,
-        refreshToken: `mock-refresh-${userId}`
+        identityId: user.identityId,
+        sessionToken: `mock-session-${user.id}`
       }
     },
 
-    signOut: async (_req: SignOutRequest): Promise<void> => {
+    getCredentials: async (): Promise<UserCredentialsResponse> => {
+      return {
+        hasPassword: this.mockHasPassword,
+        passkeys: [...this.mockPasskeys],
+        oidcProviders: [],
+        canRemovePassword: this.mockPasskeys.length > 0,
+        canRemovePasskey: this.mockHasPassword || this.mockPasskeys.length > 1
+      }
+    },
+
+    setPassword: async (req: SetPasswordRequest): Promise<void> => {
+      if (req.password.length < 8) {
+        throw new Error('Пароль должен содержать минимум 8 символов.')
+      }
+      this.mockHasPassword = true
+    },
+
+    removePassword: async (): Promise<void> => {
+      if (this.mockPasskeys.length === 0) {
+        throw new Error('Нельзя удалить единственный способ входа.')
+      }
+      this.mockHasPassword = false
+    },
+
+    startPasskeyRegistration: async (): Promise<PasskeyChallengeResponse> => {
+      return {
+        flowId: `mock-pk-reg-${Date.now()}`,
+        options: { challenge: 'bW9jay1yZWdpc3RyYXRpb24tY2hhbGxlbmdl' }
+      }
+    },
+
+    finishPasskeyRegistration: async (_req: FinishPasskeyRegistrationRequest): Promise<void> => {
+      this.mockPasskeys.push({
+        id: `mock-pk-${Date.now()}`,
+        displayName: 'Passkey',
+        addedAt: new Date().toISOString()
+      })
+    },
+
+    removePasskey: async (credentialId: string): Promise<void> => {
+      this.mockPasskeys = this.mockPasskeys.filter(pk => pk.id !== credentialId)
+    },
+
+    signOut: async (): Promise<void> => {
       this.activeUserId = null
     },
 
     getCurrentUser: async (): Promise<CurrentUserResponse> => {
-      const user =
-        this.usersData.find(u => u.id === this.activeUserId) ??
-        this.usersData.find(u => !u.isRoot) ??
-        this.usersData[0]
+      if (!this.activeUserId) {
+        throw new Error('Сессия не активна.')
+      }
 
+      const user = this.usersData.find(u => u.id === this.activeUserId)
       if (!user) {
         throw new Error('Пользователь не найден.')
       }

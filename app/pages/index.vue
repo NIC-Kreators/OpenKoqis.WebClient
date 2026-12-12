@@ -16,7 +16,7 @@ import { useAuth } from '~/composables/useAuth'
 definePageMeta({ layout: false })
 
 const router = useRouter()
-const { authOptions, isAuthenticated } = useAuth()
+const { isRootConfigured, isAuthenticated, currentUser, needsCredentialSetup } = useAuth()
 
 let redirected = false
 let fallbackTimer: ReturnType<typeof setTimeout> | null = null
@@ -29,8 +29,12 @@ const proceed = () => {
     fallbackTimer = null
   }
 
-  if (!authOptions.value.rootAdmin.isConfigured) {
+  if (isRootConfigured.value === false) {
     void router.replace('/setup/root-admin')
+    return
+  }
+  if (isAuthenticated.value && needsCredentialSetup.value) {
+    void router.replace(currentUser.value?.isRoot ? '/setup/root-admin' : '/invite')
     return
   }
   void router.replace(isAuthenticated.value ? '/dashboard' : '/login')

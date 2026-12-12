@@ -12,79 +12,41 @@ All client calls go through `IOpenKoqisApi` ([app/api/interface.ts](../app/api/i
 
 ---
 
-## 1. Humans Module (`andrey/68` — Implemented)
+## 1. Humans Module (`OpenKoqis.Humans.HttpApi` — Implemented v1)
 
-These endpoints already exist in `OpenKoqis.Humans.HttpApi` and are mapped 1:1 in `HttpOpenKoqisApi`:
+These endpoints exist in `OpenKoqis.Humans.HttpApi` (`/openapi/v1.json`) and are mapped 1:1 in `HttpOpenKoqisApi`. Authentication uses opaque session tokens (`AuthSessionResponse { identityId, sessionToken }`) + session cookie (`credentials: 'include'`) and `Authorization: Bearer <sessionToken>`.
 
 | Method | Route | Auth | Purpose |
 | --- | --- | --- | --- |
-| `POST` | `/api/v1/auth/root` | Anonymous + `setupToken` | Create Root Admin (`{ setupToken, login, fullName, password }`) → `{ user, tokens }` |
-| `POST` | `/api/v1/auth/sign-in` | Anonymous | Sign in (`{ login, password }`) → `{ accessToken, refreshToken }` |
-| `POST` | `/api/v1/auth/refresh` | Anonymous | Rotate tokens (`{ refreshToken }`) → `{ accessToken, refreshToken }` |
-| `POST` | `/api/v1/auth/sign-out` | Anonymous | End session (`{ refreshToken }`) → `204` |
+| `GET` | `/api/v1/auth/methods` | Anonymous | Enabled sign-in methods (`password`, `passkey`, `emailCode`, `oidcProviders`, `recommendedMethod`) |
+| `POST` | `/api/v1/auth/root` | Anonymous + `setupToken` | Create Root Admin without password (`{ setupToken, login, fullName, email? }`) → `{ user, invite }` |
+| `POST` | `/api/v1/auth/sign-in/password` | Anonymous | Sign in with password (`{ login, password }`) → `AuthSessionResponse` |
+| `POST` | `/api/v1/auth/sign-in/passkey/start` | Anonymous | Start WebAuthn passkey sign-in → `{ flowId, options }` |
+| `POST` | `/api/v1/auth/sign-in/passkey/finish` | Anonymous | Verify WebAuthn assertion (`{ flowId, credential }`) → `AuthSessionResponse` |
+| `POST` | `/api/v1/auth/sign-in/code/start` | Anonymous | Send 6-digit email sign-in code (`{ login }`) → `{ flowId }` |
+| `POST` | `/api/v1/auth/sign-in/code/finish` | Anonymous | Verify email code (`{ flowId, login, code }`) → `AuthSessionResponse` |
+| `GET` | `/api/v1/auth/sign-in/oidc/{provider}` | Anonymous | Redirect browser to external OIDC provider (`302 Found`) |
+| `GET` | `/api/v1/auth/oidc/complete?code=` | Anonymous | Complete OIDC callback → `AuthSessionResponse` |
+| `POST` | `/api/v1/auth/sign-in/oidc/{provider}/id-token` | Anonymous | Native mobile OIDC ID-token sign-in → `AuthSessionResponse` |
+| `POST` | `/api/v1/auth/invite/accept` | Anonymous | Redeem one-time invite (`{ flowId, code }`) → `AuthSessionResponse` |
+| `GET` | `/api/v1/auth/credentials` | Bearer | Current user's configured credentials (`hasPassword`, `passkeys`, `oidcProviders`, `canRemove*`) |
+| `POST` | `/api/v1/auth/credentials/password` | Bearer | Set or update password (`{ password }`) → `204` |
+| `DELETE` | `/api/v1/auth/credentials/password` | Bearer | Remove password (requires fresh session & another method) → `204` |
+| `POST` | `/api/v1/auth/credentials/passkey/start` | Bearer | Start passkey registration → `{ flowId, options }` |
+| `POST` | `/api/v1/auth/credentials/passkey/finish` | Bearer | Finish passkey registration (`{ flowId, credential }`) → `204` |
+| `DELETE` | `/api/v1/auth/credentials/passkey/{credentialId}` | Bearer | Remove passkey → `204` |
+| `POST` | `/api/v1/auth/sign-out` | Cookie / Bearer | Revoke active session & clear cookie → `204` |
 | `GET` | `/api/v1/auth/me` | Bearer | Current user + `effectiveAccess` (`resource:permission,...`) |
 | `GET` | `/api/v1/users` | `users:read` | Paginated users list (`PageResponse<UserResponse>`) |
 | `GET` | `/api/v1/users/{id}` | `users:read` | Get user by ID |
 | `GET` | `/api/v1/roles` | `roles:read` | Paginated roles list (`PageResponse<RoleSummaryResponse>`) |
 | `GET` | `/api/v1/roles/{id}` | `roles:read` | Get role by ID |
 
-### Suggested Additions to Humans Module (Flexible Auth & Root Setup)
-
-#### 1.1 Bootstrap Auth Capabilities (`GET /api/v1/auth/options`)
+### Pending Addition to Humans Module
 
 | Method | Route | Auth | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/auth/options` | Anonymous | Returns Root Admin setup state/mode and the list of enabled authentication methods for this deployment. |
-| `GET` | `/api/v1/auth/root/status` | Anonymous | *(Legacy/minimal alternative)* **200 OK**: `{ "isRootConfigured": true \| false }` |
-
-**Why it is needed**:
-1. The client must show `/setup/root-admin` **only** when no Root Admin exists yet, and choose between **Mode A** (`CreateLocal`: login + password) and **Mode B** (`LinkExternal`: login only, without password confirmation or exposing Identity Provider internals).
-2. Each deployment can flexibly enable or disable auth methods (e.g., **Google + Apple + Passkeys** by default with no password login, OAuth-only, Passkeys-only, Password-only, or any combination). The Login UI renders strictly from this server-provided configuration.
-
-**`GET /api/v1/auth/options` (Response)**:
-```json
-{
-  "rootAdmin": {
-    "isConfigured": true,
-    "mode": "CreateLocal"
-  },
-  "methods": {
-    "password": false,
-    "passkeys": true,
-    "smsOtp": false,
-    "oauthProviders": [
-      {
-        "id": "google",
-        "type": "google",
-        "displayName": "Google"
-      },
-      {
-        "id": "apple",
-        "type": "apple",
-        "displayName": "Apple"
-      }
-    ]
-  }
-}
-```
-
-- `rootAdmin.mode`:
-  - `"CreateLocal"` — Step 3 collects `setupToken` (initialization token), `login`, `fullName`, and `password` (+ password confirmation).
-  - `"LinkExternal"` — Step 3 collects `setupToken` (initialization token) and requires live authentication of the target account (single `password` without repeat confirmation, Passkey assertion, or OAuth sign-in) to prove the account is working before assigning Root Admin, without exposing Identity Provider details in the UI.
-
-#### 1.2 Flexible Sign-In Endpoints
-
-Depending on which methods are enabled in `GET /api/v1/auth/options`:
-
-| Method | Route | Auth | Purpose |
-| --- | --- | --- | --- |
-| `POST` | `/api/v1/auth/sign-in` | Anonymous | Password sign-in (`{ login, password }`) → `TokensResponse` (when `methods.password === true`). |
-| `POST` | `/api/v1/auth/passkeys/sign-in/options` | Anonymous | Returns WebAuthn `PublicKeyCredentialRequestOptions` + `challengeId` (when `methods.passkeys === true`). |
-| `POST` | `/api/v1/auth/passkeys/sign-in/verify` | Anonymous | Verifies WebAuthn assertion (`{ challengeId, credential }`) → `TokensResponse`. |
-| `GET` | `/api/v1/auth/oauth/{providerId}/authorize` | Anonymous | Starts OAuth/OIDC authorization flow (e.g. `google`, `apple`) with `redirectUri` & PKCE `codeChallenge`. |
-| `POST` | `/api/v1/auth/oauth/{providerId}/exchange` | Anonymous | Exchanges OAuth authorization `code` + `codeVerifier` → `TokensResponse`. |
-| `POST` | `/api/v1/auth/otp/sms/request` | Anonymous | Sends 6-digit SMS code to phone number (when `methods.smsOtp === true`). |
-| `POST` | `/api/v1/auth/otp/sms/verify` | Anonymous | Verifies `{ phoneNumber, code }` → `TokensResponse`. |
+| `GET` | `/api/v1/auth/root/status` | Anonymous | **200 OK**: `{ "isRootConfigured": true \| false }`. Until implemented on the backend, the client handles `404` gracefully by defaulting to `/login` without blocking manual visits to `/setup/root-admin`. |
 
 ---
 

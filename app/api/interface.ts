@@ -1,6 +1,8 @@
 import type {
+  AcceptInviteRequest,
   AlertDto,
-  AuthOptionsResponse,
+  AuthMethodsResponse,
+  AuthSessionResponse,
   BinDto,
   BinStatus,
   BinTelemetryDto,
@@ -9,43 +11,49 @@ import type {
   CreateRootAdminResponse,
   CurrentUserResponse,
   DashboardSummaryDto,
+  EmailCodeChallengeResponse,
+  FinishEmailCodeSignInRequest,
+  FinishPasskeyRegistrationRequest,
+  FinishPasskeySignInRequest,
   ForecastOverviewDto,
   GetAlertsParams,
   GetBinsParams,
   GetRolesParams,
   GetUsersParams,
-  LinkRootAdminRequest,
-  OAuthExchangeRequest,
+  OidcIdTokenSignInRequest,
   PageResponse,
-  PasskeyOptionsResponse,
-  PasskeyVerifyRequest,
+  PasskeyChallengeResponse,
   PickupDto,
-  RefreshTokensRequest,
   RoleSummaryResponse,
   RootSetupStatusResponse,
+  SetPasswordRequest,
   SignInRequest,
-  SignOutRequest,
-  SmsOtpRequest,
-  SmsOtpVerifyRequest,
-  TokensResponse,
+  StartEmailCodeSignInRequest,
+  UserCredentialsResponse,
   UserResponse,
   WasteRouteDto
 } from './types'
 
 export interface IAuthApi {
-  getAuthOptions(): Promise<AuthOptionsResponse>
+  getAuthMethods(): Promise<AuthMethodsResponse>
   getRootSetupStatus(): Promise<RootSetupStatusResponse>
   createRootAdmin(req: CreateRootAdminRequest): Promise<CreateRootAdminResponse>
-  linkRootAdmin(req: LinkRootAdminRequest): Promise<CreateRootAdminResponse>
-  signIn(req: SignInRequest): Promise<TokensResponse>
-  beginPasskeySignIn(): Promise<PasskeyOptionsResponse>
-  verifyPasskeySignIn(req: PasskeyVerifyRequest): Promise<TokensResponse>
-  getOAuthAuthorizeUrl(providerId: string, redirectUri: string): string
-  exchangeOAuthCode(providerId: string, req: OAuthExchangeRequest): Promise<TokensResponse>
-  requestSmsOtp(req: SmsOtpRequest): Promise<void>
-  verifySmsOtp(req: SmsOtpVerifyRequest): Promise<TokensResponse>
-  refresh(req: RefreshTokensRequest): Promise<TokensResponse>
-  signOut(req: SignOutRequest): Promise<void>
+  signInWithPassword(req: SignInRequest): Promise<AuthSessionResponse>
+  startPasskeySignIn(): Promise<PasskeyChallengeResponse>
+  finishPasskeySignIn(req: FinishPasskeySignInRequest): Promise<AuthSessionResponse>
+  startEmailCodeSignIn(req: StartEmailCodeSignInRequest): Promise<EmailCodeChallengeResponse>
+  finishEmailCodeSignIn(req: FinishEmailCodeSignInRequest): Promise<AuthSessionResponse>
+  getOidcSignInUrl(providerId: string): string
+  completeOidcSignIn(code: string): Promise<AuthSessionResponse>
+  signInWithOidcIdToken(providerId: string, req: OidcIdTokenSignInRequest): Promise<AuthSessionResponse>
+  acceptInvite(req: AcceptInviteRequest): Promise<AuthSessionResponse>
+  getCredentials(): Promise<UserCredentialsResponse>
+  setPassword(req: SetPasswordRequest): Promise<void>
+  removePassword(): Promise<void>
+  startPasskeyRegistration(): Promise<PasskeyChallengeResponse>
+  finishPasskeyRegistration(req: FinishPasskeyRegistrationRequest): Promise<void>
+  removePasskey(credentialId: string): Promise<void>
+  signOut(): Promise<void>
   getCurrentUser(): Promise<CurrentUserResponse>
 }
 

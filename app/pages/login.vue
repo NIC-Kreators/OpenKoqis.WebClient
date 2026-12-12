@@ -25,33 +25,84 @@
     </div>
 
     <main class="login-main">
-      <!-- SMS OTP Verification Step -->
-      <form v-if="smsStep === 'verify'" class="login-card" @submit.prevent="handleVerifySms">
-        <button type="button" class="back-link" @click="smsStep = 'idle'">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
+      <!-- EMAIL CODE STEP 1: ENTER EMAIL/LOGIN -->
+      <form
+        v-if="emailStep === 'request'"
+        class="login-card"
+        @submit.prevent="handleStartEmailCode"
+      >
+        <button type="button" class="back-link" @click="resetEmailFlow">
+          <ArrowLeft :size="16" />
           <span>Назад</span>
         </button>
 
         <div class="otp-header">
-          <h1 class="login-title text-left">Введите код</h1>
-          <p class="login-sub text-left">Отправили 6-значный код на {{ phoneNumber }}</p>
+          <h1 class="login-title text-left">Вход по коду из Email</h1>
+          <p class="login-sub text-left">Отправим одноразовый 6-значный код на вашу почту.</p>
         </div>
 
         <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
 
-        <OtpInput v-model="smsCode" :dark="isDark" />
+        <AppInput
+          v-model="emailLogin"
+          type="text"
+          label="Email или логин"
+          autocomplete="email"
+          :dark="isDark"
+          required
+        />
 
-        <button type="submit" class="btn-primary full" :disabled="isLoading || smsCode.length < 6">
-          <svg v-if="isLoading" class="btn-spinner" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-            <path d="M12 3a9 9 0 1 1-9 9" />
-          </svg>
-          <span>{{ isLoading ? 'Проверяем…' : 'Подтвердить' }}</span>
+        <button type="submit" class="btn-primary full" :disabled="isLoading || !emailLogin.trim()">
+          <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
+          <span>{{ isLoading ? 'Отправляем…' : 'Получить код на почту' }}</span>
         </button>
       </form>
 
-      <!-- Main Flexible Sign-In Card -->
+      <!-- EMAIL CODE STEP 2: ENTER 6-DIGIT OTP -->
+      <form
+        v-else-if="emailStep === 'verify'"
+        class="login-card"
+        @submit.prevent="handleFinishEmailCode"
+      >
+        <button type="button" class="back-link" @click="emailStep = isEmailCodeOnly ? 'idle' : 'request'; errorMessage = null">
+          <ArrowLeft :size="16" />
+          <span>Назад</span>
+        </button>
+
+        <div class="otp-header">
+          <h1 class="login-title text-left">Проверьте почту</h1>
+          <p class="login-sub text-left">
+            Отправили 6-значный код для <strong>{{ maskedEmailLogin }}</strong>
+          </p>
+        </div>
+
+        <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+
+        <div class="otp-wrap">
+          <OtpInput v-model="emailCode" :dark="isDark" />
+          <div class="resend-row">
+            <span v-if="resendSeconds > 0" class="resend-hint">
+              Отправить повторно через {{ formattedResendTime }}
+            </span>
+            <button
+              v-else
+              type="button"
+              class="resend-btn"
+              :disabled="isLoading"
+              @click="handleResendEmailCode"
+            >
+              Отправить код повторно
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary full" :disabled="isLoading || emailCode.length < 6">
+          <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
+          <span>{{ isLoading ? 'Проверяем…' : 'Подтвердить и войти' }}</span>
+        </button>
+      </form>
+
+      <!-- MAIN FLEXIBLE SIGN-IN CARD -->
       <div v-else class="login-card">
         <div class="login-header">
           <OpenKoqisLogo :dark="isDark" :size="24" />
@@ -61,119 +112,165 @@
 
         <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
 
-        <!-- 1. Password form (only when enabled on backend) -->
-        <form v-if="methods.password" class="form-stack" @submit.prevent="handlePasswordLogin">
-          <AppInput
-            v-model="loginId"
-            label="Email, телефон или логин"
-            autocomplete="username"
-            :dark="isDark"
-            required
-          />
-          <AppInput
-            v-model="password"
-            type="password"
-            label="Пароль"
-            autocomplete="current-password"
-            :dark="isDark"
-            required
-          />
-          <button type="submit" class="btn-primary full" :disabled="isLoading">
-            <svg v-if="isLoading" class="btn-spinner" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-              <path d="M12 3a9 9 0 1 1-9 9" />
-            </svg>
-            <span>{{ isLoading ? 'Входим…' : 'Войти' }}</span>
-          </button>
-        </form>
-
-        <!-- 2. Passwordless SMS phone input (when SMS is enabled without password) -->
-        <form v-else-if="methods.smsOtp" class="form-stack" @submit.prevent="handleRequestSms">
-          <AppInput
-            v-model="phoneNumber"
-            type="tel"
-            label="Номер телефона (+7)"
-            autocomplete="tel"
-            :dark="isDark"
-            required
-          />
-          <button type="submit" class="btn-primary full" :disabled="isLoading">
-            <span>{{ isLoading ? 'Отправляем…' : 'Получить код' }}</span>
-          </button>
-        </form>
-
-        <!-- 3. Passkeys (Primary CTA when no form above, Secondary otherwise) -->
-        <template v-if="methods.passkeys">
-          <div v-if="hasPrimaryForm" class="divider">или</div>
-          <button
-            type="button"
-            :class="hasPrimaryForm ? 'btn-oauth' : 'btn-primary full'"
-            :disabled="isLoading"
-            @click="handlePasskeyLogin"
-          >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="8" cy="15" r="4" />
-              <path d="M10.85 12.15 19 4" />
-              <path d="M18 5l2 2" />
-              <path d="M15 8l2 2" />
-            </svg>
-            <span>Войти с помощью Passkey</span>
-          </button>
-        </template>
-
-        <!-- 4. OAuth Providers (Google, Apple, OIDC, etc.) -->
-        <template v-if="methods.oauthProviders.length > 0">
-          <div v-if="hasPrimaryForm || methods.passkeys" class="divider">или</div>
-          <div class="auth-group">
+        <template v-if="hasAnyMethod">
+          <!-- 1. Passkey-first CTA -->
+          <div v-if="methods.passkey" class="auth-group">
             <button
-              v-for="provider in methods.oauthProviders"
-              :key="provider.id"
               type="button"
-              class="btn-oauth"
+              class="btn-primary full"
               :disabled="isLoading"
-              @click="handleOAuthLogin(provider.id)"
+              @click="handlePasskeyLogin"
             >
-              <!-- Google icon -->
-              <svg v-if="provider.type === 'google'" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z" />
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.14-4.06 1.14-3.12 0-5.77-2.11-6.72-4.95H1.29v3.1A12 12 0 0 0 12 24z" />
-                <path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28V6.62H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.99-3.1z" />
-                <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.1C6.23 6.88 8.88 4.77 12 4.77z" />
-              </svg>
-              <!-- Apple icon -->
-              <svg v-else-if="provider.type === 'apple'" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
-              </svg>
-              <!-- Generic OIDC/custom shield icon -->
-              <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" />
-              </svg>
-              <span>Войти через {{ provider.displayName }}</span>
+              <KeyRound :size="18" />
+              <span>Войти с помощью Passkey</span>
+              <span v-if="showRecommendedPasskey" class="rec-pill">Рекомендуется</span>
             </button>
           </div>
+
+          <!-- 2. OIDC / SSO Providers -->
+          <template v-if="methods.oidcProviders.length > 0">
+            <div v-if="methods.passkey" class="divider">или</div>
+            <div class="auth-group">
+              <button
+                v-for="provider in methods.oidcProviders"
+                :key="provider.id"
+                type="button"
+                :class="isSingleOidcOnly ? 'btn-primary full' : 'btn-oauth'"
+                :disabled="isLoading"
+                @click="handleOidcLogin(provider.id)"
+              >
+                <OidcProviderIcon
+                  :provider-id="provider.id"
+                  :dark="isDark"
+                  :on-primary="isSingleOidcOnly"
+                />
+                <span>Войти через {{ provider.label }}</span>
+              </button>
+            </div>
+          </template>
+
+          <!-- 3. Email Code (2-step) -->
+          <template v-if="methods.emailCode">
+            <div v-if="methods.passkey || methods.oidcProviders.length > 0" class="divider">или</div>
+            <form v-if="isEmailCodeOnly" class="form-stack" @submit.prevent="handleStartEmailCode">
+              <AppInput
+                v-model="emailLogin"
+                type="text"
+                label="Email или логин"
+                autocomplete="email"
+                :dark="isDark"
+                required
+              />
+              <button type="submit" class="btn-primary full" :disabled="isLoading || !emailLogin.trim()">
+                <span>{{ isLoading ? 'Отправляем…' : 'Получить код на почту' }}</span>
+              </button>
+            </form>
+            <div v-else class="auth-group">
+              <button
+                type="button"
+                class="btn-secondary full"
+                :disabled="isLoading"
+                @click="emailStep = 'request'; errorMessage = null"
+              >
+                Войти по коду из Email
+              </button>
+            </div>
+          </template>
+
+          <!-- 4. Password (normal ONLY when sole method; otherwise behind warning modal) -->
+          <template v-if="methods.password">
+            <form v-if="isPasswordOnly" class="form-stack" @submit.prevent="handlePasswordLogin">
+              <AppInput
+                v-model="loginId"
+                label="Логин или Email"
+                autocomplete="username"
+                :dark="isDark"
+                required
+              />
+              <AppInput
+                v-model="password"
+                type="password"
+                label="Пароль"
+                autocomplete="current-password"
+                :dark="isDark"
+                required
+              />
+              <button type="submit" class="btn-primary full" :disabled="isLoading">
+                <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
+                <span>{{ isLoading ? 'Входим…' : 'Войти' }}</span>
+              </button>
+            </form>
+
+            <template v-else-if="passwordUnlocked">
+              <div class="divider">вход по паролю</div>
+              <div class="shame-alert">
+                ⚠️ Пароль — наименее защищённый способ входа. После входа рекомендуем удалить его в разделе «Вход и безопасность».
+              </div>
+              <form class="form-stack" @submit.prevent="handlePasswordLogin">
+                <AppInput
+                  v-model="loginId"
+                  label="Логин или Email"
+                  autocomplete="username"
+                  :dark="isDark"
+                  required
+                />
+                <AppInput
+                  v-model="password"
+                  type="password"
+                  label="Пароль"
+                  autocomplete="current-password"
+                  :dark="isDark"
+                  required
+                />
+                <button type="submit" class="btn-secondary full" :disabled="isLoading">
+                  <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
+                  <span>{{ isLoading ? 'Входим…' : 'Войти по паролю' }}</span>
+                </button>
+              </form>
+            </template>
+
+            <button
+              v-else
+              type="button"
+              class="shame-link"
+              :disabled="isLoading"
+              @click="showPasswordModal = true"
+            >
+              Войти по паролю (не рекомендуется)
+            </button>
+          </template>
         </template>
 
-        <!-- 5. Secondary SMS button when BOTH password and smsOtp are enabled -->
-        <button
-          v-if="methods.password && methods.smsOtp"
-          type="button"
-          class="btn-secondary full"
-          :disabled="isLoading"
-          @click="smsStep = 'verify'"
-        >
-          Войти по коду из SMS
-        </button>
-
-        <div v-if="!hasAnyMethod" class="empty-notice">
+        <div v-else class="empty-notice">
           На сервере не включён ни один способ входа. Обратитесь к администратору.
         </div>
       </div>
     </main>
+
+    <!-- Anti-password warning modal -->
+    <PasswordWarningModal
+      :open="showPasswordModal"
+      title="⚠️ Вы правда хотите входить по паролю?"
+      :bullets="[
+        'Пароли легко украсть через фишинг и утечки.',
+        'Passkey (Touch ID / Face ID) работает за 1 секунду и никогда не утекает.',
+        'Вы можете удалить пароль в разделе «Вход и безопасность» сразу после входа.'
+      ]"
+      checkbox-label="Я понимаю риски и всё равно хочу ввести пароль"
+      primary-label="Войти через Passkey (Рекомендуется)"
+      proceed-label="Всё равно войти по паролю"
+      :dark="isDark"
+      @close="showPasswordModal = false"
+      @use-passkey="onModalUsePasskey"
+      @proceed="onModalProceedPassword"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { ArrowLeft, KeyRound, Loader2 } from 'lucide-vue-next'
 import { useAuth } from '~/composables/useAuth'
 
 definePageMeta({ layout: false })
@@ -181,40 +278,104 @@ definePageMeta({ layout: false })
 const router = useRouter()
 const route = useRoute()
 const {
-  authOptions,
-  signIn,
+  authMethods,
+  signInWithPassword,
   signInWithPasskey,
-  signInWithOAuth,
-  exchangeOAuthCode,
-  requestSmsOtp,
-  verifySmsOtp
+  startEmailCodeSignIn,
+  finishEmailCodeSignIn,
+  startOidcSignIn,
+  completeOidcSignIn
 } = useAuth()
 
 const isDark = ref(true)
 const isLoading = ref(false)
 const errorMessage = ref<string | null>(null)
+
 const loginId = ref('')
 const password = ref('')
-const phoneNumber = ref('+7 ')
-const smsCode = ref('')
-const smsStep = ref<'idle' | 'verify'>('idle')
+const passwordUnlocked = ref(false)
+const showPasswordModal = ref(false)
 
-const methods = computed(() => authOptions.value.methods)
-const hasPrimaryForm = computed(() => methods.value.password || methods.value.smsOtp)
+const emailStep = ref<'idle' | 'request' | 'verify'>('idle')
+const emailLogin = ref('')
+const emailFlowId = ref('')
+const emailCode = ref('')
+const resendSeconds = ref(0)
+let resendTimer: ReturnType<typeof setInterval> | null = null
+
+const methods = computed(() => authMethods.value)
+const hasOidc = computed(() => methods.value.oidcProviders.length > 0)
 const hasAnyMethod = computed(
+  () => methods.value.password || methods.value.passkey || methods.value.emailCode || hasOidc.value
+)
+
+const isPasswordOnly = computed(
+  () => methods.value.password && !methods.value.passkey && !methods.value.emailCode && !hasOidc.value
+)
+const isEmailCodeOnly = computed(
+  () => methods.value.emailCode && !methods.value.passkey && !methods.value.password && !hasOidc.value
+)
+const isSingleOidcOnly = computed(
   () =>
-    methods.value.password ||
-    methods.value.passkeys ||
-    methods.value.smsOtp ||
-    methods.value.oauthProviders.length > 0
+    methods.value.oidcProviders.length === 1 &&
+    !methods.value.passkey &&
+    !methods.value.password &&
+    !methods.value.emailCode
+)
+
+const showRecommendedPasskey = computed(
+  () =>
+    methods.value.recommendedMethod === 'passkey' ||
+    (methods.value.passkey && (methods.value.password || methods.value.emailCode || hasOidc.value))
 )
 
 const subtitle = computed(() => {
-  if (!hasPrimaryForm.value && methods.value.passkeys && methods.value.oauthProviders.length === 0) {
+  if (!hasAnyMethod.value) return 'Нет активных способов входа'
+  if (methods.value.passkey && !methods.value.password && !methods.value.emailCode && !hasOidc.value) {
     return 'Touch ID, Face ID или ключ безопасности'
+  }
+  if (isSingleOidcOnly.value) {
+    return 'Единый вход вашей организации'
   }
   return ''
 })
+
+const maskedEmailLogin = computed(() => {
+  const val = emailLogin.value.trim()
+  const atIdx = val.indexOf('@')
+  if (atIdx > 1) {
+    return `${val[0]}***${val.slice(atIdx)}`
+  }
+  return val
+})
+
+const formattedResendTime = computed(() => {
+  const mins = Math.floor(resendSeconds.value / 60)
+  const secs = String(resendSeconds.value % 60).padStart(2, '0')
+  return `${mins}:${secs}`
+})
+
+const startResendCountdown = (seconds = 60) => {
+  if (resendTimer) clearInterval(resendTimer)
+  resendSeconds.value = seconds
+  resendTimer = setInterval(() => {
+    if (resendSeconds.value <= 1) {
+      resendSeconds.value = 0
+      if (resendTimer) {
+        clearInterval(resendTimer)
+        resendTimer = null
+      }
+    } else {
+      resendSeconds.value--
+    }
+  }, 1000)
+}
+
+const resetEmailFlow = () => {
+  emailStep.value = 'idle'
+  emailCode.value = ''
+  errorMessage.value = null
+}
 
 onMounted(async () => {
   if (import.meta.client) {
@@ -222,13 +383,13 @@ onMounted(async () => {
     if (saved) isDark.value = saved === 'dark'
   }
 
-  // Handle OAuth callback (?provider=...&code=...)
-  const provider = typeof route.query.provider === 'string' ? route.query.provider : null
+  // Handle OIDC callback (?code=...)
   const code = typeof route.query.code === 'string' ? route.query.code : null
-  if (provider && code) {
+  if (code) {
     isLoading.value = true
+    errorMessage.value = null
     try {
-      await exchangeOAuthCode(provider, code)
+      await completeOidcSignIn(code)
       await router.replace('/dashboard')
     } catch (err: unknown) {
       errorMessage.value = err instanceof Error ? err.message : 'Не удалось завершить вход.'
@@ -238,6 +399,10 @@ onMounted(async () => {
   }
 })
 
+onUnmounted(() => {
+  if (resendTimer) clearInterval(resendTimer)
+})
+
 const setTheme = (dark: boolean) => {
   isDark.value = dark
   if (import.meta.client) {
@@ -245,11 +410,23 @@ const setTheme = (dark: boolean) => {
   }
 }
 
+const onModalUsePasskey = () => {
+  showPasswordModal.value = false
+  if (methods.value.passkey) {
+    void handlePasskeyLogin()
+  }
+}
+
+const onModalProceedPassword = () => {
+  showPasswordModal.value = false
+  passwordUnlocked.value = true
+}
+
 const handlePasswordLogin = async () => {
   errorMessage.value = null
   isLoading.value = true
   try {
-    await signIn(loginId.value, password.value)
+    await signInWithPassword(loginId.value, password.value)
     await router.replace('/dashboard')
   } catch (err: unknown) {
     errorMessage.value = err instanceof Error ? err.message : 'Ошибка входа. Проверьте логин и пароль.'
@@ -271,40 +448,60 @@ const handlePasskeyLogin = async () => {
   }
 }
 
-const handleOAuthLogin = async (providerId: string) => {
+const handleOidcLogin = async (providerId: string) => {
   errorMessage.value = null
   isLoading.value = true
   try {
-    await signInWithOAuth(providerId)
-    await router.replace('/dashboard')
+    await startOidcSignIn(providerId)
+    // In real HTTP mode browser navigates away; in mock mode navigate to dashboard
+    if (useRuntimeConfig().public.useMockApi) {
+      await router.replace('/dashboard')
+    }
   } catch (err: unknown) {
     errorMessage.value = err instanceof Error ? err.message : 'Не удалось выполнить вход.'
-  } finally {
     isLoading.value = false
   }
 }
 
-const handleRequestSms = async () => {
+const handleStartEmailCode = async () => {
   errorMessage.value = null
   isLoading.value = true
   try {
-    await requestSmsOtp(phoneNumber.value)
-    smsStep.value = 'verify'
+    const res = await startEmailCodeSignIn(emailLogin.value)
+    emailFlowId.value = res.flowId
+    emailCode.value = ''
+    emailStep.value = 'verify'
+    startResendCountdown(60)
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось отправить код.'
+    errorMessage.value = err instanceof Error ? err.message : 'Не удалось отправить код на почту.'
   } finally {
     isLoading.value = false
   }
 }
 
-const handleVerifySms = async () => {
+const handleResendEmailCode = async () => {
   errorMessage.value = null
   isLoading.value = true
   try {
-    await verifySmsOtp(phoneNumber.value, smsCode.value)
+    const res = await startEmailCodeSignIn(emailLogin.value)
+    emailFlowId.value = res.flowId
+    emailCode.value = ''
+    startResendCountdown(60)
+  } catch (err: unknown) {
+    errorMessage.value = err instanceof Error ? err.message : 'Не удалось повторно отправить код.'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+const handleFinishEmailCode = async () => {
+  errorMessage.value = null
+  isLoading.value = true
+  try {
+    await finishEmailCodeSignIn(emailFlowId.value, emailLogin.value, emailCode.value)
     await router.replace('/dashboard')
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Неверный код.'
+    errorMessage.value = err instanceof Error ? err.message : 'Неверный или истёкший код.'
   } finally {
     isLoading.value = false
   }
@@ -433,6 +630,35 @@ const handleVerifySms = async () => {
   gap: 6px;
 }
 
+.otp-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resend-row {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.resend-hint {
+  font-size: 13px;
+  color: #8F9990;
+}
+
+.resend-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #7FE06C;
+  font: 500 13px var(--font-sans);
+  cursor: pointer;
+}
+
+.theme-light .resend-btn {
+  color: #24781A;
+}
+
 .login-title {
   margin: 0;
   font-family: var(--font-brand);
@@ -448,6 +674,7 @@ const handleVerifySms = async () => {
   margin: 0;
   font-size: 14px;
   color: #8F9990;
+  line-height: 1.5;
 }
 .theme-light .login-sub {
   color: #6E7770;
@@ -482,6 +709,48 @@ const handleVerifySms = async () => {
   background: #FDECEA;
   border-color: #F5C2BC;
   color: #B72B1D;
+}
+
+.shame-alert {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(242, 169, 59, 0.1);
+  border: 1px solid rgba(242, 169, 59, 0.3);
+  color: #F2C97D;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.theme-light .shame-alert {
+  background: #FFF8EC;
+  border-color: #F1D3A0;
+  color: #7D5310;
+}
+
+.shame-link {
+  align-self: center;
+  padding: 6px 8px;
+  border: none;
+  background: transparent;
+  color: #8F9990;
+  font: 500 13px var(--font-sans);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.shame-link:hover:not(:disabled) {
+  color: #C3CBC4;
+  text-decoration: underline;
+}
+.theme-light .shame-link:hover:not(:disabled) {
+  color: #3E4840;
+}
+
+.rec-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(7, 18, 9, 0.16);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .form-stack,
@@ -519,12 +788,12 @@ const handleVerifySms = async () => {
   justify-content: center;
   gap: 10px;
   min-height: 50px;
-  padding: 0 22px;
+  padding: 0 20px;
   border: none;
   border-radius: 12px;
   background: #4CD137;
   color: #071209;
-  font: 600 15.5px var(--font-sans);
+  font: 600 15px var(--font-sans);
   cursor: pointer;
   transition: background-color 0.15s ease, transform 0.08s ease;
 }
@@ -602,6 +871,10 @@ const handleVerifySms = async () => {
 }
 .theme-light .btn-secondary:hover:not(:disabled) {
   background: #F2F4F2;
+}
+.btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .empty-notice {

@@ -57,6 +57,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Keep Nuxt DevTools host out of document flow so it doesn't add 24px scroll below 100vh pages */
+devframes-onboard {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
 /* Scrollbar Styling */
 ::-webkit-scrollbar {
   width: 8px;

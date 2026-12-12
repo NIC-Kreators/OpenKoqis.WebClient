@@ -1,62 +1,67 @@
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import type {
-  AuthOptionsResponse,
+  AuthMethodsResponse,
   CreateRootAdminRequest,
-  LinkRootAdminRequest,
-  TokensResponse,
+  CreateRootAdminResponse,
+  EmailCodeChallengeResponse,
+  UserCredentialsResponse,
   UserResponse
 } from '~/api/types'
+import { ApiError } from '~/api/http/HttpOpenKoqisApi'
 import { useApi } from '~/composables/useApi'
+import { createPasskeyCredential, getPasskeyAssertion } from '~/utils/webauthn'
 
-const ACCESS_TOKEN_KEY = 'openkoqis_access_token'
-const REFRESH_TOKEN_KEY = 'openkoqis_refresh_token'
+const LEGACY_TOKEN_KEYS = [
+  'openkoqis_session_token',
+  'openkoqis_access_token',
+  'openkoqis_refresh_token'
+]
 
-const DEFAULT_AUTH_OPTIONS: AuthOptionsResponse = {
-  rootAdmin: {
-    isConfigured: true,
-    mode: 'CreateLocal'
-  },
-  methods: {
-    password: false,
-    passkeys: true,
-    smsOtp: false,
-    oauthProviders: [
-      { id: 'google', type: 'google', displayName: 'Google' },
-      { id: 'apple', type: 'apple', displayName: 'Apple' }
-    ]
-  }
-}
-
-const currentUser = ref<UserResponse | null>(null)
-const effectiveAccess = ref<string[]>([])
-const isRootConfigured = ref<boolean | null>(null)
-const authOptions = ref<AuthOptionsResponse>(DEFAULT_AUTH_OPTIONS)
-const authOptionsLoaded = ref(false)
-const sessionRestored = ref(false)
-
-function persistTokens(tokens: TokensResponse | null) {
+function clearLegacyTokenStorage() {
   if (!import.meta.client) return
-  if (tokens) {
-    localStorage.setItem(ACCESS_TOKEN_KEY, tokens.accessToken)
-    localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refreshToken)
-  } else {
-    localStorage.removeItem(ACCESS_TOKEN_KEY)
-    localStorage.removeItem(REFRESH_TOKEN_KEY)
+  for (const key of LEGACY_TOKEN_KEYS) {
+    localStorage.removeItem(key)
   }
 }
 
-function getStoredTokens(): TokensResponse | null {
-  if (!import.meta.client) return null
-  const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY)
-  const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
-  if (!accessToken || !refreshToken) return null
-  return { accessToken, refreshToken }
+const DEFAULT_AUTH_METHODS: AuthMethodsResponse = {
+  password: true,
+  passkey: true,
+  emailCode: false,
+  oidcProviders: [],
+  recommendedMethod: 'passkey'
 }
 
 export function useAuth() {
   const api = useApi()
+  const config = useRuntimeConfig()
+
+  const currentUser = useState<UserResponse | null>('auth:currentUser', () => null)
+  const effectiveAccess = useState<string[]>('auth:effectiveAccess', () => [])
+  const userCredentials = useState<UserCredentialsResponse | null>('auth:userCredentials', () => null)
+  const isRootConfigured = useState<boolean | null>('auth:isRootConfigured', () => null)
+  const rootStatusKnown = useState<boolean>('auth:rootStatusKnown', () => false)
+  const authMethods = useState<AuthMethodsResponse>('auth:authMethods', () => ({
+    ...DEFAULT_AUTH_METHODS,
+    oidcProviders: []
+  }))
+  const authStateLoaded = useState<boolean>('auth:authStateLoaded', () => false)
+  const sessionRestored = useState<boolean>('auth:sessionRestored', () => false)
 
   const isAuthenticated = computed(() => Boolean(currentUser.value))
+
+  const hasConfiguredCredentials = computed(() => {
+    if (!userCredentials.value) return true
+    return (
+      userCredentials.value.hasPassword ||
+      userCredentials.value.passkeys.length > 0 ||
+      userCredentials.value.oidcProviders.length > 0
+    )
+  })
+
+  const needsCredentialSetup = computed(() =>
+    Boolean(currentUser.value && userCredentials.value && !hasConfiguredCredentials.value)
+  )
 
   const displayRoleName = computed(() => {
     if (!currentUser.value) return ''
@@ -64,175 +69,203 @@ export function useAuth() {
     return currentUser.value.roleName || 'Пользователь'
   })
 
-  const completeSignIn = async (tokens: TokensResponse): Promise<void> => {
-    persistTokens(tokens)
+  const loadCredentials = async (force = false): Promise<UserCredentialsResponse | null> => {
+    if (!currentUser.value) {
+      userCredentials.value = null
+      return null
+    }
+    if (!force && userCredentials.value) {
+      return userCredentials.value
+    }
+    try {
+      const creds = await api.auth.getCredentials()
+      userCredentials.value = creds
+      return creds
+    } catch {
+      userCredentials.value = null
+      return null
+    }
+  }
+
+  const completeSignIn = async (): Promise<void> => {
+    clearLegacyTokenStorage()
     const me = await api.auth.getCurrentUser()
     currentUser.value = me.user
     effectiveAccess.value = me.effectiveAccess
     sessionRestored.value = true
+    await loadCredentials(true)
   }
 
-  const loadAuthOptions = async (force = false): Promise<AuthOptionsResponse> => {
-    if (!force && authOptionsLoaded.value) {
-      return authOptions.value
-    }
-    try {
-      const options = await api.auth.getAuthOptions()
-      authOptions.value = options
-      isRootConfigured.value = options.rootAdmin.isConfigured
-      authOptionsLoaded.value = true
-      return options
-    } catch {
-      // Fallback for backends that only expose /api/v1/auth/root/status
-      const status = await api.auth.getRootSetupStatus()
-      isRootConfigured.value = status.isRootConfigured
-      authOptions.value = {
-        ...DEFAULT_AUTH_OPTIONS,
-        rootAdmin: {
-          ...DEFAULT_AUTH_OPTIONS.rootAdmin,
-          isConfigured: status.isRootConfigured
-        }
+  const loadAuthState = async (force = false): Promise<{
+    methods: AuthMethodsResponse
+    isRootConfigured: boolean
+    rootStatusKnown: boolean
+  }> => {
+    if (!force && authStateLoaded.value && isRootConfigured.value !== null) {
+      return {
+        methods: authMethods.value,
+        isRootConfigured: isRootConfigured.value,
+        rootStatusKnown: rootStatusKnown.value
       }
-      authOptionsLoaded.value = true
-      return authOptions.value
+    }
+
+    const [methodsResult, rootResult] = await Promise.allSettled([
+      api.auth.getAuthMethods(),
+      api.auth.getRootSetupStatus()
+    ])
+
+    if (methodsResult.status === 'fulfilled') {
+      authMethods.value = methodsResult.value
+    }
+
+    if (rootResult.status === 'fulfilled') {
+      isRootConfigured.value = rootResult.value.isRootConfigured
+      rootStatusKnown.value = true
+    } else {
+      // Backend may not expose /api/v1/auth/root/status yet (404).
+      // Default to configured=true so / routes to /login, while rootStatusKnown=false
+      // allows direct visits to /setup/root-admin for manual setup/testing.
+      const err = rootResult.reason
+      const is404 = err instanceof ApiError && err.status === 404
+      isRootConfigured.value = true
+      rootStatusKnown.value = !is404 ? false : false
+    }
+
+    authStateLoaded.value = true
+    return {
+      methods: authMethods.value,
+      isRootConfigured: isRootConfigured.value,
+      rootStatusKnown: rootStatusKnown.value
     }
   }
 
-  const checkRootSetupStatus = async (force = false): Promise<boolean> => {
-    if (!force && isRootConfigured.value !== null) {
-      return isRootConfigured.value
-    }
-    const options = await loadAuthOptions(force)
-    return options.rootAdmin.isConfigured
-  }
-
-  const createRootAdmin = async (req: CreateRootAdminRequest): Promise<void> => {
+  const createRootAdmin = async (
+    req: CreateRootAdminRequest
+  ): Promise<CreateRootAdminResponse> => {
     const res = await api.auth.createRootAdmin(req)
-    persistTokens(res.tokens)
-    currentUser.value = res.user
-    effectiveAccess.value = ['*:*']
     isRootConfigured.value = true
-    authOptions.value = {
-      ...authOptions.value,
-      rootAdmin: { ...authOptions.value.rootAdmin, isConfigured: true }
-    }
-    sessionRestored.value = true
+    rootStatusKnown.value = true
+    return res
   }
 
-  const linkRootAdmin = async (req: LinkRootAdminRequest): Promise<void> => {
-    const res = await api.auth.linkRootAdmin(req)
-    persistTokens(res.tokens)
-    currentUser.value = res.user
-    effectiveAccess.value = ['*:*']
-    isRootConfigured.value = true
-    authOptions.value = {
-      ...authOptions.value,
-      rootAdmin: { ...authOptions.value.rootAdmin, isConfigured: true }
-    }
-    sessionRestored.value = true
+  const acceptInvite = async (flowId: string, code: string): Promise<void> => {
+    await api.auth.acceptInvite({
+      flowId: flowId.trim(),
+      code: code.replace(/\s+/g, '').trim()
+    })
+    await completeSignIn()
   }
 
-  const signIn = async (login: string, password: string): Promise<void> => {
-    const tokens = await api.auth.signIn({ login, password })
-    await completeSignIn(tokens)
+  const signInWithPassword = async (login: string, password: string): Promise<void> => {
+    await api.auth.signInWithPassword({
+      login: login.trim(),
+      password
+    })
+    await completeSignIn()
   }
 
   const signInWithPasskey = async (): Promise<void> => {
-    const { challengeId, publicKey } = await api.auth.beginPasskeySignIn()
-    let credential: unknown = { id: 'mock-passkey-credential' }
-    if (import.meta.client && window.PublicKeyCredential && navigator.credentials?.get) {
-      try {
-        const res = await navigator.credentials.get({
-          publicKey: publicKey as unknown as PublicKeyCredentialRequestOptions
-        })
-        if (res) credential = res
-      } catch {
-        // In mock mode or unsupported local dev origins, allow mock verification to continue
-      }
-    }
-    const tokens = await api.auth.verifyPasskeySignIn({ challengeId, credential })
-    await completeSignIn(tokens)
+    const { flowId, options } = await api.auth.startPasskeySignIn()
+    const credential = config.public.useMockApi
+      ? { id: 'mock-passkey-assertion' }
+      : await getPasskeyAssertion(options)
+    await api.auth.finishPasskeySignIn({ flowId, credential })
+    await completeSignIn()
   }
 
-  const signInWithOAuth = async (providerId: string): Promise<void> => {
-    const config = useRuntimeConfig()
+  const startEmailCodeSignIn = async (login: string): Promise<EmailCodeChallengeResponse> => {
+    return await api.auth.startEmailCodeSignIn({ login: login.trim() })
+  }
+
+  const finishEmailCodeSignIn = async (
+    flowId: string,
+    login: string,
+    code: string
+  ): Promise<void> => {
+    await api.auth.finishEmailCodeSignIn({
+      flowId,
+      login: login.trim(),
+      code: code.replace(/\s+/g, '').trim()
+    })
+    await completeSignIn()
+  }
+
+  const startOidcSignIn = async (providerId: string): Promise<void> => {
     if (config.public.useMockApi) {
-      const tokens = await api.auth.exchangeOAuthCode(providerId, { code: 'mock-oauth-code' })
-      await completeSignIn(tokens)
+      await api.auth.completeOidcSignIn(`mock-oidc-code-${providerId}`)
+      await completeSignIn()
       return
     }
     if (import.meta.client) {
-      const redirectUri = `${window.location.origin}/login?provider=${encodeURIComponent(providerId)}`
-      window.location.href = api.auth.getOAuthAuthorizeUrl(providerId, redirectUri)
+      window.location.href = api.auth.getOidcSignInUrl(providerId)
     }
   }
 
-  const exchangeOAuthCode = async (providerId: string, code: string): Promise<void> => {
-    const tokens = await api.auth.exchangeOAuthCode(providerId, { code })
-    await completeSignIn(tokens)
+  const completeOidcSignIn = async (code: string): Promise<void> => {
+    await api.auth.completeOidcSignIn(code)
+    await completeSignIn()
   }
 
-  const requestSmsOtp = async (phoneNumber: string): Promise<void> => {
-    await api.auth.requestSmsOtp({ phoneNumber })
+  const registerPasskey = async (): Promise<void> => {
+    const { flowId, options } = await api.auth.startPasskeyRegistration()
+    const credential = config.public.useMockApi
+      ? { id: 'mock-passkey-attestation' }
+      : await createPasskeyCredential(options)
+    await api.auth.finishPasskeyRegistration({ flowId, credential })
+    await loadCredentials(true)
   }
 
-  const verifySmsOtp = async (phoneNumber: string, code: string): Promise<void> => {
-    const tokens = await api.auth.verifySmsOtp({ phoneNumber, code })
-    await completeSignIn(tokens)
+  const setPassword = async (password: string): Promise<void> => {
+    await api.auth.setPassword({ password })
+    await loadCredentials(true)
   }
 
   const restoreSession = async (): Promise<boolean> => {
+    // Session cookies live on the browser; don't make unauthenticated SSR /me calls
+    // or mark sessionRestored=true before the client can check.
+    if (import.meta.server) {
+      return false
+    }
     if (currentUser.value) {
       sessionRestored.value = true
+      if (!userCredentials.value) {
+        await loadCredentials()
+      }
       return true
     }
     if (sessionRestored.value) {
       return false
     }
 
-    const stored = getStoredTokens()
-    if (!stored) {
-      sessionRestored.value = true
-      return false
-    }
+    clearLegacyTokenStorage()
 
     try {
       const me = await api.auth.getCurrentUser()
       currentUser.value = me.user
       effectiveAccess.value = me.effectiveAccess
       sessionRestored.value = true
+      await loadCredentials(true)
       return true
     } catch {
-      try {
-        const refreshed = await api.auth.refresh({ refreshToken: stored.refreshToken })
-        persistTokens(refreshed)
-        const me = await api.auth.getCurrentUser()
-        currentUser.value = me.user
-        effectiveAccess.value = me.effectiveAccess
-        sessionRestored.value = true
-        return true
-      } catch {
-        persistTokens(null)
-        currentUser.value = null
-        effectiveAccess.value = []
-        sessionRestored.value = true
-        return false
-      }
+      currentUser.value = null
+      effectiveAccess.value = []
+      userCredentials.value = null
+      sessionRestored.value = true
+      return false
     }
   }
 
   const signOut = async (): Promise<void> => {
-    const stored = getStoredTokens()
-    if (stored?.refreshToken) {
-      try {
-        await api.auth.signOut({ refreshToken: stored.refreshToken })
-      } catch {
-        // Ignore network errors on sign-out and clear local session anyway
-      }
+    try {
+      await api.auth.signOut()
+    } catch {
+      // Ignore network errors on sign-out and clear local session anyway
     }
-    persistTokens(null)
+    clearLegacyTokenStorage()
     currentUser.value = null
     effectiveAccess.value = []
+    userCredentials.value = null
+    sessionRestored.value = true
   }
 
   const hasAccess = (resource: string, permission: string): boolean => {
@@ -250,20 +283,26 @@ export function useAuth() {
   return {
     currentUser,
     effectiveAccess,
+    userCredentials,
+    hasConfiguredCredentials,
+    needsCredentialSetup,
     isAuthenticated,
     isRootConfigured,
-    authOptions,
+    rootStatusKnown,
+    authMethods,
     displayRoleName,
-    loadAuthOptions,
-    checkRootSetupStatus,
+    loadAuthState,
+    loadCredentials,
     createRootAdmin,
-    linkRootAdmin,
-    signIn,
+    acceptInvite,
+    signInWithPassword,
     signInWithPasskey,
-    signInWithOAuth,
-    exchangeOAuthCode,
-    requestSmsOtp,
-    verifySmsOtp,
+    startEmailCodeSignIn,
+    finishEmailCodeSignIn,
+    startOidcSignIn,
+    completeOidcSignIn,
+    registerPasskey,
+    setPassword,
     restoreSession,
     signOut,
     hasAccess

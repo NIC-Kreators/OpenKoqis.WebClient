@@ -4,15 +4,14 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   runtimeConfig: {
     public: {
-      apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:5000',
-      useMockApi: process.env.NUXT_PUBLIC_USE_MOCK_API !== 'false',
-      mockRootConfigured: process.env.NUXT_PUBLIC_MOCK_ROOT_CONFIGURED !== 'false',
-      mockRootMode: process.env.NUXT_PUBLIC_MOCK_ROOT_MODE || 'CreateLocal'
+      apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:8080',
+      useMockApi: process.env.NUXT_PUBLIC_USE_MOCK_API === 'true',
+      mockRootConfigured: process.env.NUXT_PUBLIC_MOCK_ROOT_CONFIGURED !== 'false'
     }
   },
   app: {
     head: {
-      title: 'OpenKoqis — Мониторинг и вывоз ТБО',
+      title: 'OpenKoqis',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },

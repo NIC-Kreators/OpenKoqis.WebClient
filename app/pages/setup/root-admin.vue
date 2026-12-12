@@ -9,12 +9,13 @@
       </header>
 
       <div class="step-indicator">
-        <span class="step-label">Шаг {{ currentStep }} из 4</span>
+        <span class="step-label">Шаг {{ currentStep }} из 5</span>
         <div class="step-bars" aria-hidden="true">
           <span class="step-bar" :class="{ 'is-active': currentStep >= 1 }" />
           <span class="step-bar" :class="{ 'is-active': currentStep >= 2 }" />
           <span class="step-bar" :class="{ 'is-active': currentStep >= 3 }" />
           <span class="step-bar" :class="{ 'is-active': currentStep >= 4 }" />
+          <span class="step-bar" :class="{ 'is-active': currentStep >= 5 }" />
         </div>
       </div>
 
@@ -31,9 +32,7 @@
         <footer class="wizard-footer">
           <button type="button" class="action-btn-primary" @click="currentStep = 2">
             <span>Начать</span>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+            <ArrowRight :size="17" />
           </button>
         </footer>
       </section>
@@ -50,10 +49,7 @@
         <ul class="root-features-list">
           <li class="feature-item">
             <span class="feature-icon-box is-green">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="7.5" cy="15.5" r="4.5" />
-                <path d="M10.7 12.3 20 3M17 6l3 3M14.5 8.5l2.5 2.5" />
-              </svg>
+              <KeyRound :size="20" color="#4CD137" />
             </span>
             <div class="feature-texts">
               <strong class="feature-name">Полный доступ</strong>
@@ -63,25 +59,17 @@
 
           <li class="feature-item">
             <span class="feature-icon-box is-green">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="9" cy="8" r="3.5" />
-                <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
-                <circle cx="17" cy="9" r="2.5" />
-                <path d="M16.5 14.2c2.8.2 5 2.2 5 5.3" />
-              </svg>
+              <Users :size="20" color="#4CD137" />
             </span>
             <div class="feature-texts">
               <strong class="feature-name">Управляет администраторами</strong>
-              <span class="feature-desc">Создаёт других пользователей, роли и распределяет права доступа.</span>
+              <span class="feature-desc">Создаёт других администраторов и распределяет права доступа.</span>
             </div>
           </li>
 
           <li class="feature-item">
             <span class="feature-icon-box is-amber">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2A93B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" />
-                <path d="M9 12l2 2 4-4" />
-              </svg>
+              <ShieldCheck :size="20" color="#F2A93B" />
             </span>
             <div class="feature-texts">
               <strong class="feature-name">Его важно защитить</strong>
@@ -91,10 +79,7 @@
 
           <li class="feature-item">
             <span class="feature-icon-box is-green">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4CD137" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v5l3 2" />
-              </svg>
+              <Clock :size="20" color="#4CD137" />
             </span>
             <div class="feature-texts">
               <strong class="feature-name">Не для каждого дня</strong>
@@ -109,19 +94,17 @@
           </button>
           <button type="button" class="action-btn-primary" @click="currentStep = 3">
             <span>Дальше</span>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+            <ArrowRight :size="17" />
           </button>
         </footer>
       </section>
 
-      <!-- STEP 3A: CREATE LOCAL ROOT ADMIN -->
-      <section v-else-if="currentStep === 3 && rootMode === 'CreateLocal'" class="step-content anim-fade">
+      <!-- STEP 3: ACCOUNT DATA (NO PASSWORD) -->
+      <section v-else-if="currentStep === 3" class="step-content anim-fade">
         <div class="title-group">
           <h1 class="step-title">Создайте Root Admin</h1>
           <p class="step-paragraph">
-            Введите токен инициализации сервера и данные нового аккаунта.
+            Введите токен инициализации и данные аккаунта.
           </p>
         </div>
 
@@ -129,7 +112,7 @@
           {{ errorMessage }}
         </div>
 
-        <form class="step-form" @submit.prevent="submitLocalRootAdmin">
+        <form class="step-form" @submit.prevent="submitRootAccount">
           <AppInput
             v-model="form.setupToken"
             label="Токен инициализации"
@@ -152,62 +135,35 @@
             />
           </div>
 
-          <div class="password-block">
-            <AppInput
-              v-model="form.password"
-              type="password"
-              label="Пароль"
-              autocomplete="new-password"
-              required
-            />
-            <div class="strength-meter-row">
-              <div class="strength-bars">
-                <span class="bar" :class="{ 'is-ok': passwordStrength >= 1 }" />
-                <span class="bar" :class="{ 'is-ok': passwordStrength >= 2 }" />
-                <span class="bar" :class="{ 'is-ok': passwordStrength >= 3 }" />
-                <span class="bar" :class="{ 'is-ok': passwordStrength >= 4 }" />
-              </div>
-              <span class="strength-label">Надёжность: {{ strengthText }}</span>
-            </div>
-          </div>
-
-          <div class="password-block">
-            <AppInput
-              v-model="form.confirmPass"
-              type="password"
-              label="Повторите пароль"
-              autocomplete="new-password"
-              required
-            />
-            <span v-if="form.password && form.password === form.confirmPass" class="match-badge">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-                <path d="M5 12l5 5 9-10" />
-              </svg>
-              Пароли совпадают
-            </span>
-          </div>
+          <AppInput
+            v-model="form.email"
+            type="email"
+            label="Email (необязательно)"
+            autocomplete="email"
+          />
 
           <footer class="wizard-footer">
-            <button type="button" class="action-btn-secondary" @click="currentStep = 2">
+            <button type="button" class="action-btn-secondary" :disabled="isSubmitting" @click="currentStep = 2">
               Назад
             </button>
             <button
               type="submit"
               class="action-btn-primary"
-              :disabled="isSubmitting || !canSubmitLocal"
+              :disabled="isSubmitting || !canSubmitAccount"
             >
-              <span>{{ isSubmitting ? 'Создание…' : 'Создать Root Admin' }}</span>
+              <span>{{ isSubmitting ? 'Создание…' : 'Дальше' }}</span>
+              <ArrowRight v-if="!isSubmitting" :size="17" />
             </button>
           </footer>
         </form>
       </section>
 
-      <!-- STEP 3B: LINK EXISTING ACCOUNT (NO IdP DETAILS, NO REPEAT PASSWORD) -->
-      <section v-else-if="currentStep === 3 && rootMode === 'LinkExternal'" class="step-content anim-fade">
+      <!-- STEP 4: CONFIGURE SIGN-IN (PASSKEY-FIRST / OIDC / PASSWORD) -->
+      <section v-else-if="currentStep === 4" class="step-content anim-fade">
         <div class="title-group">
-          <h1 class="step-title">Назначьте Root Admin</h1>
+          <h1 class="step-title">Настройте вход</h1>
           <p class="step-paragraph">
-            Введите токен инициализации и войдите в аккаунт, чтобы подтвердить его и назначить Root Admin.
+            {{ step4Subtitle }}
           </p>
         </div>
 
@@ -215,94 +171,80 @@
           {{ errorMessage }}
         </div>
 
-        <form class="step-form" @submit.prevent="submitLinkPassword">
-          <AppInput
-            v-model="form.setupToken"
-            label="Токен инициализации"
-            autocomplete="off"
-            required
-          />
+        <div class="step-form">
+          <button
+            v-if="authMethods.passkey"
+            type="button"
+            class="action-btn-primary full"
+            :disabled="isSubmitting"
+            @click="handleRegisterPasskey"
+          >
+            <KeyRound :size="18" />
+            <span>{{ isSubmitting ? 'Регистрация Passkey…' : 'Настроить Passkey' }}</span>
+            <span class="rec-pill">Рекомендуется</span>
+          </button>
 
-          <!-- Password verification (Login + single Password, no confirmation field) -->
-          <template v-if="methods.password">
-            <AppInput
-              v-model="form.login"
-              label="Логин"
-              autocomplete="username"
-              required
-            />
-            <AppInput
-              v-model="form.password"
-              type="password"
-              label="Пароль"
-              autocomplete="current-password"
-              required
-            />
-            <button
-              type="submit"
-              class="action-btn-primary full"
-              :disabled="isSubmitting || !form.setupToken.trim() || !form.login.trim() || !form.password"
-            >
-              <span>{{ isSubmitting ? 'Проверка…' : 'Подтвердить и назначить' }}</span>
-            </button>
-          </template>
-
-          <!-- Passkey verification -->
-          <template v-if="methods.passkeys">
-            <div v-if="methods.password" class="divider">или подтвердите через</div>
-            <button
-              type="button"
-              :class="methods.password ? 'btn-oauth' : 'action-btn-primary full'"
-              :disabled="isSubmitting || !form.setupToken.trim()"
-              @click="submitLinkPasskey"
-            >
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="8" cy="15" r="4" />
-                <path d="M10.85 12.15 19 4" />
-                <path d="M18 5l2 2" />
-                <path d="M15 8l2 2" />
-              </svg>
-              <span>Подтвердить через Passkey</span>
-            </button>
-          </template>
-
-          <!-- OAuth verification (Google, Apple, etc.) -->
-          <template v-if="methods.oauthProviders.length > 0">
-            <div v-if="methods.password || methods.passkeys" class="divider">или</div>
-            <div class="auth-group">
+          <template v-if="authMethods.oidcProviders.length > 0">
+            <div v-if="authMethods.passkey" class="divider">или привязать внешний аккаунт</div>
+            <div class="oidc-group">
               <button
-                v-for="provider in methods.oauthProviders"
+                v-for="provider in authMethods.oidcProviders"
                 :key="provider.id"
                 type="button"
-                class="btn-oauth"
-                :disabled="isSubmitting || !form.setupToken.trim()"
-                @click="submitLinkOAuth(provider.id)"
+                :class="isSingleOidcOnly ? 'action-btn-primary full' : 'btn-oauth'"
+                :disabled="isSubmitting"
+                @click="handleLinkOidc(provider.id)"
               >
-                <span>Войти через {{ provider.displayName }}</span>
+                <OidcProviderIcon
+                  :provider-id="provider.id"
+                  :dark="true"
+                  :on-primary="isSingleOidcOnly"
+                />
+                <span>Привязать {{ provider.label }}</span>
               </button>
             </div>
           </template>
 
-          <footer class="wizard-footer">
-            <button type="button" class="action-btn-secondary" @click="currentStep = 2">
-              Назад
-            </button>
-          </footer>
-        </form>
+          <template v-if="authMethods.password">
+            <template v-if="passwordUnlocked || (!authMethods.passkey && authMethods.oidcProviders.length === 0)">
+              <div v-if="authMethods.passkey || authMethods.oidcProviders.length > 0" class="divider">или пароль</div>
+              <PasswordSetupForm
+                :warning-text="authMethods.passkey ? '⚠️ Вы задаёте пароль для Root Admin. Рекомендуем добавить Passkey и удалить пароль позже.' : ''"
+                submit-label="Сохранить и завершить"
+                loading-label="Сохраняем…"
+                :submit-variant="authMethods.passkey || authMethods.oidcProviders.length > 0 ? 'secondary' : 'primary'"
+                :loading="isSubmitting"
+                :dark="true"
+                @submit="handleSetPassword"
+              />
+            </template>
+
+            <div v-else class="alt-method-row">
+              <button
+                type="button"
+                class="shame-link"
+                :disabled="isSubmitting"
+                @click="showPasswordModal = true"
+              >
+                Задать пароль (не рекомендуется)
+              </button>
+            </div>
+          </template>
+        </div>
       </section>
 
-      <!-- STEP 4: DONE -->
-      <section v-else-if="currentStep === 4" class="step-content anim-fade">
+      <!-- STEP 5: DONE -->
+      <section v-else-if="currentStep === 5" class="step-content anim-fade">
         <div class="success-icon-badge" aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#071209" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12l5 5 9-10" />
-          </svg>
+          <Check :size="30" color="#071209" :stroke-width="2.6" />
         </div>
 
-        <h1 class="step-title">Root Admin готов</h1>
-        <p class="step-paragraph">
-          Установка готова к работе. Вы автоматически вошли в систему.
-        </p>
+        <div class="title-group">
+          <h1 class="step-title">Root Admin готов</h1>
+          <p class="step-paragraph">
+            Аккаунт и вход настроены. Что сделать дальше:
+          </p>
+        </div>
 
         <ol class="next-steps-list">
           <li class="next-step-item">
@@ -320,88 +262,128 @@
         </ol>
 
         <footer class="wizard-footer">
-          <NuxtLink to="/dashboard" class="action-btn-primary">
-            <span>Перейти в панель управления</span>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+          <NuxtLink :to="isAuthenticated ? '/dashboard' : '/login'" class="action-btn-primary">
+            <span>{{ isAuthenticated ? 'Открыть панель управления' : 'Перейти ко входу' }}</span>
+            <ArrowRight :size="17" />
           </NuxtLink>
         </footer>
       </section>
     </main>
+
+    <!-- Anti-password warning modal for Step 4 -->
+    <PasswordWarningModal
+      :open="showPasswordModal"
+      title="⚠️ Для Root Admin пароль особенно опасен"
+      :bullets="[
+        'Root Admin имеет полный доступ ко всей системе.',
+        'Passkey защищён от фишинга и не может утечь в базе паролей.'
+      ]"
+      checkbox-label="Я осознаю риски и всё равно хочу задать пароль для Root Admin"
+      primary-label="Настроить Passkey (Рекомендуется)"
+      proceed-label="Всё равно задать пароль"
+      :dark="true"
+      @close="showPasswordModal = false"
+      @use-passkey="onModalUsePasskey"
+      @proceed="onModalProceedPassword"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
+import { ArrowRight, Check, Clock, KeyRound, ShieldCheck, Users } from 'lucide-vue-next'
 import { useAuth } from '~/composables/useAuth'
 
 definePageMeta({ layout: false })
 
-const { authOptions, createRootAdmin, linkRootAdmin } = useAuth()
+const {
+  authMethods,
+  currentUser,
+  isAuthenticated,
+  needsCredentialSetup,
+  createRootAdmin,
+  acceptInvite,
+  registerPasskey,
+  setPassword,
+  startOidcSignIn
+} = useAuth()
+
+const isSingleOidcOnly = computed(
+  () =>
+    authMethods.value.oidcProviders.length === 1 &&
+    !authMethods.value.passkey &&
+    !authMethods.value.password
+)
+
+const step4Subtitle = computed(() => {
+  if (authMethods.value.passkey && authMethods.value.oidcProviders.length > 0) {
+    return 'Защитите аккаунт Root Admin с помощью Passkey (Touch ID / Face ID / ключ безопасности) или привяжите внешний аккаунт.'
+  }
+  if (authMethods.value.passkey) {
+    return 'Защитите аккаунт Root Admin с помощью Passkey (Touch ID / Face ID / ключ безопасности).'
+  }
+  if (authMethods.value.oidcProviders.length > 0) {
+    return 'Привяжите внешний аккаунт для входа в Root Admin.'
+  }
+  return 'Задайте пароль для входа в аккаунт Root Admin.'
+})
+
+const shouldResumeCredentialStep = computed(
+  () => Boolean(isAuthenticated.value && currentUser.value?.isRoot && needsCredentialSetup.value)
+)
 
 const currentStep = ref(1)
+
+const syncResumeStep = () => {
+  if (shouldResumeCredentialStep.value && currentStep.value < 4) {
+    currentStep.value = 4
+  }
+}
+
+onMounted(syncResumeStep)
+
+watch(shouldResumeCredentialStep, resume => {
+  if (resume && currentStep.value < 4) {
+    currentStep.value = 4
+  }
+})
 const isSubmitting = ref(false)
 const errorMessage = ref<string | null>(null)
-
-const rootMode = computed(() => authOptions.value.rootAdmin.mode)
-const methods = computed(() => authOptions.value.methods)
+const passwordUnlocked = ref(false)
+const showPasswordModal = ref(false)
 
 const form = ref({
   setupToken: '',
-  login: '',
+  login: 'root.admin',
   fullName: '',
-  password: '',
-  confirmPass: ''
+  email: ''
 })
 
-const ruleLen = computed(() => form.value.password.length >= 12)
-const ruleCase = computed(() => /[a-z]/.test(form.value.password) && /[A-Z]/.test(form.value.password))
-const ruleDigit = computed(() => /\d/.test(form.value.password))
-const ruleSpecial = computed(() => /[^a-zA-Z0-9]/.test(form.value.password))
-
-const passwordStrength = computed(() => {
-  let score = 0
-  if (ruleLen.value) score++
-  if (ruleCase.value) score++
-  if (ruleDigit.value) score++
-  if (ruleSpecial.value) score++
-  return score
-})
-
-const strengthText = computed(() => {
-  if (passwordStrength.value >= 4) return 'отличная'
-  if (passwordStrength.value >= 3) return 'хорошая'
-  if (passwordStrength.value >= 2) return 'средняя'
-  return 'слабая'
-})
-
-const canSubmitLocal = computed(() => {
-  return (
+const canSubmitAccount = computed(
+  () =>
     form.value.setupToken.trim().length > 0 &&
     form.value.login.trim().length > 0 &&
-    form.value.fullName.trim().length > 0 &&
-    ruleLen.value &&
-    form.value.password === form.value.confirmPass
-  )
-})
+    form.value.fullName.trim().length > 0
+)
 
-const submitLocalRootAdmin = async () => {
+const submitRootAccount = async () => {
   errorMessage.value = null
-  if (form.value.password !== form.value.confirmPass) {
-    errorMessage.value = 'Пароли не совпадают.'
-    return
-  }
-
   isSubmitting.value = true
   try {
-    await createRootAdmin({
+    const res = await createRootAdmin({
       setupToken: form.value.setupToken.trim(),
       login: form.value.login.trim(),
       fullName: form.value.fullName.trim(),
-      password: form.value.password
+      email: form.value.email.trim() || null
     })
-    currentStep.value = 4
+
+    if (res.invite) {
+      await acceptInvite(res.invite.flowId, res.invite.code)
+      currentStep.value = 4
+    } else {
+      // External identity linked — no credential setup step needed
+      currentStep.value = 5
+    }
   } catch (err: unknown) {
     errorMessage.value = err instanceof Error ? err.message : 'Не удалось создать Root Admin.'
   } finally {
@@ -409,55 +391,55 @@ const submitLocalRootAdmin = async () => {
   }
 }
 
-const submitLinkPassword = async () => {
+const handleRegisterPasskey = async () => {
   errorMessage.value = null
   isSubmitting.value = true
   try {
-    await linkRootAdmin({
-      setupToken: form.value.setupToken.trim(),
-      method: 'password',
-      login: form.value.login.trim(),
-      password: form.value.password
-    })
-    currentStep.value = 4
+    await registerPasskey()
+    currentStep.value = 5
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось подтвердить аккаунт.'
+    errorMessage.value = err instanceof Error ? err.message : 'Не удалось настроить Passkey.'
   } finally {
     isSubmitting.value = false
   }
 }
 
-const submitLinkPasskey = async () => {
+const handleSetPassword = async (password: string) => {
   errorMessage.value = null
   isSubmitting.value = true
   try {
-    await linkRootAdmin({
-      setupToken: form.value.setupToken.trim(),
-      method: 'passkey'
-    })
-    currentStep.value = 4
+    await setPassword(password)
+    currentStep.value = 5
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось подтвердить аккаунт через Passkey.'
+    errorMessage.value = err instanceof Error ? err.message : 'Не удалось сохранить пароль.'
   } finally {
     isSubmitting.value = false
   }
 }
 
-const submitLinkOAuth = async (providerId: string) => {
+const handleLinkOidc = async (providerId: string) => {
   errorMessage.value = null
   isSubmitting.value = true
   try {
-    await linkRootAdmin({
-      setupToken: form.value.setupToken.trim(),
-      method: 'oauth',
-      providerId
-    })
-    currentStep.value = 4
+    await startOidcSignIn(providerId)
+    if (useRuntimeConfig().public.useMockApi) {
+      currentStep.value = 5
+    }
   } catch (err: unknown) {
-    errorMessage.value = err instanceof Error ? err.message : 'Не удалось подтвердить аккаунт.'
-  } finally {
+    errorMessage.value =
+      err instanceof Error ? err.message : 'Не удалось привязать внешний аккаунт.'
     isSubmitting.value = false
   }
+}
+
+const onModalUsePasskey = () => {
+  showPasswordModal.value = false
+  void handleRegisterPasskey()
+}
+
+const onModalProceedPassword = () => {
+  showPasswordModal.value = false
+  passwordUnlocked.value = true
 }
 </script>
 
@@ -505,7 +487,7 @@ const submitLinkOAuth = async (providerId: string) => {
 
 .step-bars {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -561,6 +543,7 @@ const submitLinkOAuth = async (providerId: string) => {
   border: 1px solid rgba(224, 79, 64, 0.35);
   color: #FF8A7E;
   font-size: 13.5px;
+  max-width: 460px;
 }
 
 .root-features-list {
@@ -623,55 +606,71 @@ const submitLinkOAuth = async (providerId: string) => {
   max-width: 460px;
 }
 
+.oidc-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-oauth {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  color: #F2F5F1;
+  font: 500 15px var(--font-sans);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.btn-oauth:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.btn-oauth:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .fields-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
-.password-block,
-.auth-group {
+.alt-method-row {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 4px;
 }
 
-.strength-meter-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 2px;
-}
-
-.strength-bars {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.bar {
-  height: 3px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.1);
-  transition: background-color 0.2s ease;
-}
-.bar.is-ok {
-  background: #4CD137;
-}
-
-.strength-label {
-  font-size: 12.5px;
+.shame-link {
+  padding: 6px 0;
+  border: none;
+  background: transparent;
   color: #8F9990;
+  font: 500 13.5px var(--font-sans);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.shame-link:hover:not(:disabled) {
+  color: #C3CBC4;
+  text-decoration: underline;
 }
 
-.match-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12.5px;
-  color: #7FE06C;
-  padding-left: 2px;
+.rec-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(7, 18, 9, 0.16);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .divider {
@@ -680,6 +679,7 @@ const submitLinkOAuth = async (providerId: string) => {
   gap: 12px;
   color: #8F9990;
   font-size: 12.5px;
+  margin: 4px 0;
 }
 .divider::before,
 .divider::after {
@@ -783,37 +783,12 @@ const submitLinkOAuth = async (providerId: string) => {
   cursor: pointer;
   transition: all 0.15s ease;
 }
-.action-btn-secondary:hover {
+.action-btn-secondary:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.28);
 }
 
-.btn-oauth {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 50px;
-  padding: 0 18px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.03);
-  color: #F2F5F1;
-  font: 500 15px var(--font-sans);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.btn-oauth:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.28);
-}
-.btn-oauth:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-@media (max-width: 560px) {
+@media (max-width: 540px) {
   .fields-row {
     grid-template-columns: 1fr;
   }

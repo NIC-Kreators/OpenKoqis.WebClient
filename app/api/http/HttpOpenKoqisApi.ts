@@ -1,7 +1,9 @@
 import type { IOpenKoqisApi } from '../interface'
 import type {
+  AcceptInviteRequest,
   AlertDto,
-  AuthOptionsResponse,
+  AuthMethodsResponse,
+  AuthSessionResponse,
   BinDto,
   BinStatus,
   BinTelemetryDto,
@@ -10,51 +12,69 @@ import type {
   CreateRootAdminResponse,
   CurrentUserResponse,
   DashboardSummaryDto,
+  EmailCodeChallengeResponse,
+  FinishEmailCodeSignInRequest,
+  FinishPasskeyRegistrationRequest,
+  FinishPasskeySignInRequest,
   ForecastOverviewDto,
   GetAlertsParams,
   GetBinsParams,
   GetRolesParams,
   GetUsersParams,
-  LinkRootAdminRequest,
-  OAuthExchangeRequest,
+  OidcIdTokenSignInRequest,
   PageResponse,
-  PasskeyOptionsResponse,
-  PasskeyVerifyRequest,
+  PasskeyChallengeResponse,
   PickupDto,
-  RefreshTokensRequest,
+  ProblemDetails,
   RoleSummaryResponse,
   RootSetupStatusResponse,
+  SetPasswordRequest,
   SignInRequest,
-  SignOutRequest,
-  SmsOtpRequest,
-  SmsOtpVerifyRequest,
-  TokensResponse,
+  StartEmailCodeSignInRequest,
+  UserCredentialsResponse,
   UserResponse,
   WasteRouteDto
 } from '../types'
 
+export class ApiError extends Error {
+  readonly status?: number
+  readonly type?: string | null
+  readonly title?: string | null
+  readonly detail?: string | null
+
+  constructor(message: string, problem?: ProblemDetails, status?: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status ?? problem?.status ?? undefined
+    this.type = problem?.type ?? null
+    this.title = problem?.title ?? null
+    this.detail = problem?.detail ?? null
+  }
+}
+
 export interface HttpApiOptions {
   baseUrl: string
-  getAccessToken: () => string | null
+  /** Optional token provider for non-browser/native clients; browser clients rely on HttpOnly session cookies. */
+  getAccessToken?: () => string | null
 }
 
 /**
  * Real HTTP implementation of IOpenKoqisApi.
  * - Humans module endpoints (/api/v1/auth, /api/v1/users, /api/v1/roles) are aligned 1:1
- *   with OpenKoqis.Api branch `andrey/68`.
+ *   with OpenKoqis.Humans.HttpApi v1 (OpenAPI /openapi/v1.json).
  * - All non-Humans endpoints target the proposed v1 API specification documented in
  *   docs/API_REQUIREMENTS.md (legacy Host controllers are obsolete and being reworked).
  */
 export class HttpOpenKoqisApi implements IOpenKoqisApi {
   private readonly baseUrl: string
-  private readonly getAccessToken: () => string | null
+  private readonly getAccessToken?: () => string | null
 
   constructor(options: HttpApiOptions) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, '')
     this.getAccessToken = options.getAccessToken
   }
 
-  private request<T>(
+  private async request<T>(
     path: string,
     options: {
       method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -64,24 +84,51 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
     } = {}
   ): Promise<T> {
     const headers: Record<string, string> = {}
-    if (!options.anonymous) {
+    if (import.meta.dev) {
+      headers['ngrok-skip-browser-warning'] = 'true'
+    }
+    if (!options.anonymous && this.getAccessToken) {
       const token = this.getAccessToken()
       if (token) {
         headers.Authorization = `Bearer ${token}`
       }
     }
 
-    return $fetch<T>(`${this.baseUrl}${path}`, {
-      method: options.method ?? 'GET',
-      body: options.body as Record<string, unknown> | undefined,
-      query: options.query,
-      headers
-    })
+    try {
+      return await $fetch<T>(`${this.baseUrl}${path}`, {
+        method: options.method ?? 'GET',
+        body: options.body as Record<string, unknown> | undefined,
+        query: options.query,
+        headers,
+        credentials: 'include'
+      })
+    } catch (err: unknown) {
+      const fetchErr = err as {
+        status?: number
+        statusCode?: number
+        response?: { status?: number }
+        data?: ProblemDetails | string
+        message?: string
+      }
+      const status = fetchErr.response?.status ?? fetchErr.statusCode ?? fetchErr.status
+      const problem =
+        fetchErr.data && typeof fetchErr.data === 'object'
+          ? (fetchErr.data as ProblemDetails)
+          : undefined
+      const message =
+        problem?.detail ||
+        problem?.title ||
+        (typeof fetchErr.data === 'string' && fetchErr.data.trim() ? fetchErr.data : null) ||
+        fetchErr.message ||
+        'Ошибка при обращении к серверу.'
+
+      throw new ApiError(message, problem, status)
+    }
   }
 
   auth = {
-    getAuthOptions: () =>
-      this.request<AuthOptionsResponse>('/api/v1/auth/options', { anonymous: true }),
+    getAuthMethods: () =>
+      this.request<AuthMethodsResponse>('/api/v1/auth/methods', { anonymous: true }),
 
     getRootSetupStatus: () =>
       this.request<RootSetupStatusResponse>('/api/v1/auth/root/status', { anonymous: true }),
@@ -93,69 +140,99 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
         anonymous: true
       }),
 
-    linkRootAdmin: (req: LinkRootAdminRequest) =>
-      this.request<CreateRootAdminResponse>('/api/v1/auth/root/link', {
+    signInWithPassword: (req: SignInRequest) =>
+      this.request<AuthSessionResponse>('/api/v1/auth/sign-in/password', {
         method: 'POST',
         body: req,
         anonymous: true
       }),
 
-    signIn: (req: SignInRequest) =>
-      this.request<TokensResponse>('/api/v1/auth/sign-in', {
+    startPasskeySignIn: () =>
+      this.request<PasskeyChallengeResponse>('/api/v1/auth/sign-in/passkey/start', {
+        method: 'POST',
+        anonymous: true
+      }),
+
+    finishPasskeySignIn: (req: FinishPasskeySignInRequest) =>
+      this.request<AuthSessionResponse>('/api/v1/auth/sign-in/passkey/finish', {
         method: 'POST',
         body: req,
         anonymous: true
       }),
 
-    beginPasskeySignIn: () =>
-      this.request<PasskeyOptionsResponse>('/api/v1/auth/passkeys/sign-in/options', {
-        method: 'POST',
-        anonymous: true
-      }),
-
-    verifyPasskeySignIn: (req: PasskeyVerifyRequest) =>
-      this.request<TokensResponse>('/api/v1/auth/passkeys/sign-in/verify', {
+    startEmailCodeSignIn: (req: StartEmailCodeSignInRequest) =>
+      this.request<EmailCodeChallengeResponse>('/api/v1/auth/sign-in/code/start', {
         method: 'POST',
         body: req,
         anonymous: true
       }),
 
-    getOAuthAuthorizeUrl: (providerId: string, redirectUri: string) =>
-      `${this.baseUrl}/api/v1/auth/oauth/${encodeURIComponent(providerId)}/authorize?redirectUri=${encodeURIComponent(redirectUri)}`,
-
-    exchangeOAuthCode: (providerId: string, req: OAuthExchangeRequest) =>
-      this.request<TokensResponse>(`/api/v1/auth/oauth/${encodeURIComponent(providerId)}/exchange`, {
+    finishEmailCodeSignIn: (req: FinishEmailCodeSignInRequest) =>
+      this.request<AuthSessionResponse>('/api/v1/auth/sign-in/code/finish', {
         method: 'POST',
         body: req,
         anonymous: true
       }),
 
-    requestSmsOtp: (req: SmsOtpRequest) =>
-      this.request<void>('/api/v1/auth/otp/sms/request', {
+    getOidcSignInUrl: (providerId: string) =>
+      `${this.baseUrl}/api/v1/auth/sign-in/oidc/${encodeURIComponent(providerId)}`,
+
+    completeOidcSignIn: (code: string) =>
+      this.request<AuthSessionResponse>('/api/v1/auth/oidc/complete', {
+        query: { code },
+        anonymous: true
+      }),
+
+    signInWithOidcIdToken: (providerId: string, req: OidcIdTokenSignInRequest) =>
+      this.request<AuthSessionResponse>(
+        `/api/v1/auth/sign-in/oidc/${encodeURIComponent(providerId)}/id-token`,
+        {
+          method: 'POST',
+          body: req,
+          anonymous: true
+        }
+      ),
+
+    acceptInvite: (req: AcceptInviteRequest) =>
+      this.request<AuthSessionResponse>('/api/v1/auth/invite/accept', {
         method: 'POST',
         body: req,
         anonymous: true
       }),
 
-    verifySmsOtp: (req: SmsOtpVerifyRequest) =>
-      this.request<TokensResponse>('/api/v1/auth/otp/sms/verify', {
+    getCredentials: () =>
+      this.request<UserCredentialsResponse>('/api/v1/auth/credentials'),
+
+    setPassword: (req: SetPasswordRequest) =>
+      this.request<void>('/api/v1/auth/credentials/password', {
         method: 'POST',
-        body: req,
-        anonymous: true
+        body: req
       }),
 
-    refresh: (req: RefreshTokensRequest) =>
-      this.request<TokensResponse>('/api/v1/auth/refresh', {
-        method: 'POST',
-        body: req,
-        anonymous: true
+    removePassword: () =>
+      this.request<void>('/api/v1/auth/credentials/password', {
+        method: 'DELETE'
       }),
 
-    signOut: (req: SignOutRequest) =>
+    startPasskeyRegistration: () =>
+      this.request<PasskeyChallengeResponse>('/api/v1/auth/credentials/passkey/start', {
+        method: 'POST'
+      }),
+
+    finishPasskeyRegistration: (req: FinishPasskeyRegistrationRequest) =>
+      this.request<void>('/api/v1/auth/credentials/passkey/finish', {
+        method: 'POST',
+        body: req
+      }),
+
+    removePasskey: (credentialId: string) =>
+      this.request<void>(`/api/v1/auth/credentials/passkey/${encodeURIComponent(credentialId)}`, {
+        method: 'DELETE'
+      }),
+
+    signOut: () =>
       this.request<void>('/api/v1/auth/sign-out', {
-        method: 'POST',
-        body: req,
-        anonymous: true
+        method: 'POST'
       }),
 
     getCurrentUser: () => this.request<CurrentUserResponse>('/api/v1/auth/me')
