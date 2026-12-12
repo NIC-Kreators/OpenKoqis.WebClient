@@ -1,44 +1,47 @@
 <template>
   <div class="offline-page">
-    <TruckBackdrop mode="front" :dim="truckDim" />
+    <TruckBackdrop mode="wizard" :dim="truckDim" />
 
-    <div class="offline-stage">
-      <header class="offline-topbar">
+    <div class="offline-layout">
+      <header class="offline-header">
         <OpenKoqisLogo :dark="true" :size="24" />
       </header>
 
-      <div class="offline-card" role="alert" aria-live="polite">
-        <div class="status-orb" :class="orbTone">
-          <Check v-if="viewState === 'restored'" :size="28" />
-          <Loader2 v-else-if="viewState === 'checking'" :size="26" class="spin" />
-          <WifiOff v-else-if="viewState === 'no-internet'" :size="28" />
-          <CloudOff v-else :size="28" />
+      <main class="offline-main" role="alert" aria-live="polite">
+        <div
+          class="bsod-face"
+          :class="{
+            'is-restored': viewState === 'restored',
+            'is-checking': viewState === 'checking'
+          }"
+          aria-hidden="true"
+        >
+          {{ faceGlyph }}
         </div>
 
-        <h1 class="offline-title">{{ headingText }}</h1>
-        <p class="offline-desc">{{ descriptionText }}</p>
+        <h1 class="bsod-title">{{ headingText }}</h1>
 
-        <div class="offline-meta">
-          <span class="meta-left">
-            <span class="meta-dot" :class="orbTone" />
-            <span>{{ metaLeftText }}</span>
-          </span>
-          <button
-            v-if="viewState === 'server-down'"
-            type="button"
-            class="text-btn"
-            @click="autoPaused = !autoPaused"
-          >
-            {{ autoPaused ? 'Возобновить' : 'Пауза' }}
-          </button>
-          <span v-else-if="lastCheckedAt">{{ lastCheckedAt }}</span>
+        <p class="bsod-lead">{{ descriptionText }}</p>
+
+        <div class="bsod-progress tabular-nums">
+          <span>{{ progressText }}</span>
+          <template v-if="viewState === 'server-down'">
+            <span class="bsod-sep">·</span>
+            <button
+              type="button"
+              class="bsod-link"
+              @click="autoPaused = !autoPaused"
+            >
+              {{ autoPaused ? 'Возобновить' : 'Пауза' }}
+            </button>
+          </template>
         </div>
 
-        <div class="offline-actions">
+        <div class="bsod-actions">
           <button
             v-if="viewState === 'restored'"
             type="button"
-            class="btn-primary full"
+            class="btn-retry"
             @click="finishRecovery"
           >
             <span>Открыть систему</span>
@@ -46,7 +49,7 @@
           <button
             v-else-if="viewState === 'checking'"
             type="button"
-            class="btn-primary full"
+            class="btn-retry"
             disabled
           >
             <Loader2 :size="16" class="spin" />
@@ -55,16 +58,23 @@
           <button
             v-else
             type="button"
-            class="btn-primary full"
+            class="btn-retry"
             @click="retryNow"
           >
             <RefreshCw :size="16" />
-            <span>{{ viewState === 'no-internet' ? 'Проверить снова' : 'Повторить попытку' }}</span>
+            <span>{{ viewState === 'no-internet' ? 'Проверить снова' : 'Повторить сейчас' }}</span>
           </button>
         </div>
-      </div>
 
-      <footer class="offline-footer">{{ footerText }}</footer>
+        <div class="bsod-meta">
+          <p v-if="lastCheckedAt" class="bsod-meta-line tabular-nums">
+            Последняя проверка: {{ lastCheckedAt }}
+          </p>
+          <p class="bsod-meta-line">
+            {{ helperNote }}
+          </p>
+        </div>
+      </main>
     </div>
   </div>
 </template>
@@ -72,7 +82,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Check, CloudOff, Loader2, RefreshCw, WifiOff } from 'lucide-vue-next'
+import { Loader2, RefreshCw } from 'lucide-vue-next'
 import { useAuth } from '~/composables/useAuth'
 import { useConnectivity } from '~/composables/useConnectivity'
 
@@ -99,69 +109,62 @@ const viewState = computed<'server-down' | 'no-internet' | 'checking' | 'restore
 })
 
 const truckDim = computed(() => {
-  if (viewState.value === 'restored') return 0.72
-  if (viewState.value === 'checking') return 0.34
-  return 0.16
+  if (viewState.value === 'restored') return 0.9
+  if (viewState.value === 'checking') return 0.42
+  return 0.22
 })
 
-const orbTone = computed(() => {
-  if (viewState.value === 'restored') return 'green'
-  if (viewState.value === 'checking' || viewState.value === 'no-internet') return 'amber'
-  return 'danger'
+const faceGlyph = computed(() => {
+  if (viewState.value === 'restored') return ':)'
+  return ':('
 })
 
 const headingText = computed(() => {
   switch (viewState.value) {
     case 'restored':
-      return 'Связь восстановлена'
+      return 'Связь восстановлена.'
     case 'checking':
-      return 'Проверяем связь…'
+      return 'Проверяем соединение…'
     case 'no-internet':
-      return 'Нет подключения к сети'
+      return 'Нет подключения к сети.'
     default:
-      return 'Нет связи с сервером'
+      return 'Нет связи с сервером.'
   }
 })
 
 const descriptionText = computed(() => {
   switch (viewState.value) {
     case 'restored':
-      return 'Сервер снова отвечает. Переходим в систему…'
+      return 'Сервер снова отвечает. Сейчас автоматически откроем систему.'
     case 'checking':
-      return 'Пытаемся подключиться к серверу. Это займёт пару секунд.'
+      return 'Пытаемся подключиться к OpenKoqis. Это займёт пару секунд.'
     case 'no-internet':
-      return 'Похоже, устройство не подключено к интернету. Как только сеть появится, OpenKoqis подключится автоматически.'
+      return 'Похоже, устройство не подключено к интернету. Как только сеть появится, OpenKoqis подключится сам.'
     default:
-      return 'Сейчас не удаётся подключиться к системе. Проверьте соединение или попробуйте ещё раз через несколько секунд.'
+      return 'Не удалось подключиться к OpenKoqis. Мы продолжим проверять соединение и откроем систему автоматически, как только сервер ответит.'
   }
 })
 
-const metaLeftText = computed(() => {
+const progressText = computed(() => {
   switch (viewState.value) {
     case 'restored':
-      return 'Подключено'
+      return 'Подключено · переходим…'
     case 'checking':
-      return 'Подключение…'
+      return 'Отправляем запрос…'
     case 'no-internet':
       return 'Ожидаем подключение к сети'
     default:
-      return autoPaused.value ? 'Автопроверка на паузе' : `Повтор через ${countdown.value} с`
+      return autoPaused.value
+        ? 'Автопроверка на паузе'
+        : `Повторная проверка через ${countdown.value} с`
   }
 })
 
-const footerText = computed(() => {
-  switch (viewState.value) {
-    case 'restored':
-      return 'Переход к входу или рабочей панели произойдёт автоматически'
-    case 'checking':
-      return 'Подождите, идёт проверка доступности системы'
-    case 'no-internet':
-      return 'Проверьте Wi-Fi или мобильную сеть на устройстве'
-    default:
-      return lastCheckedAt.value
-        ? `Последняя проверка: ${lastCheckedAt.value} · Система откроется автоматически, как только связь вернётся`
-        : 'Автоматическая проверка связи активна — страница обновится сама'
+const helperNote = computed(() => {
+  if (viewState.value === 'no-internet') {
+    return 'Проверьте Wi-Fi или мобильную сеть на устройстве.'
   }
+  return 'Если проблема сохраняется, обратитесь к администратору.'
 })
 
 const resolveNextPath = (isRootConfigured: boolean): string | null => {
@@ -264,158 +267,113 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-.offline-stage {
+.offline-layout {
   position: relative;
   z-index: 2;
   min-height: 100vh;
-  padding: 36px 24px;
+  max-width: 720px;
+  padding: 48px clamp(28px, 7vw, 96px) 56px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  gap: 32px;
 }
 
-.offline-topbar {
-  width: 100%;
-  max-width: 1120px;
+.offline-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
 }
 
-.offline-card {
-  width: 100%;
-  max-width: 460px;
-  padding: 36px;
-  border-radius: 22px;
-  background: rgba(14, 17, 15, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(16px);
+.offline-main {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 18px;
-}
-
-.status-orb {
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
-  display: flex;
-  align-items: center;
   justify-content: center;
-  transition: all 0.25s ease;
+  align-items: flex-start;
+  gap: 22px;
 }
 
-.status-orb.danger {
-  background: rgba(224, 79, 64, 0.14);
-  border: 1px solid rgba(224, 79, 64, 0.32);
-  color: #FF8A7E;
+.bsod-face {
+  font-family: var(--font-sans);
+  font-size: clamp(84px, 11vw, 124px);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: #F2F5F1;
+  user-select: none;
+  margin-bottom: 6px;
+  transition: color 0.3s ease, opacity 0.3s ease;
 }
 
-.status-orb.amber {
-  background: rgba(242, 169, 59, 0.14);
-  border: 1px solid rgba(242, 169, 59, 0.34);
-  color: #FCD34D;
+.bsod-face.is-checking {
+  opacity: 0.65;
 }
 
-.status-orb.green {
-  background: rgba(76, 209, 55, 0.16);
-  border: 1px solid rgba(76, 209, 55, 0.38);
-  color: #7FE06C;
+.bsod-face.is-restored {
+  color: #4CD137;
 }
 
-.offline-title {
+.bsod-title {
   margin: 0;
   font-family: var(--font-brand);
   font-weight: 600;
-  font-size: 22px;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-
-.offline-desc {
-  margin: -4px 0 0;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: #C3CBC4;
-  max-width: 360px;
-}
-
-.offline-meta {
-  width: 100%;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12.5px;
-  color: #8F9990;
-}
-
-.meta-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.meta-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: none;
-}
-
-.meta-dot.danger {
-  background: #E04F40;
-}
-
-.meta-dot.amber {
-  background: #F2A93B;
-  animation: okPulse 1.2s ease-in-out infinite;
-}
-
-.meta-dot.green {
-  background: #4CD137;
-}
-
-.text-btn {
-  border: none;
-  background: transparent;
-  color: #8F9990;
-  font: 500 12.5px var(--font-sans);
-  cursor: pointer;
-  padding: 2px 4px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.text-btn:hover {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   color: #F2F5F1;
 }
 
-.offline-actions {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 2px;
+.bsod-lead {
+  margin: -4px 0 0;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: #C3CBC4;
+  max-width: 520px;
 }
 
-.btn-primary {
+.bsod-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 15px;
+  color: #8F9990;
+}
+
+.bsod-sep {
+  opacity: 0.45;
+}
+
+.bsod-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #C3CBC4;
+  font: 500 15px var(--font-sans);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 0.15s ease;
+}
+
+.bsod-link:hover {
+  color: #F2F5F1;
+}
+
+.bsod-actions {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-retry {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  min-height: 48px;
-  padding: 0 20px;
-  border-radius: 12px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 10px;
   border: none;
   background: #4CD137;
   color: #071209;
@@ -424,27 +382,39 @@ onUnmounted(() => {
   transition: background-color 0.15s ease, transform 0.08s ease;
 }
 
-.btn-primary:hover:not(:disabled) {
+.btn-retry:hover:not(:disabled) {
   background: #3DB82A;
 }
 
-.btn-primary:active:not(:disabled) {
+.btn-retry:active:not(:disabled) {
   transform: translateY(1px);
 }
 
-.btn-primary:disabled {
+.btn-retry:disabled {
   opacity: 0.65;
   cursor: wait;
 }
 
-.btn-primary.full {
+.bsod-meta {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.offline-footer {
-  font-size: 12px;
+.bsod-meta-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
   color: #667067;
-  text-align: center;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .spin {
@@ -457,19 +427,9 @@ onUnmounted(() => {
   }
 }
 
-@keyframes okPulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-
 @media (max-width: 600px) {
-  .offline-card {
-    padding: 26px 20px;
+  .offline-layout {
+    padding: 32px 24px 40px;
   }
 }
 </style>

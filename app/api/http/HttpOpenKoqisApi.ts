@@ -194,7 +194,11 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
 
       const gatewayDown = status === 502 || status === 503 || status === 504
       const noHttpResponse = status === undefined || status === 0
-      const networkFailure = noHttpResponse || gatewayDown || timedOut
+      const rawBody = typeof fetchErr.data === 'string' ? fetchErr.data : ''
+      const tunnelOffline =
+        rawBody.includes('ERR_NGROK_') ||
+        rawMessage.includes('err_ngrok_')
+      const networkFailure = noHttpResponse || gatewayDown || timedOut || tunnelOffline
 
       if (networkFailure) {
         const browserOffline = import.meta.client && typeof navigator !== 'undefined' && navigator.onLine === false

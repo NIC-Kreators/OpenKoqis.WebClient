@@ -33,6 +33,23 @@ const DEFAULT_AUTH_METHODS: AuthMethodsResponse = {
   recommendedMethod: 'passkey'
 }
 
+function isValidAuthMethods(val: unknown): val is AuthMethodsResponse {
+  return (
+    typeof val === 'object' &&
+    val !== null &&
+    typeof (val as AuthMethodsResponse).password === 'boolean' &&
+    typeof (val as AuthMethodsResponse).passkey === 'boolean'
+  )
+}
+
+function isValidRootStatus(val: unknown): val is { isRootConfigured: boolean } {
+  return (
+    typeof val === 'object' &&
+    val !== null &&
+    typeof (val as { isRootConfigured?: unknown }).isRootConfigured === 'boolean'
+  )
+}
+
 export function useAuth() {
   const api = useApi()
   const config = useRuntimeConfig()
@@ -120,10 +137,18 @@ export function useAuth() {
 
     const methodsNetErr = methodsResult.status === 'rejected' && isNetworkError(methodsResult.reason)
     const rootNetErr = rootResult.status === 'rejected' && isNetworkError(rootResult.reason)
+    const methodsValid =
+      methodsResult.status === 'fulfilled' && isValidAuthMethods(methodsResult.value)
+    const rootValid =
+      rootResult.status === 'fulfilled' && isValidRootStatus(rootResult.value)
+    const confirmedNeedsRootSetup = rootValid && rootResult.value.isRootConfigured === false
 
-    // If the API is unreachable on bootstrap, NEVER guess isRootConfigured=false
-    // and never start Root Admin onboarding. Show the full-screen OfflineScreen instead.
-    if (rootNetErr || (methodsNetErr && rootResult.status === 'rejected')) {
+    // Show full-screen OfflineScreen whenever:
+    // 1. Either bootstrap call hit a network/timeout/gateway/tunnel error, OR
+    // 2. We couldn't load real auth methods from the backend (unless the backend explicitly
+    //    confirmed first-launch Root Admin setup is required).
+    // Never fall back to hardcoded DEFAULT_AUTH_METHODS on /login when offline!
+    if (methodsNetErr || rootNetErr || (!methodsValid && !confirmedNeedsRootSetup)) {
       authStateLoaded.value = false
       rootStatusKnown.value = false
       const browserOffline =
@@ -139,18 +164,18 @@ export function useAuth() {
 
     connectivity.setBootstrapOffline(false)
 
-    if (methodsResult.status === 'fulfilled') {
+    if (methodsValid) {
       authMethods.value = methodsResult.value
     }
 
-    if (rootResult.status === 'fulfilled') {
+    if (rootValid) {
       isRootConfigured.value = rootResult.value.isRootConfigured
       rootStatusKnown.value = true
     } else {
-      // Backend responded with a non-network error (e.g. 404 if /api/v1/auth/root/status
-      // is not exposed yet). Default to configured=true so / routes to /login, while
-      // rootStatusKnown=false allows direct visits to /setup/root-admin for manual setup/testing.
-      const err = rootResult.reason
+      // Backend responded with real auth methods, so it IS reachable, but may not expose
+      // /api/v1/auth/root/status yet (e.g. 404). Default to configured=true so / routes to /login,
+      // while rootStatusKnown=false allows direct visits to /setup/root-admin for manual setup/testing.
+      const err = rootResult.status === 'rejected' ? rootResult.reason : null
       const is404 = err instanceof ApiError && err.status === 404
       isRootConfigured.value = true
       rootStatusKnown.value = !is404 ? false : false

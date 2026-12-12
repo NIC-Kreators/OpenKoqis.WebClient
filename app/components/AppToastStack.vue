@@ -120,42 +120,33 @@ const handleRetry = (item: ToastItem) => {
 
 .toast-ico {
   flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .toast.is-danger .toast-ico {
-  background: rgba(224, 79, 64, 0.16);
   color: #FF8A7E;
 }
 
 .toast.is-amber .toast-ico {
-  background: rgba(242, 169, 59, 0.16);
   color: #FCD34D;
 }
 
 .toast.is-green .toast-ico {
-  background: rgba(76, 209, 55, 0.16);
   color: #7FE06C;
 }
 
 .toast-stack.is-light .toast.is-danger .toast-ico {
-  background: #FEF2F2;
   color: #C83728;
 }
 
 .toast-stack.is-light .toast.is-amber .toast-ico {
-  background: #FFFBEB;
   color: #B45309;
 }
 
 .toast-stack.is-light .toast.is-green .toast-ico {
-  background: #ECFDF5;
   color: #1E7A14;
 }
 
