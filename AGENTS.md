@@ -69,6 +69,26 @@ We design and validate UX **through standalone HTML mockups in `docs/mockups/` b
 
 ---
 
+## Forms, Inputs & Validation
+
+Every form in the app should follow these rules:
+
+1. **Always use `AppInput` (and shared form components):**
+   - Pass `:dark="isDark"` (or explicit theme boolean), appropriate `type`, `autocomplete`, `inputmode`, and `:error` (`string | string[]`).
+   - `AppInput` owns the visual error state (red border, subtle red tint background, red floating label, and error message(s) rendered directly below the field). Never style custom one-off raw `<input>` elements when `AppInput` fits.
+2. **Validate on the client first — avoid unnecessary API calls:**
+   - Validate required fields, formats (e.g., email, phone number, password strength), and obvious constraints client-side before sending a request.
+   - Disable submission or block `submit` while client-side validation errors exist, and display the error immediately beneath the offending input.
+3. **Map backend validation errors & ErrorCodes to the offending inputs:**
+   - Never dump field-specific backend validation errors only into a generic banner at the bottom of the form.
+   - Use `mapValidationErrors(err, fields, fieldMatchers)` from `app/api/http/HttpOpenKoqisApi.ts` to route `ProblemDetails.errors` (both property names like `PhoneNumber` and domain ErrorCodes like `User.InvalidPhoneNumber`) directly to the corresponding input's `:error` prop.
+   - Keep a form-level summary banner for general/unmapped errors only (or as a high-level summary alongside the field-level errors).
+   - Clear a field's server-side error as soon as the user edits that field.
+4. **Feedback toasts (`useToast`):**
+   - Use `tone: 'green'` with `autoHideMs` (e.g., `3500`) for success confirmations, `tone: 'amber'` for warnings/timeouts, and `tone: 'danger'` for errors.
+
+---
+
 ## API Layer & Runtime Configuration
 
 All backend requests **must** go through `useApi()` (`IOpenKoqisApi`) — never call `$fetch` directly from pages, components, or stores.

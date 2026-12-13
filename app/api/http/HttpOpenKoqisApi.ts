@@ -37,11 +37,117 @@ import type {
   WasteRouteDto
 } from '../types'
 
+function normalizeProblemErrors(
+  raw: ProblemDetails['errors']
+): Record<string, string[]> {
+  const result: Record<string, string[]> = {}
+  if (!raw) return result
+
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (!item || typeof item !== 'object') continue
+      const key = (item.code ?? item.errorCode ?? item.field ?? item.propertyName ?? '').trim()
+      const msg = (item.description ?? item.message ?? item.errorMessage ?? '').trim()
+      if (!msg) continue
+      const bucket = result[key] ?? (result[key] = [])
+      bucket.push(msg)
+    }
+    return result
+  }
+
+  if (typeof raw === 'object') {
+    for (const [key, value] of Object.entries(raw)) {
+      const messages = Array.isArray(value)
+        ? value.filter((v): v is string => typeof v === 'string' && v.trim().length > 0).map(v => v.trim())
+        : typeof value === 'string' && value.trim().length > 0
+          ? [value.trim()]
+          : []
+      if (messages.length > 0) {
+        result[key] = messages
+      }
+    }
+  }
+
+  return result
+}
+
+export type ValidationFieldMatcher = string | RegExp | ((codeOrKey: string) => boolean)
+
+function matchesFieldKey(rawKey: string, field: string, matchers?: readonly ValidationFieldMatcher[]): boolean {
+  const trimmed = rawKey.trim()
+  const lower = trimmed.toLowerCase()
+  const segment = lower
+    .replace(/^\$\.?/, '')
+    .split('.')
+    .pop()
+    ?.replace(/\[.*\]$/, '')
+    .trim() ?? ''
+
+  if (segment === field.toLowerCase() || lower === field.toLowerCase()) {
+    return true
+  }
+
+  if (!matchers || matchers.length === 0) {
+    return false
+  }
+
+  return matchers.some(matcher => {
+    if (typeof matcher === 'string') {
+      const m = matcher.toLowerCase()
+      return lower === m || segment === m || lower.includes(m)
+    }
+    if (matcher instanceof RegExp) {
+      return matcher.test(trimmed)
+    }
+    return matcher(trimmed)
+  })
+}
+
+export function mapValidationErrors<TField extends string>(
+  err: unknown,
+  fields: readonly TField[],
+  fieldMatchers?: Partial<Record<TField, readonly ValidationFieldMatcher[]>>
+): { fieldErrors: Partial<Record<TField, string[]>>; unmappedErrors: string[] } {
+  const fieldErrors: Partial<Record<TField, string[]>> = {}
+  const unmappedErrors: string[] = []
+
+  if (!(err instanceof ApiError)) {
+    return { fieldErrors, unmappedErrors }
+  }
+
+  const entries = Object.entries(err.errors)
+  if (entries.length === 0) {
+    const singleCode = err.errorCode || (err.type && !err.type.startsWith('http') ? err.type : null)
+    const singleMsg = err.detail || err.message
+    if (singleCode && singleMsg) {
+      const matched = fields.find(f => matchesFieldKey(singleCode, f, fieldMatchers?.[f]))
+      if (matched) {
+        fieldErrors[matched] = [singleMsg]
+      }
+    }
+    return { fieldErrors, unmappedErrors }
+  }
+
+  for (const [rawKey, messages] of entries) {
+    const matchedField = fields.find(f => matchesFieldKey(rawKey, f, fieldMatchers?.[f]))
+    if (matchedField) {
+      const existing = fieldErrors[matchedField] ?? []
+      fieldErrors[matchedField] = [...existing, ...messages]
+    } else {
+      unmappedErrors.push(...messages)
+    }
+  }
+
+  return { fieldErrors, unmappedErrors }
+}
+
 export class ApiError extends Error {
   readonly status?: number
   readonly type?: string | null
   readonly title?: string | null
   readonly detail?: string | null
+  readonly errorCode?: string | null
+  readonly errors: Record<string, string[]>
   readonly isNetworkError: boolean
   readonly isTimeout: boolean
 
@@ -57,6 +163,8 @@ export class ApiError extends Error {
     this.type = problem?.type ?? null
     this.title = problem?.title ?? null
     this.detail = problem?.detail ?? null
+    this.errorCode = problem?.errorCode ?? null
+    this.errors = normalizeProblemErrors(problem?.errors)
     this.isNetworkError = Boolean(options?.isNetworkError)
     this.isTimeout = Boolean(options?.isTimeout)
   }

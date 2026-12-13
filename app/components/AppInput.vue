@@ -1,5 +1,5 @@
 <template>
-  <div class="af-group" :class="[dark ? 'theme-dark' : 'theme-light', { 'has-error': !!error, 'is-disabled': disabled }]">
+  <div class="af-group" :class="[dark ? 'theme-dark' : 'theme-light', { 'has-error': errorList.length > 0, 'is-disabled': disabled }]">
     <div class="af-field">
       <input
         :id="inputId"
@@ -36,7 +36,10 @@
       </button>
     </div>
 
-    <div v-if="error" class="af-error">{{ error }}</div>
+    <div v-if="errorList.length === 1" class="af-error">{{ errorList[0] }}</div>
+    <ul v-else-if="errorList.length > 1" class="af-error af-error-list">
+      <li v-for="(msg, idx) in errorList" :key="idx">{{ msg }}</li>
+    </ul>
     <div v-else-if="hint" class="af-hint">{{ hint }}</div>
   </div>
 </template>
@@ -51,7 +54,7 @@ const props = withDefaults(
     id?: string
     type?: string
     hint?: string
-    error?: string
+    error?: string | string[]
     disabled?: boolean
     required?: boolean
     dark?: boolean
@@ -84,6 +87,14 @@ const fallbackId = useId()
 const inputId = computed(() => props.id || `af-${fallbackId}`)
 const isPasswordShown = ref(false)
 const inputRef = ref<HTMLInputElement | null>(null)
+
+const errorList = computed<string[]>(() => {
+  if (!props.error) return []
+  if (Array.isArray(props.error)) {
+    return props.error.filter(msg => Boolean(msg && msg.trim()))
+  }
+  return props.error.trim() ? [props.error] : []
+})
 
 const actualType = computed(() => {
   if (props.type === 'password') {
@@ -206,10 +217,30 @@ defineExpose({
   border-color: #E04F40;
   box-shadow: 0 0 0 1px #E04F40;
 }
+.theme-dark.has-error .af-input {
+  background: rgba(224, 79, 64, 0.08);
+}
+.theme-light.has-error .af-input {
+  background: #FEF2F2;
+}
+.theme-dark.has-error .af-label {
+  color: #FF8A7E;
+}
+.theme-light.has-error .af-label {
+  color: #C4382B;
+}
 .af-error {
   font-size: 12.5px;
   color: #FF8A7E;
   padding-left: 2px;
+  line-height: 1.4;
+}
+.af-error-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .theme-light .af-error {
   color: #C4382B;

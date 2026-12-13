@@ -61,7 +61,7 @@
               :label="t('account.profile.fullName')"
               autocomplete="name"
               :dark="isDark"
-              :error="fullNameError"
+              :error="fullNameErrors"
               required
             />
             <AppInput
@@ -81,7 +81,7 @@
               autocomplete="email"
               inputmode="email"
               :dark="isDark"
-              :error="emailError"
+              :error="emailErrors"
             />
             <AppInput
               v-model="profileForm.phoneNumber"
@@ -90,11 +90,15 @@
               autocomplete="tel"
               inputmode="tel"
               :dark="isDark"
+              :error="phoneNumberErrors"
             />
           </div>
 
           <div v-if="profileError" class="inline-error" role="alert">
-            {{ profileError }}
+            <div>{{ profileError }}</div>
+            <ul v-if="unmappedProfileErrors.length > 0" class="inline-error-list">
+              <li v-for="(msg, idx) in unmappedProfileErrors" :key="idx">{{ msg }}</li>
+            </ul>
           </div>
 
           <div class="card-actions">
@@ -473,7 +477,7 @@
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, KeyRound, Plus, X } from 'lucide-vue-next'
-import { ApiError } from '~/api/http/HttpOpenKoqisApi'
+import { ApiError, mapValidationErrors } from '~/api/http/HttpOpenKoqisApi'
 import { useAuth } from '~/composables/useAuth'
 import { useTheme } from '~/composables/useTheme'
 import { useToast } from '~/composables/useToast'
@@ -544,12 +548,30 @@ const profileForm = reactive({
 
 const isSavingProfile = ref(false)
 const profileError = ref<string | null>(null)
+const unmappedProfileErrors = ref<string[]>([])
+const serverFieldErrors = reactive<{
+  fullName: string[]
+  email: string[]
+  phoneNumber: string[]
+}>({
+  fullName: [],
+  email: [],
+  phoneNumber: []
+})
+
+const clearServerProfileErrors = () => {
+  profileError.value = null
+  unmappedProfileErrors.value = []
+  serverFieldErrors.fullName = []
+  serverFieldErrors.email = []
+  serverFieldErrors.phoneNumber = []
+}
 
 const syncProfileForm = () => {
   profileForm.fullName = currentUser.value?.fullName ?? ''
   profileForm.email = currentUser.value?.email ?? ''
   profileForm.phoneNumber = currentUser.value?.phoneNumber ?? ''
-  profileError.value = null
+  clearServerProfileErrors()
 }
 
 watch(
@@ -560,6 +582,18 @@ watch(
   { immediate: true }
 )
 
+watch(() => profileForm.fullName, () => {
+  serverFieldErrors.fullName = []
+})
+
+watch(() => profileForm.email, () => {
+  serverFieldErrors.email = []
+})
+
+watch(() => profileForm.phoneNumber, () => {
+  serverFieldErrors.phoneNumber = []
+})
+
 const isProfileDirty = computed(() => {
   if (!currentUser.value) return false
   return (
@@ -569,14 +603,14 @@ const isProfileDirty = computed(() => {
   )
 })
 
-const fullNameError = computed(() => {
+const clientFullNameError = computed(() => {
   if (!isProfileDirty.value) return ''
   return profileForm.fullName.trim().length === 0
     ? t('account.profile.fullNameRequired')
     : ''
 })
 
-const emailError = computed(() => {
+const clientEmailError = computed(() => {
   const email = profileForm.email.trim()
   if (!email) return ''
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -584,8 +618,47 @@ const emailError = computed(() => {
     : t('account.profile.emailInvalid')
 })
 
+const clientPhoneNumberError = computed(() => {
+  const phone = profileForm.phoneNumber.trim()
+  if (!phone) return ''
+  const validChars = /^\+?[\d\s\-()]+$/.test(phone)
+  const digitsCount = phone.replace(/\D/g, '').length
+  return validChars && digitsCount >= 7 && digitsCount <= 15
+    ? ''
+    : t('account.profile.phoneInvalid')
+})
+
+const fullNameErrors = computed(() => {
+  const list = [...serverFieldErrors.fullName]
+  if (clientFullNameError.value && !list.includes(clientFullNameError.value)) {
+    list.unshift(clientFullNameError.value)
+  }
+  return list
+})
+
+const emailErrors = computed(() => {
+  const list = [...serverFieldErrors.email]
+  if (clientEmailError.value && !list.includes(clientEmailError.value)) {
+    list.unshift(clientEmailError.value)
+  }
+  return list
+})
+
+const phoneNumberErrors = computed(() => {
+  const list = [...serverFieldErrors.phoneNumber]
+  if (clientPhoneNumberError.value && !list.includes(clientPhoneNumberError.value)) {
+    list.unshift(clientPhoneNumberError.value)
+  }
+  return list
+})
+
 const hasProfileValidationError = computed(() =>
-  Boolean(fullNameError.value || emailError.value || !profileForm.fullName.trim())
+  Boolean(
+    clientFullNameError.value ||
+      clientEmailError.value ||
+      clientPhoneNumberError.value ||
+      !profileForm.fullName.trim()
+  )
 )
 
 const resetProfileForm = () => {
@@ -595,7 +668,7 @@ const resetProfileForm = () => {
 const handleSaveProfile = async () => {
   if (isSavingProfile.value || !isProfileDirty.value || hasProfileValidationError.value) return
   isSavingProfile.value = true
-  profileError.value = null
+  clearServerProfileErrors()
   try {
     await updateCurrentUserProfile({
       fullName: profileForm.fullName.trim(),
@@ -603,10 +676,24 @@ const handleSaveProfile = async () => {
       phoneNumber: profileForm.phoneNumber.trim() || null
     })
     toast.push({
-      tone: 'success',
-      title: t('account.profile.savedToast')
+      tone: 'green',
+      title: t('account.profile.savedToast'),
+      autoHideMs: 3500
     })
   } catch (err: unknown) {
+    const { fieldErrors, unmappedErrors } = mapValidationErrors(
+      err,
+      ['fullName', 'email', 'phoneNumber'],
+      {
+        fullName: ['fullname', 'full_name', /name/i],
+        email: ['email', 'e-mail', 'mail'],
+        phoneNumber: ['phonenumber', 'phone_number', 'phone']
+      }
+    )
+    serverFieldErrors.fullName = fieldErrors.fullName ?? []
+    serverFieldErrors.email = fieldErrors.email ?? []
+    serverFieldErrors.phoneNumber = fieldErrors.phoneNumber ?? []
+    unmappedProfileErrors.value = unmappedErrors
     profileError.value =
       err instanceof Error && err.message
         ? err.message
@@ -693,7 +780,8 @@ const runSecurityAction = async (
     }
     toast.push({
       tone: 'danger',
-      title: err instanceof Error && err.message ? err.message : t(fallbackErrorKey)
+      title: err instanceof Error && err.message ? err.message : t(fallbackErrorKey),
+      autoHideMs: 4500
     })
   }
 }
@@ -705,8 +793,9 @@ const executePendingAfterReauth = async () => {
   reauthPassword.value = ''
   reauthError.value = null
   toast.push({
-    tone: 'success',
-    title: t('account.reauth.confirmedToast')
+    tone: 'green',
+    title: t('account.reauth.confirmedToast'),
+    autoHideMs: 3500
   })
   if (next) {
     await next()
@@ -750,8 +839,9 @@ const handleAddPasskey = async () => {
     try {
       await registerPasskey()
       toast.push({
-        tone: 'success',
-        title: t('account.security.passkeyAddedToast')
+        tone: 'green',
+        title: t('account.security.passkeyAddedToast'),
+        autoHideMs: 3500
       })
     } finally {
       isAddingPasskey.value = false
@@ -766,8 +856,9 @@ const handleRemovePasskey = async (credentialId: string) => {
     try {
       await removePasskey(credentialId)
       toast.push({
-        tone: 'success',
-        title: t('account.security.passkeyRemovedToast')
+        tone: 'green',
+        title: t('account.security.passkeyRemovedToast'),
+        autoHideMs: 3500
       })
     } finally {
       removingPasskeyId.value = null
@@ -783,8 +874,9 @@ const handleRemovePassword = async () => {
       await removePassword()
       showPasswordForm.value = false
       toast.push({
-        tone: 'success',
-        title: t('account.security.passwordRemovedToast')
+        tone: 'green',
+        title: t('account.security.passwordRemovedToast'),
+        autoHideMs: 3500
       })
     } finally {
       isRemovingPassword.value = false
@@ -800,10 +892,11 @@ const handleSavePassword = async (password: string) => {
       await setPassword(password)
       showPasswordForm.value = false
       toast.push({
-        tone: 'success',
+        tone: 'green',
         title: isPasswordOnly.value
           ? t('account.security.passwordUpdatedToast')
-          : t('account.security.passwordSavedToast')
+          : t('account.security.passwordSavedToast'),
+        autoHideMs: 3500
       })
     } finally {
       isSavingPassword.value = false
@@ -1009,6 +1102,14 @@ onMounted(async () => {
   color: var(--badge-danger-ink);
   font-size: 13px;
   line-height: 1.4;
+}
+
+.inline-error-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 /* Badges */

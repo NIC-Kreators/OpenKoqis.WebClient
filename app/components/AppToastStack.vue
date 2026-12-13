@@ -14,14 +14,15 @@
       role="status"
     >
       <span class="toast-ico">
-        <Check v-if="item.tone === 'green'" :size="16" />
-        <Clock v-else-if="item.tone === 'amber'" :size="16" />
-        <WifiOff v-else :size="16" />
+        <Check v-if="item.icon === 'check'" :size="16" />
+        <Clock v-else-if="item.icon === 'clock'" :size="16" />
+        <WifiOff v-else-if="item.icon === 'wifi-off'" :size="16" />
+        <AlertCircle v-else :size="16" />
       </span>
 
       <div class="toast-body">
         <div class="toast-title">{{ item.title }}</div>
-        <div class="toast-msg">{{ item.message }}</div>
+        <div v-if="item.message" class="toast-msg">{{ item.message }}</div>
         <div v-if="item.retryLabel && item.onRetry" class="toast-actions">
           <button
             type="button"
@@ -48,7 +49,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { Check, Clock, WifiOff, X } from 'lucide-vue-next'
+import { AlertCircle, Check, Clock, WifiOff, X } from 'lucide-vue-next'
 import { useToast, type ToastItem } from '~/composables/useToast'
 import { useTheme } from '~/composables/useTheme'
 

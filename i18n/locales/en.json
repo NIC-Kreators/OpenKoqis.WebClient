@@ -371,6 +371,7 @@
       "saving": "Saving…",
       "fullNameRequired": "Please enter your full name.",
       "emailInvalid": "Please enter a valid email address.",
+      "phoneInvalid": "Please enter a valid phone number (e.g. +7 701 555 11 22).",
       "savedToast": "Profile saved",
       "saveError": "Could not save profile."
     },

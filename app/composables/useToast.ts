@@ -2,10 +2,12 @@ import { ref } from 'vue'
 import { isTimeoutError } from '~/api/http/HttpOpenKoqisApi'
 
 export type ToastTone = 'danger' | 'amber' | 'green'
+export type ToastIcon = 'check' | 'clock' | 'alert' | 'wifi-off'
 
 export interface ToastItem {
   id: number
   tone: ToastTone
+  icon: ToastIcon
   title: string
   message: string
   retryLabel?: string
@@ -14,8 +16,9 @@ export interface ToastItem {
 
 export interface PushToastOptions {
   tone?: ToastTone
+  icon?: ToastIcon
   title: string
-  message: string
+  message?: string
   retryLabel?: string
   onRetry?: () => void | Promise<void>
   autoHideMs?: number
@@ -64,11 +67,15 @@ export function useToast() {
     }
 
     const id = nextToastId++
+    const tone: ToastTone = options.tone ?? 'danger'
+    const defaultIcon: ToastIcon =
+      tone === 'green' ? 'check' : tone === 'amber' ? 'clock' : 'alert'
     const item: InternalToastItem = {
       id,
-      tone: options.tone ?? 'danger',
+      tone,
+      icon: options.icon ?? defaultIcon,
       title: options.title,
-      message: options.message,
+      message: options.message ?? '',
       retryLabel: options.retryLabel,
       onRetry: options.onRetry,
       dedupeKey: options.dedupeKey
@@ -142,6 +149,7 @@ export function useToast() {
 
     return push({
       tone: 'danger',
+      icon: 'wifi-off',
       title: tr('toast.serverDownTitle'),
       message:
         options?.message ||
