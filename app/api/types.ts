@@ -199,8 +199,42 @@ export interface UpdateUserProfileRequest {
   phoneNumber?: string | null
 }
 
+export interface CreateUserRequest {
+  login: string
+  fullName: string
+  email?: string | null
+  phoneNumber?: string | null
+  roleId?: string | null
+  dedicatedAccess?: string[]
+  locationId?: string | null
+}
+
+export interface CreateUserResponse {
+  user: UserResponse
+  invite: InviteResponse | null
+}
+
+export interface UpdateUserAccessRequest {
+  roleId?: string | null
+  dedicatedAccess: string[]
+}
+
+export interface CreateRoleRequest {
+  name: string
+  accesses: string[]
+}
+
+export interface UpdateRoleRequest {
+  name: string
+  accesses: string[]
+}
+
 export interface GetRolesParams extends PageQuery {
   search?: string
+}
+
+export interface GetIdentitiesParams {
+  term?: string
 }
 
 // ============================================================================

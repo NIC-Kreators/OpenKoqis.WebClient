@@ -7,8 +7,11 @@ import type {
   BinStatus,
   BinTelemetryDto,
   ConfirmPickupRequest,
+  CreateRoleRequest,
   CreateRootAdminRequest,
   CreateRootAdminResponse,
+  CreateUserRequest,
+  CreateUserResponse,
   CurrentUserResponse,
   DashboardSummaryDto,
   EmailCodeChallengeResponse,
@@ -18,17 +21,23 @@ import type {
   ForecastOverviewDto,
   GetAlertsParams,
   GetBinsParams,
+  GetIdentitiesParams,
   GetRolesParams,
   GetUsersParams,
+  IdentityResponse,
   OidcIdTokenSignInRequest,
   PageResponse,
   PasskeyChallengeResponse,
   PickupDto,
+  ResourceResponse,
+  RoleResponse,
   RoleSummaryResponse,
   RootSetupStatusResponse,
   SetPasswordRequest,
   SignInRequest,
   StartEmailCodeSignInRequest,
+  UpdateRoleRequest,
+  UpdateUserAccessRequest,
   UpdateUserProfileRequest,
   UserCredentialsResponse,
   UserResponse,
@@ -61,12 +70,27 @@ export interface IAuthApi {
 export interface IUsersApi {
   getUsers(params?: GetUsersParams): Promise<PageResponse<UserResponse>>
   getUserById(id: string): Promise<UserResponse>
+  createUser(req: CreateUserRequest): Promise<CreateUserResponse>
   updateUserProfile(id: string, req: UpdateUserProfileRequest): Promise<UserResponse>
+  updateUserAccess(id: string, req: UpdateUserAccessRequest): Promise<UserResponse>
+  deleteUser(id: string): Promise<void>
+  restoreUser(id: string): Promise<UserResponse>
 }
 
 export interface IRolesApi {
   getRoles(params?: GetRolesParams): Promise<PageResponse<RoleSummaryResponse>>
   getRoleById(id: string): Promise<RoleSummaryResponse>
+  createRole(req: CreateRoleRequest): Promise<RoleResponse>
+  updateRole(id: string, req: UpdateRoleRequest): Promise<RoleResponse>
+  deleteRole(id: string, options?: { force?: boolean }): Promise<void>
+}
+
+export interface IResourcesApi {
+  getResources(): Promise<ResourceResponse[]>
+}
+
+export interface IIdentitiesApi {
+  getIdentities(params?: GetIdentitiesParams): Promise<IdentityResponse[]>
 }
 
 export interface IBinsApi {
@@ -105,6 +129,8 @@ export interface IOpenKoqisApi {
   auth: IAuthApi
   users: IUsersApi
   roles: IRolesApi
+  resources: IResourcesApi
+  identities: IIdentitiesApi
   bins: IBinsApi
   alerts: IAlertsApi
   pickups: IPickupsApi

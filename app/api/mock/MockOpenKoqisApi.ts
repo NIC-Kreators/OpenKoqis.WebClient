@@ -10,8 +10,11 @@ import type {
   BinStatus,
   BinTelemetryDto,
   ConfirmPickupRequest,
+  CreateRoleRequest,
   CreateRootAdminRequest,
   CreateRootAdminResponse,
+  CreateUserRequest,
+  CreateUserResponse,
   CurrentUserResponse,
   DashboardSummaryDto,
   EmailCodeChallengeResponse,
@@ -21,18 +24,24 @@ import type {
   ForecastOverviewDto,
   GetAlertsParams,
   GetBinsParams,
+  GetIdentitiesParams,
   GetRolesParams,
   GetUsersParams,
+  IdentityResponse,
   OidcIdTokenSignInRequest,
   PageResponse,
   PasskeyChallengeResponse,
   PickupDto,
+  ResourceResponse,
+  RoleResponse,
   RoleSummaryResponse,
   RootSetupStatusResponse,
   SetPasswordRequest,
   SignInRequest,
   StartEmailCodeSignInRequest,
   TruckDto,
+  UpdateRoleRequest,
+  UpdateUserAccessRequest,
   UpdateUserProfileRequest,
   UserCredentialsResponse,
   UserResponse,
@@ -65,6 +74,8 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
   ]
   private usersData: UserResponse[]
   private rolesData: RoleSummaryResponse[]
+  private resourcesData: ResourceResponse[]
+  private identitiesData: IdentityResponse[]
   private binsData: BinDto[]
   private telemetryHistory: Map<string, BinTelemetryDto[]>
   private alertsData: AlertDto[]
@@ -79,6 +90,25 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
 
     const now = new Date().toISOString()
 
+    this.resourcesData = [
+      { name: 'users', permissions: ['read', 'create', 'edit', 'grant', 'delete'] },
+      { name: 'roles', permissions: ['read', 'create', 'edit', 'delete'] },
+      { name: 'identities', permissions: ['read'] },
+      { name: 'bins', permissions: ['read', 'edit'] },
+      { name: 'devices', permissions: ['read', 'edit'] },
+      { name: 'alerts', permissions: ['read', 'resolve', 'delete'] },
+      { name: 'routes', permissions: ['read', 'edit'] },
+      { name: 'pickups', permissions: ['read', 'create'] },
+      { name: 'forecasts', permissions: ['read'] }
+    ]
+
+    this.identitiesData = [
+      { id: 'ext-1', login: 'emily.chen', isEnabled: true, isLinked: false },
+      { id: 'ext-2', login: 'timur.alimov', isEnabled: true, isLinked: false },
+      { id: 'ext-3', login: 'dispatcher', isEnabled: true, isLinked: true },
+      { id: 'ext-4', login: 'old.contractor', isEnabled: false, isLinked: false }
+    ]
+
     this.rolesData = [
       {
         id: '11111111-1111-7111-8111-000000000001',
@@ -86,7 +116,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         accesses: ['bins:read,edit', 'alerts:read,resolve', 'routes:read,edit', 'pickups:read,create'],
         createdBy: '00000000-0000-7000-8000-000000000001',
         createdAt: '2026-10-01T08:00:00Z',
-        updatedAt: '2026-10-01T08:00:00Z',
+        updatedAt: '2026-12-02T10:15:00Z',
         usersCount: 1
       },
       {
@@ -95,7 +125,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         accesses: ['bins:read,edit', 'routes:read', 'pickups:read,create'],
         createdBy: '00000000-0000-7000-8000-000000000001',
         createdAt: '2026-10-01T08:00:00Z',
-        updatedAt: '2026-10-01T08:00:00Z',
+        updatedAt: '2026-11-25T14:30:00Z',
         usersCount: 1
       },
       {
@@ -104,7 +134,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         accesses: ['bins:read', 'alerts:read', 'routes:read', 'forecasts:read'],
         createdBy: '00000000-0000-7000-8000-000000000001',
         createdAt: '2026-10-01T08:00:00Z',
-        updatedAt: '2026-10-01T08:00:00Z',
+        updatedAt: '2026-11-18T09:00:00Z',
         usersCount: 1
       }
     ]
@@ -115,7 +145,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         identityId: 'kc-root-001',
         login: 'root',
         email: 'root@openkoqis.internal',
-        phoneNumber: '+77000000001',
+        phoneNumber: '+7 700 000-00-01',
         fullName: 'Root Administrator',
         isRoot: true,
         roleId: null,
@@ -129,12 +159,12 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         identityId: 'kc-disp-001',
         login: 'dispatcher',
         email: 'dispatcher@openkoqis.kz',
-        phoneNumber: '+77015551122',
+        phoneNumber: '+7 701 555-11-22',
         fullName: 'Андрей Агафонов',
         isRoot: false,
         roleId: '11111111-1111-7111-8111-000000000001',
         roleName: 'Dispatcher',
-        dedicatedAccess: [],
+        dedicatedAccess: ['forecasts:read'],
         locationId: null,
         deletedAt: null
       },
@@ -143,7 +173,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         identityId: 'kc-drv-001',
         login: 'driver01',
         email: 'driver01@openkoqis.kz',
-        phoneNumber: '+77773214455',
+        phoneNumber: '+7 777 321-44-55',
         fullName: 'Бексултан Куандыков',
         isRoot: false,
         roleId: '11111111-1111-7111-8111-000000000002',
@@ -151,6 +181,34 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         dedicatedAccess: [],
         locationId: null,
         deletedAt: null
+      },
+      {
+        id: '00000000-0000-7000-8000-000000000004',
+        identityId: 'kc-anl-001',
+        login: 'aigerim.n',
+        email: 'aigerim.n@openkoqis.kz',
+        phoneNumber: '+7 707 812-33-40',
+        fullName: 'Айгерим Нурланова',
+        isRoot: false,
+        roleId: '11111111-1111-7111-8111-000000000003',
+        roleName: 'Analyst',
+        dedicatedAccess: [],
+        locationId: null,
+        deletedAt: null
+      },
+      {
+        id: '00000000-0000-7000-8000-000000000005',
+        identityId: 'kc-del-001',
+        login: 'sergey.v',
+        email: 'sergey.v@openkoqis.kz',
+        phoneNumber: null,
+        fullName: 'Сергей Волков',
+        isRoot: false,
+        roleId: '11111111-1111-7111-8111-000000000002',
+        roleName: 'Driver',
+        dedicatedAccess: [],
+        locationId: null,
+        deletedAt: '2026-12-08T12:00:00Z'
       }
     ]
 
@@ -832,16 +890,86 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
       if (params?.search) {
         const q = params.search.toLowerCase()
         list = list.filter(
-          u => u.login.toLowerCase().includes(q) || u.fullName.toLowerCase().includes(q)
+          u =>
+            u.login.toLowerCase().includes(q) ||
+            u.fullName.toLowerCase().includes(q) ||
+            (u.email && u.email.toLowerCase().includes(q))
         )
       }
-      return paginate(list, params?.page, params?.pageSize)
+      return paginate(
+        list.map(u => ({ ...u, dedicatedAccess: [...u.dedicatedAccess] })),
+        params?.page,
+        params?.pageSize
+      )
     },
 
     getUserById: async (id: string): Promise<UserResponse> => {
       const found = this.usersData.find(u => u.id === id)
       if (!found) throw new Error(`User ${id} not found`)
-      return found
+      return { ...found, dedicatedAccess: [...found.dedicatedAccess] }
+    },
+
+    createUser: async (req: CreateUserRequest): Promise<CreateUserResponse> => {
+      const login = req.login.trim()
+      const fullName = req.fullName.trim()
+      const email = req.email?.trim() || null
+      const phoneNumber = req.phoneNumber?.trim() || null
+
+      const errors: Record<string, string[]> = {}
+      if (!login) errors.Login = ['Укажите логин.']
+      else if (this.usersData.some(u => u.login.toLowerCase() === login.toLowerCase())) {
+        errors.Login = ['Пользователь с таким логином уже существует.']
+      }
+      if (!fullName) errors.FullName = ['Укажите полное имя.']
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errors.Email = ['Некорректный формат email.']
+      }
+      if (phoneNumber && !/^\+?[0-9\s\-()]{7,20}$/.test(phoneNumber)) {
+        errors.PhoneNumber = ['Некорректный формат номера телефона.']
+      }
+      if (Object.keys(errors).length > 0) {
+        throw new ApiError(
+          'One or more validation errors occurred.',
+          { title: 'One or more validation errors occurred.', status: 400, errors },
+          400
+        )
+      }
+
+      const role = req.roleId ? this.rolesData.find(r => r.id === req.roleId) ?? null : null
+      const created: UserResponse = {
+        id: `00000000-0000-7000-8000-${Date.now().toString().slice(-12).padStart(12, '0')}`,
+        identityId: `kc-usr-${Date.now()}`,
+        login,
+        email,
+        phoneNumber,
+        fullName,
+        isRoot: false,
+        roleId: role?.id ?? null,
+        roleName: role?.name ?? null,
+        dedicatedAccess: [...(req.dedicatedAccess ?? [])],
+        locationId: req.locationId ?? null,
+        deletedAt: null
+      }
+
+      this.usersData.unshift(created)
+      const extIdentity = this.identitiesData.find(
+        i => i.login.toLowerCase() === login.toLowerCase()
+      )
+      if (extIdentity) {
+        extIdentity.isLinked = true
+      }
+
+      const code = String(Math.floor(100000 + Math.random() * 900000))
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+
+      return {
+        user: { ...created },
+        invite: {
+          flowId: `inv-${Math.random().toString(36).slice(2, 10)}`,
+          code,
+          expiresAt
+        }
+      }
     },
 
     updateUserProfile: async (id: string, req: UpdateUserProfileRequest): Promise<UserResponse> => {
@@ -884,12 +1012,59 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
       }
       this.usersData[idx] = updated
       return { ...updated }
+    },
+
+    updateUserAccess: async (id: string, req: UpdateUserAccessRequest): Promise<UserResponse> => {
+      const idx = this.usersData.findIndex(u => u.id === id)
+      if (idx === -1) throw new Error(`User ${id} not found`)
+      const current = this.usersData[idx]!
+      if (current.isRoot) {
+        throw new ApiError('Cannot modify Root Admin access.', { status: 403 }, 403)
+      }
+      const role = req.roleId ? this.rolesData.find(r => r.id === req.roleId) ?? null : null
+      const updated: UserResponse = {
+        ...current,
+        roleId: role?.id ?? null,
+        roleName: role?.name ?? null,
+        dedicatedAccess: [...req.dedicatedAccess]
+      }
+      this.usersData[idx] = updated
+      return { ...updated, dedicatedAccess: [...updated.dedicatedAccess] }
+    },
+
+    deleteUser: async (id: string): Promise<void> => {
+      const idx = this.usersData.findIndex(u => u.id === id)
+      if (idx === -1) throw new Error(`User ${id} not found`)
+      const current = this.usersData[idx]!
+      if (current.isRoot) {
+        throw new ApiError('Cannot delete Root Admin.', { status: 403 }, 403)
+      }
+      this.usersData[idx] = {
+        ...current,
+        deletedAt: new Date().toISOString()
+      }
+    },
+
+    restoreUser: async (id: string): Promise<UserResponse> => {
+      const idx = this.usersData.findIndex(u => u.id === id)
+      if (idx === -1) throw new Error(`User ${id} not found`)
+      const current = this.usersData[idx]!
+      const restored: UserResponse = {
+        ...current,
+        deletedAt: null
+      }
+      this.usersData[idx] = restored
+      return { ...restored }
     }
   }
 
   roles = {
     getRoles: async (params?: GetRolesParams): Promise<PageResponse<RoleSummaryResponse>> => {
-      let list = [...this.rolesData]
+      let list = this.rolesData.map(r => ({
+        ...r,
+        accesses: [...r.accesses],
+        usersCount: this.usersData.filter(u => !u.deletedAt && u.roleId === r.id).length
+      }))
       if (params?.search) {
         const q = params.search.toLowerCase()
         list = list.filter(r => r.name.toLowerCase().includes(q))
@@ -900,7 +1075,104 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
     getRoleById: async (id: string): Promise<RoleSummaryResponse> => {
       const found = this.rolesData.find(r => r.id === id)
       if (!found) throw new Error(`Role ${id} not found`)
-      return found
+      return {
+        ...found,
+        accesses: [...found.accesses],
+        usersCount: this.usersData.filter(u => !u.deletedAt && u.roleId === found.id).length
+      }
+    },
+
+    createRole: async (req: CreateRoleRequest): Promise<RoleResponse> => {
+      const name = req.name.trim()
+      const errors: Record<string, string[]> = {}
+      if (!name) errors.Name = ['Укажите название роли.']
+      else if (this.rolesData.some(r => r.name.toLowerCase() === name.toLowerCase())) {
+        errors.Name = ['Роль с таким названием уже существует.']
+      }
+      if (Object.keys(errors).length > 0) {
+        throw new ApiError(
+          'One or more validation errors occurred.',
+          { title: 'One or more validation errors occurred.', status: 400, errors },
+          400
+        )
+      }
+
+      const now = new Date().toISOString()
+      const created: RoleSummaryResponse = {
+        id: `11111111-1111-7111-8111-${Date.now().toString().slice(-12).padStart(12, '0')}`,
+        name,
+        accesses: [...req.accesses],
+        createdBy: this.activeUserId ?? '00000000-0000-7000-8000-000000000001',
+        createdAt: now,
+        updatedAt: now,
+        usersCount: 0
+      }
+      this.rolesData.push(created)
+      return { ...created, accesses: [...created.accesses] }
+    },
+
+    updateRole: async (id: string, req: UpdateRoleRequest): Promise<RoleResponse> => {
+      const idx = this.rolesData.findIndex(r => r.id === id)
+      if (idx === -1) throw new Error(`Role ${id} not found`)
+      const name = req.name.trim()
+      const errors: Record<string, string[]> = {}
+      if (!name) errors.Name = ['Укажите название роли.']
+      else if (this.rolesData.some(r => r.id !== id && r.name.toLowerCase() === name.toLowerCase())) {
+        errors.Name = ['Роль с таким названием уже существует.']
+      }
+      if (Object.keys(errors).length > 0) {
+        throw new ApiError(
+          'One or more validation errors occurred.',
+          { title: 'One or more validation errors occurred.', status: 400, errors },
+          400
+        )
+      }
+
+      const current = this.rolesData[idx]!
+      const updated: RoleSummaryResponse = {
+        ...current,
+        name,
+        accesses: [...req.accesses],
+        updatedAt: new Date().toISOString()
+      }
+      this.rolesData[idx] = updated
+      this.usersData = this.usersData.map(u =>
+        u.roleId === id ? { ...u, roleName: name } : u
+      )
+      return { ...updated, accesses: [...updated.accesses] }
+    },
+
+    deleteRole: async (id: string, options?: { force?: boolean }): Promise<void> => {
+      const idx = this.rolesData.findIndex(r => r.id === id)
+      if (idx === -1) throw new Error(`Role ${id} not found`)
+      const assignedCount = this.usersData.filter(u => !u.deletedAt && u.roleId === id).length
+      if (assignedCount > 0 && !options?.force) {
+        throw new ApiError(
+          'Role is assigned to users. Pass force=true to unassign and delete.',
+          { status: 409, errorCode: 'Role.InUse' },
+          409
+        )
+      }
+      this.rolesData.splice(idx, 1)
+      this.usersData = this.usersData.map(u =>
+        u.roleId === id ? { ...u, roleId: null, roleName: null } : u
+      )
+    }
+  }
+
+  resources = {
+    getResources: async (): Promise<ResourceResponse[]> => {
+      return this.resourcesData.map(r => ({ ...r, permissions: [...r.permissions] }))
+    }
+  }
+
+  identities = {
+    getIdentities: async (params?: GetIdentitiesParams): Promise<IdentityResponse[]> => {
+      const term = params?.term?.trim().toLowerCase()
+      const list = term
+        ? this.identitiesData.filter(i => i.login.toLowerCase().includes(term))
+        : this.identitiesData
+      return list.map(i => ({ ...i }))
     }
   }
 
