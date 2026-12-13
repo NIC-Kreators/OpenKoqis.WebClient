@@ -1,3 +1,4 @@
+import { ApiError } from '../http/HttpOpenKoqisApi'
 import type { IOpenKoqisApi } from '../interface'
 import type {
   AcceptInviteRequest,
@@ -32,6 +33,7 @@ import type {
   SignInRequest,
   StartEmailCodeSignInRequest,
   TruckDto,
+  UpdateUserProfileRequest,
   UserCredentialsResponse,
   UserResponse,
   WasteRouteDto
@@ -840,6 +842,48 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
       const found = this.usersData.find(u => u.id === id)
       if (!found) throw new Error(`User ${id} not found`)
       return found
+    },
+
+    updateUserProfile: async (id: string, req: UpdateUserProfileRequest): Promise<UserResponse> => {
+      const idx = this.usersData.findIndex(u => u.id === id)
+      if (idx === -1) {
+        throw new Error(`User ${id} not found`)
+      }
+      const trimmedName = req.fullName.trim()
+      const trimmedEmail = req.email?.trim() || null
+      const trimmedPhone = req.phoneNumber?.trim() || null
+
+      const errors: Record<string, string[]> = {}
+      if (!trimmedName) {
+        errors.FullName = ['Укажите полное имя.']
+      }
+      if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        errors.Email = ['Некорректный формат email.']
+      }
+      if (trimmedPhone && !/^\+?[0-9\s\-()]{7,20}$/.test(trimmedPhone)) {
+        errors.PhoneNumber = ['Некорректный формат номера телефона.']
+      }
+      if (Object.keys(errors).length > 0) {
+        throw new ApiError(
+          'One or more validation errors occurred.',
+          {
+            title: 'One or more validation errors occurred.',
+            status: 400,
+            errors
+          },
+          400
+        )
+      }
+
+      const current = this.usersData[idx]!
+      const updated: UserResponse = {
+        ...current,
+        fullName: trimmedName,
+        email: trimmedEmail,
+        phoneNumber: trimmedPhone
+      }
+      this.usersData[idx] = updated
+      return { ...updated }
     }
   }
 

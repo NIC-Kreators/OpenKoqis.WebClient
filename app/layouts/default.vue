@@ -167,47 +167,8 @@
             <Moon v-else :size="17" />
           </button>
 
-          <!-- User Profile Trigger -->
-          <Transition name="ok-fade">
-            <div v-if="isClientReady && currentUser" ref="userRef" class="popover-wrap">
-              <button
-                type="button"
-                class="user-trigger"
-                @click="togglePopover('user')"
-              >
-                <span class="avatar avatar-top">{{ userInitials }}</span>
-                <span class="user-trigger-name">{{ displayUserName }}</span>
-                <ChevronDown :size="14" class="caret-icon" />
-              </button>
-
-              <div class="user-dropdown" :class="{ open: openPopover === 'user' }">
-                <div class="user-dd-head">
-                  <div class="user-dd-name">{{ displayUserName }}</div>
-                  <div class="user-dd-login">
-                    @{{ currentUser.login }} · {{ displayRoleLocalized }}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  class="dd-item"
-                  @click="handleToggleThemeFromMenu"
-                >
-                  <Sun v-if="isDark" :size="15" />
-                  <Moon v-else :size="15" />
-                  <span>{{ isDark ? t('topbar.lightTheme') : t('topbar.darkTheme') }}</span>
-                </button>
-                <div class="dd-sep" />
-                <button
-                  type="button"
-                  class="dd-item danger"
-                  @click="handleLogout"
-                >
-                  <LogOut :size="15" />
-                  <span>{{ t('topbar.signOut') }}</span>
-                </button>
-              </div>
-            </div>
-          </Transition>
+          <!-- User Profile Dropdown -->
+          <UserDropdown />
         </div>
       </header>
 
@@ -238,13 +199,10 @@ import {
   BarChart3,
   Bell,
   Check,
-  ChevronDown,
   ChevronsLeft,
   Cpu,
-  Globe,
   Home,
   LayoutDashboard,
-  LogOut,
   Map as MapIcon,
   Moon,
   Navigation,
@@ -257,7 +215,6 @@ import {
   Truck,
   Users
 } from 'lucide-vue-next'
-import { useAuth } from '~/composables/useAuth'
 import { useConnectivity } from '~/composables/useConnectivity'
 import { useTheme } from '~/composables/useTheme'
 import { useToast } from '~/composables/useToast'
@@ -276,7 +233,6 @@ const SIDEBAR_STORAGE_KEY = 'openkoqis_sidebar_collapsed'
 const { t, localeProperties } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const { currentUser, displayRoleName, signOut } = useAuth()
 const { status: connectivityStatus, isOffline, bootstrapOffline } = useConnectivity()
 const { isDark, initTheme, toggleTheme } = useTheme()
 const { alerts, resolveAlert, loadDashboardData } = useWasteStore()
@@ -294,15 +250,13 @@ const handleOfflineRetry = async () => {
   }
 }
 
-const isClientReady = ref(false)
 const isCollapsed = ref(false)
 const navTooltip = ref<{ text: string; top: number; left: number } | null>(null)
-const openPopover = ref<'notif' | 'user' | null>(null)
+const openPopover = ref<'notif' | null>(null)
 const toastMessage = ref<string | null>(null)
 let toastTimer: ReturnType<typeof setTimeout> | null = null
 
 const notifRef = ref<HTMLElement | null>(null)
-const userRef = ref<HTMLElement | null>(null)
 
 const navSections = computed<Array<{ label: string; items: NavItem[] }>>(() => [
   {
@@ -362,34 +316,13 @@ const breadcrumbs = computed<string[]>(() => {
     const tab = typeof route.query.tab === 'string' ? route.query.tab : 'map'
     return ['DEVELOPMENT', legacyTabTitles[tab] || 'Карта (legacy)']
   }
+  if (route.path === '/account') {
+    return [t('account.breadcrumbRoot')]
+  }
   if (route.path === '/dashboard') {
     return [t('nav.items.main')]
   }
   return [t('nav.items.main')]
-})
-
-const displayUserName = computed(() => {
-  return currentUser.value?.fullName || currentUser.value?.login || t('common.user')
-})
-
-const displayRoleLocalized = computed(() => {
-  const role = displayRoleName.value
-  const map: Record<string, string> = {
-    'Root Admin': t('roles.rootAdmin'),
-    Dispatcher: t('roles.dispatcher'),
-    Driver: t('roles.driver'),
-    Analyst: t('roles.analyst')
-  }
-  return map[role] || role || t('roles.fallback')
-})
-
-const userInitials = computed(() => {
-  const source = displayUserName.value.trim()
-  const parts = source.split(/\s+/).filter(Boolean)
-  if (parts.length >= 2) {
-    return `${parts[0]![0]}${parts[1]![0]}`.toUpperCase()
-  }
-  return source.slice(0, 2).toUpperCase() || 'ОК'
 })
 
 const isNavActive = (item: NavItem) => {
@@ -445,23 +378,12 @@ const toggleSidebar = () => {
   }
 }
 
-const togglePopover = (key: 'notif' | 'user') => {
+const togglePopover = (key: 'notif') => {
   openPopover.value = openPopover.value === key ? null : key
-}
-
-const handleToggleThemeFromMenu = () => {
-  toggleTheme()
-  openPopover.value = null
 }
 
 const handleResolveAlert = async (alertId: string) => {
   await resolveAlert(alertId)
-}
-
-const handleLogout = async () => {
-  openPopover.value = null
-  await signOut()
-  await router.replace('/login')
 }
 
 const formatAlertTime = (ts: string) => {
@@ -475,10 +397,7 @@ const formatAlertTime = (ts: string) => {
 
 const handleDocumentClick = (e: MouseEvent) => {
   const target = e.target as Node
-  if (
-    notifRef.value?.contains(target) ||
-    userRef.value?.contains(target)
-  ) {
+  if (notifRef.value?.contains(target)) {
     return
   }
   openPopover.value = null
@@ -491,7 +410,6 @@ const handleKeydown = (e: KeyboardEvent) => {
 }
 
 onMounted(() => {
-  isClientReady.value = true
   initTheme()
   if (import.meta.client) {
     isCollapsed.value = localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true'
@@ -1173,123 +1091,6 @@ onUnmounted(() => {
 .lang-code-sub {
   font-size: 11px;
   opacity: 0.7;
-}
-
-.user-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 4px 10px 4px 5px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-1);
-  font-family: inherit;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.user-trigger:hover {
-  background: var(--bg-hover);
-  border-color: var(--border);
-}
-
-.avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  flex: none;
-}
-
-.avatar-top {
-  background: #93C5FD;
-  color: #0F294A;
-}
-
-.user-trigger-name {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text-1);
-}
-
-.user-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 244px;
-  background: var(--glass-pop-bg);
-  border: 1px solid var(--glass-pop-border);
-  border-radius: 14px;
-  box-shadow: var(--glass-pop-shadow);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  backdrop-filter: blur(12px) saturate(140%);
-  padding: 6px;
-  z-index: 60;
-  display: none;
-}
-
-.user-dropdown.open {
-  display: block;
-}
-
-.user-dd-head {
-  padding: 10px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 4px;
-}
-
-.user-dd-name {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text-1);
-}
-
-.user-dd-login {
-  font-size: 12px;
-  color: var(--text-3);
-  margin-top: 2px;
-}
-
-.dd-item {
-  width: 100%;
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 8px 10px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-  text-align: left;
-}
-
-.dd-item:hover {
-  background: var(--bg-hover);
-  color: var(--text-1);
-}
-
-.dd-item.danger {
-  color: var(--danger);
-}
-
-.dd-item.danger:hover {
-  background: var(--badge-danger-bg);
-}
-
-.dd-sep {
-  height: 1px;
-  background: var(--border);
-  margin: 4px 0;
 }
 
 /* =========================================================================

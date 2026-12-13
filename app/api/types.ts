@@ -15,12 +15,24 @@ export interface PageResponse<T> {
 // Humans Module (aligned 1:1 with OpenKoqis.Humans.HttpApi v1)
 // ============================================================================
 
+export interface ProblemDetailsErrorItem {
+  code?: string | null
+  errorCode?: string | null
+  field?: string | null
+  propertyName?: string | null
+  description?: string | null
+  message?: string | null
+  errorMessage?: string | null
+}
+
 export interface ProblemDetails {
   type?: string | null
   title?: string | null
   status?: number | null
   detail?: string | null
   instance?: string | null
+  errorCode?: string | null
+  errors?: Record<string, string[] | string> | ProblemDetailsErrorItem[] | null
 }
 
 export interface OidcProviderResponse {
@@ -179,6 +191,12 @@ export interface GetUsersParams extends PageQuery {
   search?: string
   roleId?: string
   isDeleted?: boolean
+}
+
+export interface UpdateUserProfileRequest {
+  fullName: string
+  email?: string | null
+  phoneNumber?: string | null
 }
 
 export interface GetRolesParams extends PageQuery {

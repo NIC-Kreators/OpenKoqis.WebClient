@@ -4,6 +4,7 @@ import type {
   CreateRootAdminRequest,
   CreateRootAdminResponse,
   EmailCodeChallengeResponse,
+  UpdateUserProfileRequest,
   UserCredentialsResponse,
   UserResponse
 } from '~/api/types'
@@ -280,6 +281,42 @@ export function useAuth() {
     await loadCredentials(true)
   }
 
+  const removePassword = async (): Promise<void> => {
+    await api.auth.removePassword()
+    await loadCredentials(true)
+  }
+
+  const removePasskey = async (credentialId: string): Promise<void> => {
+    await api.auth.removePasskey(credentialId)
+    await loadCredentials(true)
+  }
+
+  const updateCurrentUserProfile = async (
+    req: UpdateUserProfileRequest
+  ): Promise<UserResponse> => {
+    const user = currentUser.value
+    if (!user) {
+      throw new Error('Not authenticated')
+    }
+    const payload: UpdateUserProfileRequest = {
+      fullName: req.fullName.trim(),
+      email: req.email?.trim() || null,
+      phoneNumber: req.phoneNumber?.trim() || null
+    }
+    const updated = await api.users.updateUserProfile(user.id, payload)
+    const nextUser: UserResponse =
+      updated && typeof updated === 'object' && 'id' in updated
+        ? updated
+        : {
+            ...user,
+            fullName: payload.fullName,
+            email: payload.email ?? null,
+            phoneNumber: payload.phoneNumber ?? null
+          }
+    currentUser.value = nextUser
+    return nextUser
+  }
+
   const restoreSession = async (): Promise<boolean> => {
     // Session cookies live on the browser; don't make unauthenticated SSR /me calls
     // or mark sessionRestored=true before the client can check.
@@ -370,6 +407,9 @@ export function useAuth() {
     completeOidcSignIn,
     registerPasskey,
     setPassword,
+    removePassword,
+    removePasskey,
+    updateCurrentUserProfile,
     restoreSession,
     signOut,
     hasAccess
