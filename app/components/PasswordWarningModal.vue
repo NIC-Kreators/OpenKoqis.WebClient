@@ -1,33 +1,35 @@
 <template>
   <Teleport to="body">
-    <div v-if="open" class="auth-modal-backdrop" role="dialog" aria-modal="true" @click.self="emit('close')">
-      <div class="auth-modal-box" :class="[dark ? 'theme-dark' : 'theme-light']">
-        <h3 class="auth-modal-title">{{ title }}</h3>
+    <Transition name="ok-modal">
+      <div v-if="open" class="auth-modal-backdrop" role="dialog" aria-modal="true" @click.self="emit('close')">
+        <div class="auth-modal-box" :class="[dark ? 'theme-dark' : 'theme-light']">
+          <h3 class="auth-modal-title">{{ title }}</h3>
 
-        <ul class="auth-modal-list">
-          <li v-for="(item, idx) in bullets" :key="idx">{{ item }}</li>
-        </ul>
+          <ul class="auth-modal-list">
+            <li v-for="(item, idx) in bullets" :key="idx">{{ item }}</li>
+          </ul>
 
-        <label class="shame-check">
-          <input v-model="acknowledged" type="checkbox" />
-          <span>{{ checkboxLabel }}</span>
-        </label>
+          <label class="shame-check">
+            <input v-model="acknowledged" type="checkbox" />
+            <span>{{ checkboxLabel }}</span>
+          </label>
 
-        <div class="auth-modal-actions">
-          <button type="button" class="btn-primary full" @click="emit('use-passkey')">
-            {{ resolvedPrimaryLabel }}
-          </button>
-          <button
-            type="button"
-            class="shame-link"
-            :disabled="!acknowledged"
-            @click="emit('proceed')"
-          >
-            {{ resolvedProceedLabel }}
-          </button>
+          <div class="auth-modal-actions">
+            <button type="button" class="btn-primary full" @click="emit('use-passkey')">
+              {{ resolvedPrimaryLabel }}
+            </button>
+            <button
+              type="button"
+              class="shame-link"
+              :disabled="!acknowledged"
+              @click="emit('proceed')"
+            >
+              {{ resolvedProceedLabel }}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </Transition>
   </Teleport>
 </template>
 

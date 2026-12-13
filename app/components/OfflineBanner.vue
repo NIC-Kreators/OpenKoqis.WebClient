@@ -1,31 +1,33 @@
 <template>
-  <div
-    v-if="visible"
-    class="offline-banner"
-    :class="{
-      'is-dark': dark,
-      'is-amber': status === 'no-internet'
-    }"
-    role="status"
-  >
-    <div class="banner-left">
-      <WifiOff :size="16" class="banner-icon" />
-      <span>
-        <strong>{{ bannerTitle }}</strong>
-        <span class="banner-sub">{{ bannerSubtitle }}</span>
-      </span>
-    </div>
-
-    <button
-      type="button"
-      class="banner-btn"
-      :disabled="isRetrying"
-      @click="handleRetry"
+  <Transition name="ok-slide-down">
+    <div
+      v-if="visible"
+      class="offline-banner"
+      :class="{
+        'is-dark': dark,
+        'is-amber': status === 'no-internet'
+      }"
+      role="status"
     >
-      <RefreshCw :size="13" :class="{ spin: isRetrying }" />
-      <span>{{ isRetrying ? t('offline.bannerChecking') : t('common.retry') }}</span>
-    </button>
-  </div>
+      <div class="banner-left">
+        <WifiOff :size="16" class="banner-icon" />
+        <span>
+          <strong>{{ bannerTitle }}</strong>
+          <span class="banner-sub">{{ bannerSubtitle }}</span>
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="banner-btn"
+        :disabled="isRetrying"
+        @click="handleRetry"
+      >
+        <RefreshCw :size="13" :class="{ spin: isRetrying }" />
+        <span>{{ isRetrying ? t('offline.bannerChecking') : t('common.retry') }}</span>
+      </button>
+    </div>
+  </Transition>
 </template>
 
 <script setup lang="ts">

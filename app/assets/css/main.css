@@ -42,6 +42,13 @@
   --text-light-secondary: #3E4840;
   --text-light-muted: #4E5950;
   --text-light-subtle: #7A857B;
+
+  /* Motion Tokens */
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 180ms;
+  --dur-base: 280ms;
+  --dur-slow: 400ms;
 }
 
 * {
@@ -136,6 +143,122 @@ a:hover {
 .tabular-nums {
   font-feature-settings: "tnum" 1;
   font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================================
+   SHARED VUE TRANSITIONS (minimalistic, inspired by mtt.admin)
+   ========================================================================= */
+
+/* Route / page crossfade */
+.ok-page-enter-active,
+.ok-page-leave-active {
+  transition: opacity 0.24s var(--ease-smooth);
+}
+.ok-page-enter-from,
+.ok-page-leave-to {
+  opacity: 0;
+}
+
+/* Simple opacity fade */
+.ok-fade-enter-active,
+.ok-fade-leave-active {
+  transition: opacity 0.24s var(--ease-smooth);
+}
+.ok-fade-enter-from,
+.ok-fade-leave-to {
+  opacity: 0;
+}
+
+/* Gentle upward slide + fade (steps, forms, panels, cards) */
+.ok-slide-up-enter-active {
+  transition:
+    opacity 0.32s var(--ease-smooth),
+    transform 0.32s var(--ease-smooth);
+}
+.ok-slide-up-leave-active {
+  transition:
+    opacity 0.18s var(--ease-smooth),
+    transform 0.18s var(--ease-smooth);
+}
+.ok-slide-up-enter-from {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.ok-slide-up-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+/* Gentle downward slide + fade (error banners, inline notices) */
+.ok-slide-down-enter-active,
+.ok-slide-down-leave-active {
+  transition:
+    opacity 0.26s var(--ease-smooth),
+    transform 0.26s var(--ease-smooth);
+}
+.ok-slide-down-enter-from,
+.ok-slide-down-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+/* Modal backdrop + box scale/fade */
+.ok-modal-enter-active,
+.ok-modal-leave-active {
+  transition: opacity 0.24s var(--ease-smooth);
+}
+.ok-modal-enter-active .auth-modal-box,
+.ok-modal-leave-active .auth-modal-box {
+  transition:
+    opacity 0.24s var(--ease-smooth),
+    transform 0.24s var(--ease-out-soft);
+}
+.ok-modal-enter-from,
+.ok-modal-leave-to {
+  opacity: 0;
+}
+.ok-modal-enter-from .auth-modal-box,
+.ok-modal-leave-to .auth-modal-box {
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+}
+
+/* List items (alerts, rows) */
+.ok-list-enter-active,
+.ok-list-leave-active {
+  transition:
+    opacity 0.24s var(--ease-smooth),
+    transform 0.24s var(--ease-smooth);
+}
+.ok-list-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.ok-list-leave-to {
+  opacity: 0;
+  transform: translateX(12px);
+}
+.ok-list-move {
+  transition: transform 0.28s var(--ease-smooth);
+}
+
+/* Toast stack items */
+.ok-toast-enter-active,
+.ok-toast-leave-active {
+  transition:
+    opacity 0.26s var(--ease-smooth),
+    transform 0.26s var(--ease-out-soft);
+}
+.ok-toast-enter-from {
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+}
+.ok-toast-leave-to {
+  opacity: 0;
+  transform: translateX(16px) scale(0.97);
+}
+.ok-toast-move {
+  transition: transform 0.26s var(--ease-smooth);
 }
 
 @media (prefers-reduced-motion: reduce) {

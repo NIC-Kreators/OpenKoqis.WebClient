@@ -119,8 +119,8 @@ export function useAuth() {
     const me = await api.auth.getCurrentUser()
     currentUser.value = me.user
     effectiveAccess.value = me.effectiveAccess
-    sessionRestored.value = true
     await loadCredentials(true)
+    sessionRestored.value = true
   }
 
   const loadAuthState = async (force = false): Promise<{
@@ -287,10 +287,10 @@ export function useAuth() {
       return false
     }
     if (currentUser.value) {
-      sessionRestored.value = true
       if (!userCredentials.value) {
         await loadCredentials()
       }
+      sessionRestored.value = true
       return true
     }
     if (sessionRestored.value) {
@@ -303,8 +303,8 @@ export function useAuth() {
       const me = await api.auth.getCurrentUser()
       currentUser.value = me.user
       effectiveAccess.value = me.effectiveAccess
-      sessionRestored.value = true
       await loadCredentials(true)
+      sessionRestored.value = true
       return true
     } catch (err: unknown) {
       if (isNetworkError(err)) {
@@ -355,6 +355,8 @@ export function useAuth() {
     isRootConfigured,
     rootStatusKnown,
     authMethods,
+    authStateLoaded,
+    sessionRestored,
     displayRoleName,
     loadAuthState,
     loadCredentials,

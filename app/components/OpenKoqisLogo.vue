@@ -22,7 +22,7 @@
       </defs>
 
       <!-- Speed streaks (loader / in-motion mode) -->
-      <g v-if="loading" class="ok-speed-lines" stroke="#4CD137" stroke-linecap="round">
+      <g v-if="loading" class="ok-speed-lines" :stroke="truckColor" stroke-linecap="round">
         <line class="ok-streak ok-streak-1" x1="0" y1="8.5" x2="7.5" y2="8.5" stroke-width="2" />
         <line class="ok-streak ok-streak-2" x1="-1" y1="15" x2="5.5" y2="15" stroke-width="1.8" />
         <line class="ok-streak ok-streak-3" x1="1" y1="21.5" x2="6.5" y2="21.5" stroke-width="1.6" />
@@ -35,18 +35,18 @@
           <!-- Cargo box (~14° forward slant, dominant proportion) -->
           <path
             d="M 14.2 4.5 H 41.8 Q 44.5 4.5 43.9 7.2 L 39.8 24.4 Q 39.3 26.5 37.1 26.5 H 8.8 Q 6.1 26.5 6.7 23.8 L 10.6 7.2 Q 11.2 4.5 14.2 4.5 Z"
-            fill="#4CD137"
+            :fill="truckColor"
           />
           <!-- Compact cab (shorter & narrower, angled windshield) -->
           <path
             d="M 45.2 12 H 50.6 Q 52.4 12 53.6 13.5 L 57.5 19.2 Q 58.4 20.5 58 22.1 L 57.4 24.7 Q 57 26.5 55.1 26.5 H 41.4 L 44.3 13.6 Q 44.6 12 45.2 12 Z"
-            fill="#4CD137"
+            :fill="truckColor"
           />
         </g>
 
         <!-- Hollow wheels -->
         <g class="ok-wheel ok-wheel-rear">
-          <circle cx="16.5" cy="29" r="4.4" fill="none" stroke="#4CD137" stroke-width="2.5" />
+          <circle cx="16.5" cy="29" r="4.4" fill="none" :stroke="truckColor" stroke-width="2.5" />
           <circle
             v-if="loading"
             class="ok-wheel-rim"
@@ -54,7 +54,7 @@
             cy="29"
             r="2"
             fill="none"
-            stroke="#4CD137"
+            :stroke="truckColor"
             stroke-width="1.2"
             stroke-dasharray="3 3.3"
             stroke-linecap="round"
@@ -62,7 +62,7 @@
         </g>
 
         <g class="ok-wheel ok-wheel-front">
-          <circle cx="48.5" cy="29" r="4.4" fill="none" stroke="#4CD137" stroke-width="2.5" />
+          <circle cx="48.5" cy="29" r="4.4" fill="none" :stroke="truckColor" stroke-width="2.5" />
           <circle
             v-if="loading"
             class="ok-wheel-rim"
@@ -70,7 +70,7 @@
             cy="29"
             r="2"
             fill="none"
-            stroke="#4CD137"
+            :stroke="truckColor"
             stroke-width="1.2"
             stroke-dasharray="3 3.3"
             stroke-linecap="round"
@@ -86,7 +86,7 @@
         y1="36.2"
         x2="60"
         y2="36.2"
-        stroke="#4CD137"
+        :stroke="truckColor"
         stroke-opacity="0.35"
         stroke-width="1.4"
         stroke-linecap="round"
@@ -114,14 +114,18 @@ const props = withDefaults(
     size?: number
     iconOnly?: boolean
     loading?: boolean
+    color?: string
   }>(),
   {
     dark: true,
     size: 28,
     iconOnly: false,
-    loading: false
+    loading: false,
+    color: ''
   }
 )
+
+const truckColor = computed(() => props.color || '#4CD137')
 
 const wheelMaskId = `ok-wheel-mask-${useId()}`
 

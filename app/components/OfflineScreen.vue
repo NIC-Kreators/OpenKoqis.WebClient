@@ -53,7 +53,7 @@
             class="btn-retry"
             disabled
           >
-            <Loader2 :size="16" class="spin" />
+            <OpenKoqisLogo :loading="true" :icon-only="true" :size="17" color="currentColor" />
             <span>{{ t('offline.checkingBtn') }}</span>
           </button>
           <button
@@ -83,7 +83,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Loader2, RefreshCw } from 'lucide-vue-next'
+import { RefreshCw } from 'lucide-vue-next'
 import { useAuth } from '~/composables/useAuth'
 import { useConnectivity } from '~/composables/useConnectivity'
 

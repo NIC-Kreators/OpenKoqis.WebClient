@@ -7,9 +7,16 @@
     </div>
 
     <main class="login-main">
+      <Transition name="ok-slide-up" mode="out-in">
+      <!-- RESOLVING SESSION / OIDC CALLBACK -->
+      <div v-if="isResolvingAuth" key="resolving" class="login-resolving">
+        <AppLoader size="md" />
+      </div>
+
       <!-- EMAIL CODE STEP 1: ENTER EMAIL/LOGIN -->
       <form
-        v-if="emailStep === 'request'"
+        v-else-if="emailStep === 'request'"
+        key="email-request"
         class="login-card"
         @submit.prevent="handleStartEmailCode"
       >
@@ -23,7 +30,9 @@
           <p class="login-sub text-left">{{ t('login.emailCodeSub') }}</p>
         </div>
 
-        <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+        <Transition name="ok-slide-down">
+          <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+        </Transition>
 
         <AppInput
           v-model="emailLogin"
@@ -35,7 +44,7 @@
         />
 
         <button type="submit" class="btn-primary full" :disabled="isLoading || !emailLogin.trim()">
-          <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
+          <OpenKoqisLogo v-if="isLoading" :loading="true" :icon-only="true" :size="17" color="currentColor" />
           <span>{{ isLoading ? t('login.sending') : t('login.sendCode') }}</span>
         </button>
       </form>
@@ -43,6 +52,7 @@
       <!-- EMAIL CODE STEP 2: ENTER 6-DIGIT OTP -->
       <form
         v-else-if="emailStep === 'verify'"
+        key="email-verify"
         class="login-card"
         @submit.prevent="handleFinishEmailCode"
       >
@@ -58,7 +68,9 @@
           </p>
         </div>
 
-        <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+        <Transition name="ok-slide-down">
+          <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+        </Transition>
 
         <div class="otp-wrap">
           <OtpInput v-model="emailCode" :dark="true" />
@@ -79,20 +91,22 @@
         </div>
 
         <button type="submit" class="btn-primary full" :disabled="isLoading || emailCode.length < 6">
-          <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
+          <OpenKoqisLogo v-if="isLoading" :loading="true" :icon-only="true" :size="17" color="currentColor" />
           <span>{{ isLoading ? t('login.verifying') : t('login.confirmAndSignIn') }}</span>
         </button>
       </form>
 
       <!-- MAIN FLEXIBLE SIGN-IN CARD -->
-      <div v-else class="login-card">
+      <div v-else key="main-login" class="login-card">
         <div class="login-header">
           <OpenKoqisLogo :dark="true" :size="24" />
           <h1 class="login-title">{{ t('login.title') }}</h1>
           <p v-if="subtitle" class="login-sub">{{ subtitle }}</p>
         </div>
 
-        <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+        <Transition name="ok-slide-down">
+          <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+        </Transition>
 
         <template v-if="hasAnyMethod">
           <!-- 1. Passkey-first CTA -->
@@ -180,48 +194,51 @@
                 required
               />
               <button type="submit" class="btn-primary full" :disabled="isLoading">
-                <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
+                <OpenKoqisLogo v-if="isLoading" :loading="true" :icon-only="true" :size="17" color="currentColor" />
                 <span>{{ isLoading ? t('login.signingIn') : t('login.signIn') }}</span>
               </button>
             </form>
 
-            <template v-else-if="passwordUnlocked">
-              <div class="divider">{{ t('login.passwordDivider') }}</div>
-              <div class="shame-alert">
-                {{ t('login.passwordShameAlert') }}
+            <Transition v-else name="ok-slide-up" mode="out-in">
+              <div v-if="passwordUnlocked" key="pw-unlocked" class="pw-unlock-block">
+                <div class="divider">{{ t('login.passwordDivider') }}</div>
+                <div class="shame-alert">
+                  {{ t('login.passwordShameAlert') }}
+                </div>
+                <form class="form-stack" @submit.prevent="handlePasswordLogin">
+                  <AppInput
+                    v-model="loginId"
+                    :label="t('login.loginOrEmail')"
+                    autocomplete="username"
+                    :dark="true"
+                    required
+                  />
+                  <AppInput
+                    v-model="password"
+                    type="password"
+                    :label="t('login.password')"
+                    autocomplete="current-password"
+                    :dark="true"
+                    required
+                  />
+                  <button type="submit" class="btn-secondary full" :disabled="isLoading">
+                    <OpenKoqisLogo v-if="isLoading" :loading="true" :icon-only="true" :size="17" color="#4CD137" />
+                    <span>{{ isLoading ? t('login.signingIn') : t('login.signInWithPassword') }}</span>
+                  </button>
+                </form>
               </div>
-              <form class="form-stack" @submit.prevent="handlePasswordLogin">
-                <AppInput
-                  v-model="loginId"
-                  :label="t('login.loginOrEmail')"
-                  autocomplete="username"
-                  :dark="true"
-                  required
-                />
-                <AppInput
-                  v-model="password"
-                  type="password"
-                  :label="t('login.password')"
-                  autocomplete="current-password"
-                  :dark="true"
-                  required
-                />
-                <button type="submit" class="btn-secondary full" :disabled="isLoading">
-                  <Loader2 v-if="isLoading" class="btn-spinner" :size="17" />
-                  <span>{{ isLoading ? t('login.signingIn') : t('login.signInWithPassword') }}</span>
-                </button>
-              </form>
-            </template>
 
-            <button
-              v-else
-              type="button"
-              class="shame-link"
-              :disabled="isLoading"
-              @click="showPasswordModal = true"
-            >
-              {{ t('login.passwordNotRecommended') }}
-            </button>
+              <button
+                v-else
+                key="pw-link"
+                type="button"
+                class="shame-link"
+                :disabled="isLoading"
+                @click="showPasswordModal = true"
+              >
+                {{ t('login.passwordNotRecommended') }}
+              </button>
+            </Transition>
           </template>
         </template>
 
@@ -229,6 +246,7 @@
           {{ t('login.noMethodsNotice') }}
         </div>
       </div>
+      </Transition>
     </main>
 
     <!-- Anti-password warning modal -->
@@ -254,7 +272,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ArrowLeft, KeyRound, Loader2 } from 'lucide-vue-next'
+import { ArrowLeft, KeyRound } from 'lucide-vue-next'
 import { isNetworkError } from '~/api/http/HttpOpenKoqisApi'
 import { useAuth } from '~/composables/useAuth'
 import { useToast } from '~/composables/useToast'
@@ -267,6 +285,8 @@ const route = useRoute()
 const toast = useToast()
 const {
   authMethods,
+  isAuthenticated,
+  sessionRestored,
   signInWithPassword,
   signInWithPasskey,
   startEmailCodeSignIn,
@@ -275,8 +295,14 @@ const {
   completeOidcSignIn
 } = useAuth()
 
+const isClientReady = ref(false)
+const isOidcCallback = ref(typeof route.query.code === 'string' && route.query.code.length > 0)
 const isLoading = ref(false)
 const errorMessage = ref<string | null>(null)
+
+const isResolvingAuth = computed(
+  () => !isClientReady.value || !sessionRestored.value || isOidcCallback.value || (isAuthenticated.value && !isLoading.value)
+)
 
 const loginId = ref('')
 const password = ref('')
@@ -365,6 +391,7 @@ const resetEmailFlow = () => {
 }
 
 onMounted(async () => {
+  isClientReady.value = true
   // Handle OIDC callback (?code=...)
   const code = typeof route.query.code === 'string' ? route.query.code : null
   if (code) {
@@ -383,6 +410,7 @@ onMounted(async () => {
       }
     } finally {
       isLoading.value = false
+      isOidcCallback.value = false
     }
   }
 })
@@ -572,6 +600,19 @@ const handleFinishEmailCode = async () => {
   align-items: center;
 }
 
+.login-resolving {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+}
+
+.pw-unlock-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .login-card {
   box-sizing: border-box;
   width: 100%;
@@ -746,10 +787,15 @@ const handleFinishEmailCode = async () => {
   color: #071209;
   font: 600 15px var(--font-sans);
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.08s ease;
+  transition: background-color 0.2s var(--ease-smooth), transform 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
 }
 .btn-primary:hover:not(:disabled) {
   background: #3DB82A;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(76, 209, 55, 0.24);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
 }
 .btn-primary:disabled {
   opacity: 0.55;

@@ -168,44 +168,46 @@
           </button>
 
           <!-- User Profile Trigger -->
-          <div ref="userRef" class="popover-wrap">
-            <button
-              type="button"
-              class="user-trigger"
-              @click="togglePopover('user')"
-            >
-              <span class="avatar avatar-top">{{ userInitials }}</span>
-              <span class="user-trigger-name">{{ displayUserName }}</span>
-              <ChevronDown :size="14" class="caret-icon" />
-            </button>
+          <Transition name="ok-fade">
+            <div v-if="isClientReady && currentUser" ref="userRef" class="popover-wrap">
+              <button
+                type="button"
+                class="user-trigger"
+                @click="togglePopover('user')"
+              >
+                <span class="avatar avatar-top">{{ userInitials }}</span>
+                <span class="user-trigger-name">{{ displayUserName }}</span>
+                <ChevronDown :size="14" class="caret-icon" />
+              </button>
 
-            <div class="user-dropdown" :class="{ open: openPopover === 'user' }">
-              <div class="user-dd-head">
-                <div class="user-dd-name">{{ displayUserName }}</div>
-                <div class="user-dd-login">
-                  @{{ currentUser?.login || 'user' }} · {{ displayRoleLocalized }}
+              <div class="user-dropdown" :class="{ open: openPopover === 'user' }">
+                <div class="user-dd-head">
+                  <div class="user-dd-name">{{ displayUserName }}</div>
+                  <div class="user-dd-login">
+                    @{{ currentUser.login }} · {{ displayRoleLocalized }}
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  class="dd-item"
+                  @click="handleToggleThemeFromMenu"
+                >
+                  <Sun v-if="isDark" :size="15" />
+                  <Moon v-else :size="15" />
+                  <span>{{ isDark ? t('topbar.lightTheme') : t('topbar.darkTheme') }}</span>
+                </button>
+                <div class="dd-sep" />
+                <button
+                  type="button"
+                  class="dd-item danger"
+                  @click="handleLogout"
+                >
+                  <LogOut :size="15" />
+                  <span>{{ t('topbar.signOut') }}</span>
+                </button>
               </div>
-              <button
-                type="button"
-                class="dd-item"
-                @click="handleToggleThemeFromMenu"
-              >
-                <Sun v-if="isDark" :size="15" />
-                <Moon v-else :size="15" />
-                <span>{{ isDark ? t('topbar.lightTheme') : t('topbar.darkTheme') }}</span>
-              </button>
-              <div class="dd-sep" />
-              <button
-                type="button"
-                class="dd-item danger"
-                @click="handleLogout"
-              >
-                <LogOut :size="15" />
-                <span>{{ t('topbar.signOut') }}</span>
-              </button>
             </div>
-          </div>
+          </Transition>
         </div>
       </header>
 
@@ -292,6 +294,7 @@ const handleOfflineRetry = async () => {
   }
 }
 
+const isClientReady = ref(false)
 const isCollapsed = ref(false)
 const navTooltip = ref<{ text: string; top: number; left: number } | null>(null)
 const openPopover = ref<'notif' | 'user' | null>(null)
@@ -488,6 +491,7 @@ const handleKeydown = (e: KeyboardEvent) => {
 }
 
 onMounted(() => {
+  isClientReady.value = true
   initTheme()
   if (import.meta.client) {
     isCollapsed.value = localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true'

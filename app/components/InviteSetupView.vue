@@ -7,8 +7,14 @@
     </div>
 
     <main class="invite-main">
+      <Transition name="ok-slide-up" mode="out-in">
+      <!-- STAGE 0: RESOLVING SESSION -->
+      <div v-if="stage === 'loading'" key="loading" class="invite-resolving">
+        <AppLoader size="md" />
+      </div>
+
       <!-- STAGE 1: ACTIVATING / MANUAL CODE ENTRY -->
-      <form v-if="stage === 'code'" class="invite-card" @submit.prevent="handleAcceptInvite">
+      <form v-else-if="stage === 'code'" key="code" class="invite-card" @submit.prevent="handleAcceptInvite">
         <div class="invite-header">
           <OpenKoqisLogo :dark="true" :size="24" />
           <h1 class="invite-title">{{ t('invite.title') }}</h1>
@@ -17,7 +23,9 @@
           </p>
         </div>
 
-        <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+        <Transition name="ok-slide-down">
+          <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+        </Transition>
 
         <div class="form-stack">
           <AppInput
@@ -49,16 +57,19 @@
       </form>
 
       <!-- STAGE 2: AUTO-ACTIVATING SPINNER -->
-      <div v-else-if="stage === 'activating'" class="invite-card">
+      <div v-else-if="stage === 'activating'" key="activating" class="invite-card">
         <div class="invite-header">
           <OpenKoqisLogo :dark="true" :size="24" />
           <h1 class="invite-title">{{ t('invite.activatingTitle') }}</h1>
           <p class="invite-sub">{{ t('invite.activatingSub') }}</p>
         </div>
+        <div class="invite-activating-loader">
+          <AppLoader size="sm" />
+        </div>
       </div>
 
       <!-- STAGE 3: CREDENTIAL SETUP (PASSKEY + OIDC + PASSWORD) -->
-      <div v-else class="invite-card">
+      <div v-else key="credentials" class="invite-card">
         <div class="invite-header">
           <OpenKoqisLogo :dark="true" :size="24" />
           <h1 class="invite-title">{{ t('invite.welcomeTitle') }}</h1>
@@ -69,7 +80,9 @@
           </p>
         </div>
 
-        <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+        <Transition name="ok-slide-down">
+          <div v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</div>
+        </Transition>
 
         <!-- 1. Passkey (Primary) -->
         <div v-if="authMethods.passkey" class="auth-group">
@@ -105,30 +118,34 @@
 
         <!-- 3. Password (behind anti-password modal unless sole method) -->
         <template v-if="authMethods.password">
-          <template v-if="passwordUnlocked || !authMethods.passkey">
-            <div v-if="authMethods.passkey || authMethods.oidcProviders.length > 0" class="divider">{{ t('setup.orPassword') }}</div>
-            <PasswordSetupForm
-              :warning-text="authMethods.passkey ? t('invite.passwordWarning') : ''"
-              :submit-label="t('invite.savePasswordAndSignIn')"
-              :loading-label="t('setup.saving')"
-              :submit-variant="authMethods.passkey ? 'secondary' : 'primary'"
-              :loading="isLoading"
-              :dark="true"
-              @submit="handleSetPassword"
-            />
-          </template>
+          <Transition name="ok-slide-up" mode="out-in">
+            <div v-if="passwordUnlocked || !authMethods.passkey" key="pw-form" class="pw-unlock-block">
+              <div v-if="authMethods.passkey || authMethods.oidcProviders.length > 0" class="divider">{{ t('setup.orPassword') }}</div>
+              <PasswordSetupForm
+                :warning-text="authMethods.passkey ? t('invite.passwordWarning') : ''"
+                :submit-label="t('invite.savePasswordAndSignIn')"
+                :loading-label="t('setup.saving')"
+                :submit-variant="authMethods.passkey ? 'secondary' : 'primary'"
+                :loading="isLoading"
+                :dark="true"
+                @submit="handleSetPassword"
+              />
+            </div>
 
-          <button
-            v-else
-            type="button"
-            class="shame-link"
-            :disabled="isLoading"
-            @click="showPasswordModal = true"
-          >
-            {{ t('setup.setPasswordNotRecommended') }}
-          </button>
+            <button
+              v-else
+              key="pw-link"
+              type="button"
+              class="shame-link"
+              :disabled="isLoading"
+              @click="showPasswordModal = true"
+            >
+              {{ t('setup.setPasswordNotRecommended') }}
+            </button>
+          </Transition>
         </template>
       </div>
+      </Transition>
     </main>
 
     <PasswordWarningModal
@@ -150,7 +167,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { KeyRound } from 'lucide-vue-next'
 import { useAuth } from '~/composables/useAuth'
@@ -165,6 +182,7 @@ const route = useRoute()
 const {
   currentUser,
   isAuthenticated,
+  sessionRestored,
   needsCredentialSetup,
   authMethods,
   acceptInvite,
@@ -181,11 +199,29 @@ const hasUrlFlowId = computed(() => Boolean(resolvedUrlFlowId.value))
 
 const flowIdInput = ref(resolvedUrlFlowId.value)
 const codeInput = ref(typeof route.query.code === 'string' ? route.query.code : '')
-const stage = ref<'code' | 'activating' | 'credentials'>('code')
+const hasAutoActivateParams = Boolean(flowIdInput.value.trim() && codeInput.value.trim())
+
+const isClientReady = ref(false)
+const stage = ref<'loading' | 'code' | 'activating' | 'credentials'>(
+  hasAutoActivateParams ? 'activating' : 'loading'
+)
 const isLoading = ref(false)
 const errorMessage = ref<string | null>(null)
 const passwordUnlocked = ref(false)
 const showPasswordModal = ref(false)
+
+watch(
+  [isClientReady, sessionRestored, isAuthenticated, needsCredentialSetup],
+  ([ready, restored, authed, needsSetup]) => {
+    if (!ready || !restored) return
+    if (authed && needsSetup) {
+      stage.value = 'credentials'
+    } else if (stage.value === 'loading') {
+      stage.value = hasAutoActivateParams ? 'activating' : 'code'
+    }
+  },
+  { immediate: true }
+)
 
 const redeemInvite = async () => {
   errorMessage.value = null
@@ -203,11 +239,12 @@ const redeemInvite = async () => {
 }
 
 onMounted(async () => {
+  isClientReady.value = true
   if (isAuthenticated.value && needsCredentialSetup.value) {
     stage.value = 'credentials'
     return
   }
-  if (flowIdInput.value.trim() && codeInput.value.trim()) {
+  if (hasAutoActivateParams) {
     stage.value = 'activating'
     await redeemInvite()
   }
@@ -297,6 +334,25 @@ const onModalProceedPassword = () => {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.invite-resolving {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+}
+
+.invite-activating-loader {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+}
+
+.pw-unlock-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .invite-card {

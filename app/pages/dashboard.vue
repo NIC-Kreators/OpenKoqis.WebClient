@@ -1,5 +1,11 @@
 <template>
-  <div class="home-page">
+  <div class="home-page-root">
+    <Transition name="ok-fade" mode="out-in">
+      <div v-if="!hasLoaded" key="dashboard-loading" class="home-loader">
+        <AppLoader size="md" />
+      </div>
+
+      <div v-else key="dashboard-ready" class="home-page">
     <!-- Page Header -->
     <div class="page-header">
       <div>
@@ -71,94 +77,96 @@
       </div>
 
       <aside class="side-card">
-        <!-- Selected Container Inspector (no cleaning controls, no tech identifiers) -->
-        <template v-if="selectedBin">
-          <div class="side-card-head">
-            <button
-              type="button"
-              class="back-btn"
-              @click="selectedBinId = null"
-            >
-              <ArrowLeft :size="15" />
-              <span>{{ t('dashboard.backToList') }}</span>
-            </button>
+        <Transition name="ok-slide-up" mode="out-in">
+          <!-- Selected Container Inspector (no cleaning controls, no tech identifiers) -->
+          <div v-if="selectedBin" :key="`bin-${selectedBin.id}`" class="side-card-inner">
+            <div class="side-card-head">
+              <button
+                type="button"
+                class="back-btn"
+                @click="selectedBinId = null"
+              >
+                <ArrowLeft :size="15" />
+                <span>{{ t('dashboard.backToList') }}</span>
+              </button>
 
-            <span class="fill-badge" :class="getFillTone(selectedBin.fillLevelPct)">
-              {{ getFillStatusText(selectedBin.fillLevelPct) }}
-            </span>
-          </div>
-
-          <div class="inspector-body">
-            <div>
-              <h2 class="inspector-address">{{ selectedBin.address }}</h2>
-              <p class="inspector-district">{{ selectedBin.district }}</p>
-            </div>
-
-            <div class="fill-meter-box">
-              <div class="fill-meter-row">
-                <span class="fill-meter-pct tabular-nums">{{ selectedBin.fillLevelPct }}%</span>
-                <span class="fill-meter-caption">{{ t('dashboard.fillLevel') }}</span>
-              </div>
-              <div class="fill-track">
-                <div
-                  class="fill-bar"
-                  :class="getFillTone(selectedBin.fillLevelPct)"
-                  :style="{ width: `${selectedBin.fillLevelPct}%` }"
-                />
-              </div>
-            </div>
-
-            <div class="kv-grid">
-              <div class="kv-item">
-                <span class="kv-label">{{ t('dashboard.volume') }}</span>
-                <span class="kv-val">{{ selectedBin.volumeM3 }} {{ t('dashboard.volumeUnit') }}</span>
-              </div>
-              <div class="kv-item">
-                <span class="kv-label">{{ t('dashboard.temperature') }}</span>
-                <span class="kv-val">{{ formatTemp(selectedBin.tempC) }}</span>
-              </div>
-              <div class="kv-item">
-                <span class="kv-label">{{ t('dashboard.lastPickup') }}</span>
-                <span class="kv-val">{{ formatDateTime(selectedBin.lastCleanedAt) }}</span>
-              </div>
-              <div class="kv-item">
-                <span class="kv-label">{{ t('dashboard.siteType') }}</span>
-                <span class="kv-val">{{ formatBinType(selectedBin.type) }}</span>
-              </div>
-            </div>
-          </div>
-        </template>
-
-        <!-- Default State: Priority Containers List -->
-        <template v-else>
-          <div class="side-card-head">
-            <h2 class="card-title">{{ t('dashboard.attentionTitle') }}</h2>
-            <span class="count-pill">{{ attentionBins.length }}</span>
-          </div>
-
-          <div v-if="attentionBins.length > 0" class="attention-list">
-            <button
-              v-for="bin in attentionBins"
-              :key="bin.id"
-              type="button"
-              class="attention-row"
-              @click="selectBin(bin)"
-            >
-              <div class="attention-info">
-                <div class="attention-addr">{{ bin.address }}</div>
-                <div class="attention-sub">{{ bin.district }}</div>
-              </div>
-              <span class="fill-badge tabular-nums" :class="getFillTone(bin.fillLevelPct)">
-                {{ bin.fillLevelPct }}%
+              <span class="fill-badge" :class="getFillTone(selectedBin.fillLevelPct)">
+                {{ getFillStatusText(selectedBin.fillLevelPct) }}
               </span>
-            </button>
+            </div>
+
+            <div class="inspector-body">
+              <div>
+                <h2 class="inspector-address">{{ selectedBin.address }}</h2>
+                <p class="inspector-district">{{ selectedBin.district }}</p>
+              </div>
+
+              <div class="fill-meter-box">
+                <div class="fill-meter-row">
+                  <span class="fill-meter-pct tabular-nums">{{ selectedBin.fillLevelPct }}%</span>
+                  <span class="fill-meter-caption">{{ t('dashboard.fillLevel') }}</span>
+                </div>
+                <div class="fill-track">
+                  <div
+                    class="fill-bar"
+                    :class="getFillTone(selectedBin.fillLevelPct)"
+                    :style="{ width: `${selectedBin.fillLevelPct}%` }"
+                  />
+                </div>
+              </div>
+
+              <div class="kv-grid">
+                <div class="kv-item">
+                  <span class="kv-label">{{ t('dashboard.volume') }}</span>
+                  <span class="kv-val">{{ selectedBin.volumeM3 }} {{ t('dashboard.volumeUnit') }}</span>
+                </div>
+                <div class="kv-item">
+                  <span class="kv-label">{{ t('dashboard.temperature') }}</span>
+                  <span class="kv-val">{{ formatTemp(selectedBin.tempC) }}</span>
+                </div>
+                <div class="kv-item">
+                  <span class="kv-label">{{ t('dashboard.lastPickup') }}</span>
+                  <span class="kv-val">{{ formatDateTime(selectedBin.lastCleanedAt) }}</span>
+                </div>
+                <div class="kv-item">
+                  <span class="kv-label">{{ t('dashboard.siteType') }}</span>
+                  <span class="kv-val">{{ formatBinType(selectedBin.type) }}</span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div v-else class="empty-block">
-            <CheckCircle2 :size="28" class="empty-ok-icon" />
-            <p class="empty-text">{{ t('dashboard.allBinsNormal') }}</p>
+          <!-- Default State: Priority Containers List -->
+          <div v-else key="attention-list" class="side-card-inner">
+            <div class="side-card-head">
+              <h2 class="card-title">{{ t('dashboard.attentionTitle') }}</h2>
+              <span class="count-pill">{{ attentionBins.length }}</span>
+            </div>
+
+            <div v-if="attentionBins.length > 0" class="attention-list">
+              <button
+                v-for="bin in attentionBins"
+                :key="bin.id"
+                type="button"
+                class="attention-row"
+                @click="selectBin(bin)"
+              >
+                <div class="attention-info">
+                  <div class="attention-addr">{{ bin.address }}</div>
+                  <div class="attention-sub">{{ bin.district }}</div>
+                </div>
+                <span class="fill-badge tabular-nums" :class="getFillTone(bin.fillLevelPct)">
+                  {{ bin.fillLevelPct }}%
+                </span>
+              </button>
+            </div>
+
+            <div v-else class="empty-block">
+              <CheckCircle2 :size="28" class="empty-ok-icon" />
+              <p class="empty-text">{{ t('dashboard.allBinsNormal') }}</p>
+            </div>
           </div>
-        </template>
+        </Transition>
       </aside>
     </section>
 
@@ -173,7 +181,7 @@
           </div>
         </div>
 
-        <div v-if="alerts.length > 0" class="alerts-list">
+        <TransitionGroup v-if="alerts.length > 0" name="ok-list" tag="div" class="alerts-list">
           <div
             v-for="alert in alerts"
             :key="alert.id"
@@ -194,7 +202,7 @@
               <span>{{ t('common.close') }}</span>
             </button>
           </div>
-        </div>
+        </TransitionGroup>
 
         <div v-else class="empty-block">
           <CheckCircle2 :size="28" class="empty-ok-icon" />
@@ -235,6 +243,8 @@
         </div>
       </div>
     </section>
+    </div>
+    </Transition>
   </div>
 </template>
 
@@ -260,6 +270,7 @@ const {
   containers,
   alerts,
   isLoading,
+  hasLoaded,
   totalContainers,
   criticalCount,
   warningCount,
@@ -358,6 +369,17 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.home-page-root {
+  width: 100%;
+}
+
+.home-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 140px);
+}
+
 .home-page {
   display: flex;
   flex-direction: column;
@@ -444,6 +466,13 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  transition: transform 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
 .kpi-label {
@@ -526,6 +555,12 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.side-card-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .side-card-head,

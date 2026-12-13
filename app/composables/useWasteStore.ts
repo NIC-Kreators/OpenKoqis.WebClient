@@ -17,6 +17,7 @@ const currentRoute = ref<WasteRouteDto | null>(null)
 const summary = ref<DashboardSummaryDto | null>(null)
 const forecastOverview = ref<ForecastOverviewDto | null>(null)
 const isLoading = ref(false)
+const hasLoaded = ref(false)
 const lastError = ref<string | null>(null)
 
 export function useWasteStore() {
@@ -76,6 +77,7 @@ export function useWasteStore() {
       }
     } finally {
       isLoading.value = false
+      hasLoaded.value = true
     }
   }
 
@@ -190,6 +192,7 @@ export function useWasteStore() {
     summary,
     forecastOverview,
     isLoading,
+    hasLoaded,
     lastError,
     totalContainers,
     criticalCount,
