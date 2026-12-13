@@ -31,22 +31,11 @@
           type="button"
           role="menuitem"
           class="dd-item"
-          :class="{ active: isAccountProfileActive }"
-          @click="goToAccount('profile')"
+          :class="{ active: isAccountActive }"
+          @click="goToAccount"
         >
           <User :size="15" />
           <span>{{ t('topbar.myProfile') }}</span>
-        </button>
-
-        <button
-          type="button"
-          role="menuitem"
-          class="dd-item"
-          :class="{ active: isAccountSecurityActive }"
-          @click="goToAccount('security')"
-        >
-          <ShieldCheck :size="15" />
-          <span>{{ t('topbar.signInAndSecurity') }}</span>
         </button>
 
         <div class="dd-sep" role="separator" />
@@ -68,7 +57,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChevronDown, LogOut, ShieldCheck, User } from 'lucide-vue-next'
+import { ChevronDown, LogOut, User } from 'lucide-vue-next'
 import { useAuth } from '~/composables/useAuth'
 
 const { t } = useI18n()
@@ -104,18 +93,11 @@ const userInitials = computed(() => {
   return source.slice(0, 2).toUpperCase() || 'ОК'
 })
 
-const isAccountProfileActive = computed(() => {
-  if (route.path !== '/account') return false
-  return route.query.tab !== 'security'
-})
+const isAccountActive = computed(() => route.path === '/account')
 
-const isAccountSecurityActive = computed(() => {
-  return route.path === '/account' && route.query.tab === 'security'
-})
-
-const goToAccount = (tab: 'profile' | 'security') => {
+const goToAccount = () => {
   isOpen.value = false
-  void router.push({ path: '/account', query: { tab } })
+  void router.push('/account')
 }
 
 const handleLogout = async () => {

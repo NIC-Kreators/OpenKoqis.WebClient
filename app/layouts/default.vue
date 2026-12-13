@@ -317,11 +317,7 @@ const breadcrumbs = computed<string[]>(() => {
     return ['DEVELOPMENT', legacyTabTitles[tab] || 'Карта (legacy)']
   }
   if (route.path === '/account') {
-    const isSecurity = route.query.tab === 'security'
-    return [
-      t('account.breadcrumbRoot'),
-      isSecurity ? t('account.tabs.security') : t('account.tabs.profile')
-    ]
+    return [t('account.breadcrumbRoot')]
   }
   if (route.path === '/dashboard') {
     return [t('nav.items.main')]

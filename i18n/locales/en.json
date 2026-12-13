@@ -362,6 +362,8 @@
       "security": "Sign-in & security"
     },
     "profile": {
+      "sectionTitle": "Personal details",
+      "sectionDesc": "Name and contact information for your account",
       "fullName": "Full name",
       "login": "Login",
       "loginImmutable": "Cannot be changed",
@@ -440,6 +442,45 @@
       "verifying": "Verifying…",
       "confirmedToast": "Identity confirmed",
       "failed": "Could not verify your identity."
+    },
+    "rail": {
+      "ariaSummary": "Account summary",
+      "notSet": "Not set",
+      "protectionHighTitle": "High protection",
+      "protectionPasskeyDesc": "Sign-in is protected with Passkey without a password.",
+      "protectionSsoDesc": "Sign-in is managed by your organization.",
+      "protectionImproveTitle": "Protection can be improved",
+      "protectionRemovePasswordDesc": "Passkey is already set up — remove your password to prevent phishing.",
+      "protectionActiveTitle": "Protection active",
+      "protectionPasswordOnlyDesc": "Signed in with password.",
+      "protectionBasicTitle": "Basic protection",
+      "protectionAddPasskeyDesc": "Add a Passkey for fast, phishing-resistant sign-in.",
+      "accessTitle": "Access permissions",
+      "fullAccessTitle": "Full access",
+      "fullAccessDesc": "Access to all sections, users, and system settings.",
+      "noExplicitAccess": "No explicit permissions assigned.",
+      "sessionTitle": "Current session",
+      "sessionDesc": "Signed in on this device",
+      "resources": {
+        "bins": "Containers",
+        "alerts": "Alerts",
+        "routes": "Routes",
+        "pickups": "Pickups",
+        "forecasts": "Forecasts",
+        "users": "Users",
+        "roles": "Roles",
+        "devices": "Devices",
+        "drivers": "Drivers",
+        "settings": "Settings"
+      },
+      "actions": {
+        "all": "All actions",
+        "read": "View",
+        "create": "Create",
+        "edit": "Edit",
+        "delete": "Delete",
+        "resolve": "Resolve"
+      }
     }
   }
 }

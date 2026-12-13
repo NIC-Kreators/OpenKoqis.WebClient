@@ -362,6 +362,8 @@
       "security": "Кіру және қауіпсіздік"
     },
     "profile": {
+      "sectionTitle": "Жеке деректер",
+      "sectionDesc": "Тіркелгіңіздің аты-жөні және байланыс ақпараты",
       "fullName": "Толық аты-жөні",
       "login": "Логин",
       "loginImmutable": "Өзгерту мүмкін емес",
@@ -440,6 +442,45 @@
       "verifying": "Тексерілуде…",
       "confirmedToast": "Жеке басыңыз расталды",
       "failed": "Жеке басыңызды растау мүмкін болмады."
+    },
+    "rail": {
+      "ariaSummary": "Аккаунт мәліметі",
+      "notSet": "Көрсетілмеген",
+      "protectionHighTitle": "Жоғары қорғаныс",
+      "protectionPasskeyDesc": "Кіру құпиясөзсіз Passkey арқылы қорғалған.",
+      "protectionSsoDesc": "Кіруді ұйымыңыз басқарады.",
+      "protectionImproveTitle": "Қорғанысты күшейтуге болады",
+      "protectionRemovePasswordDesc": "Passkey бапталған — фишингтен қорғану үшін құпиясөзді жойыңыз.",
+      "protectionActiveTitle": "Қорғаныс белсенді",
+      "protectionPasswordOnlyDesc": "Құпиясөз арқылы кіру пайдаланылады.",
+      "protectionBasicTitle": "Негізгі қорғаныс",
+      "protectionAddPasskeyDesc": "Жылдам әрі қауіпсіз кіру үшін Passkey қосыңыз.",
+      "accessTitle": "Қолжетімділік құқықтары",
+      "fullAccessTitle": "Толық қолжетімділік",
+      "fullAccessDesc": "Барлық бөлімдерге, пайдаланушыларға және жүйе баптауларына қолжетімділік.",
+      "noExplicitAccess": "Арнайы құқықтар тағайындалмаған.",
+      "sessionTitle": "Ағымдағы сессия",
+      "sessionDesc": "Осы құрылғыда кіргенсіз",
+      "resources": {
+        "bins": "Контейнерлер",
+        "alerts": "Ескертулер",
+        "routes": "Бағыттар",
+        "pickups": "Шығарулар",
+        "forecasts": "Болжамдар",
+        "users": "Пайдаланушылар",
+        "roles": "Рөлдер",
+        "devices": "Құрылғылар",
+        "drivers": "Жүргізушілер",
+        "settings": "Баптаулар"
+      },
+      "actions": {
+        "all": "Барлық әрекеттер",
+        "read": "Қарау",
+        "create": "Қосу",
+        "edit": "Өзгерту",
+        "delete": "Жою",
+        "resolve": "Жабу"
+      }
     }
   }
 }

@@ -362,6 +362,8 @@
       "security": "Вход и безопасность"
     },
     "profile": {
+      "sectionTitle": "Личные данные",
+      "sectionDesc": "Имя и контактная информация вашей учётной записи",
       "fullName": "Полное имя",
       "login": "Логин",
       "loginImmutable": "Нельзя изменить",
@@ -440,6 +442,45 @@
       "verifying": "Проверяем…",
       "confirmedToast": "Личность подтверждена",
       "failed": "Не удалось подтвердить личность."
+    },
+    "rail": {
+      "ariaSummary": "Сводка по аккаунту",
+      "notSet": "Не указано",
+      "protectionHighTitle": "Высокая защита",
+      "protectionPasskeyDesc": "Вход защищён Passkey без использования пароля.",
+      "protectionSsoDesc": "Вход управляется вашей организацией.",
+      "protectionImproveTitle": "Можно усилить защиту",
+      "protectionRemovePasswordDesc": "Passkey уже настроен — удалите пароль, чтобы защититься от фишинга.",
+      "protectionActiveTitle": "Защита активна",
+      "protectionPasswordOnlyDesc": "Используется вход по паролю.",
+      "protectionBasicTitle": "Базовая защита",
+      "protectionAddPasskeyDesc": "Добавьте Passkey для быстрого и безопасного входа.",
+      "accessTitle": "Права доступа",
+      "fullAccessTitle": "Полный доступ",
+      "fullAccessDesc": "Доступ ко всем разделам, пользователям и настройкам системы.",
+      "noExplicitAccess": "Специальные права не назначены.",
+      "sessionTitle": "Текущая сессия",
+      "sessionDesc": "Вы вошли на этом устройстве",
+      "resources": {
+        "bins": "Контейнеры",
+        "alerts": "Оповещения",
+        "routes": "Маршруты",
+        "pickups": "Вывозы",
+        "forecasts": "Прогнозы",
+        "users": "Пользователи",
+        "roles": "Роли",
+        "devices": "Устройства",
+        "drivers": "Водители",
+        "settings": "Настройки"
+      },
+      "actions": {
+        "all": "Все действия",
+        "read": "Просмотр",
+        "create": "Создание",
+        "edit": "Изменение",
+        "delete": "Удаление",
+        "resolve": "Закрытие"
+      }
     }
   }
 }
