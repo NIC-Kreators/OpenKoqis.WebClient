@@ -181,6 +181,12 @@ export interface GetUsersParams extends PageQuery {
   isDeleted?: boolean
 }
 
+export interface UpdateUserProfileRequest {
+  fullName: string
+  email?: string | null
+  phoneNumber?: string | null
+}
+
 export interface GetRolesParams extends PageQuery {
   search?: string
 }

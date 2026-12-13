@@ -31,6 +31,7 @@ import type {
   SetPasswordRequest,
   SignInRequest,
   StartEmailCodeSignInRequest,
+  UpdateUserProfileRequest,
   UserCredentialsResponse,
   UserResponse,
   WasteRouteDto
@@ -368,7 +369,13 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
           : undefined
       }),
 
-    getUserById: (id: string) => this.request<UserResponse>(`/api/v1/users/${id}`)
+    getUserById: (id: string) => this.request<UserResponse>(`/api/v1/users/${id}`),
+
+    updateUserProfile: (id: string, req: UpdateUserProfileRequest) =>
+      this.request<UserResponse>(`/api/v1/users/${encodeURIComponent(id)}/profile`, {
+        method: 'PUT',
+        body: req
+      })
   }
 
   roles = {

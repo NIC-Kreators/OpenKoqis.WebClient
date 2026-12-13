@@ -1,5 +1,5 @@
 <template>
-  <form class="pw-setup-form" @submit.prevent="onSubmit">
+  <form class="pw-setup-form" :class="dark ? 'theme-dark' : 'theme-light'" @submit.prevent="onSubmit">
     <div v-if="warningText" class="shame-alert">
       {{ warningText }}
     </div>
@@ -288,6 +288,40 @@ const onSubmit = () => {
 .btn-secondary:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.28);
+}
+
+.theme-light .shame-alert {
+  background: #FFFBEB;
+  border-color: rgba(242, 169, 59, 0.45);
+  color: #92400E;
+}
+
+.theme-light .s-bar {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+.theme-light .strength-label,
+.theme-light .pw-rules {
+  color: #6B7280;
+}
+
+.theme-light .pw-rule.met,
+.theme-light .pw-match-ok {
+  color: #166534;
+}
+
+.theme-light .pw-match-err {
+  color: #B91C1C;
+}
+
+.theme-light .btn-secondary {
+  border-color: #D1D5DB;
+  color: #111827;
+}
+
+.theme-light .btn-secondary:hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: #9CA3AF;
 }
 
 .full {

@@ -43,6 +43,7 @@ These endpoints exist in `OpenKoqis.Humans.HttpApi` (`/openapi/v1.json`) and are
 | `GET` | `/api/v1/auth/me` | Bearer | Current user + `effectiveAccess` (`resource:permission,...`) |
 | `GET` | `/api/v1/users` | `users:read` | Paginated users list (`PageResponse<UserResponse>`) |
 | `GET` | `/api/v1/users/{id}` | `users:read` | Get user by ID |
+| `PUT` | `/api/v1/users/{id}/profile` | Self / `users:edit` | Update user profile (`{ fullName, email?, phoneNumber? }`) → `UserResponse` |
 | `GET` | `/api/v1/roles` | `roles:read` | Paginated roles list (`PageResponse<RoleSummaryResponse>`) |
 | `GET` | `/api/v1/roles/{id}` | `roles:read` | Get role by ID |
 

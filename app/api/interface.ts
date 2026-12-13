@@ -29,6 +29,7 @@ import type {
   SetPasswordRequest,
   SignInRequest,
   StartEmailCodeSignInRequest,
+  UpdateUserProfileRequest,
   UserCredentialsResponse,
   UserResponse,
   WasteRouteDto
@@ -60,6 +61,7 @@ export interface IAuthApi {
 export interface IUsersApi {
   getUsers(params?: GetUsersParams): Promise<PageResponse<UserResponse>>
   getUserById(id: string): Promise<UserResponse>
+  updateUserProfile(id: string, req: UpdateUserProfileRequest): Promise<UserResponse>
 }
 
 export interface IRolesApi {

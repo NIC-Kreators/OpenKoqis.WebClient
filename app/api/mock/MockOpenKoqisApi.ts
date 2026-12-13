@@ -32,6 +32,7 @@ import type {
   SignInRequest,
   StartEmailCodeSignInRequest,
   TruckDto,
+  UpdateUserProfileRequest,
   UserCredentialsResponse,
   UserResponse,
   WasteRouteDto
@@ -840,6 +841,26 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
       const found = this.usersData.find(u => u.id === id)
       if (!found) throw new Error(`User ${id} not found`)
       return found
+    },
+
+    updateUserProfile: async (id: string, req: UpdateUserProfileRequest): Promise<UserResponse> => {
+      const idx = this.usersData.findIndex(u => u.id === id)
+      if (idx === -1) {
+        throw new Error(`User ${id} not found`)
+      }
+      const trimmedName = req.fullName.trim()
+      if (!trimmedName) {
+        throw new Error('Укажите полное имя.')
+      }
+      const current = this.usersData[idx]!
+      const updated: UserResponse = {
+        ...current,
+        fullName: trimmedName,
+        email: req.email?.trim() || null,
+        phoneNumber: req.phoneNumber?.trim() || null
+      }
+      this.usersData[idx] = updated
+      return { ...updated }
     }
   }
 
