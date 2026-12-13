@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenKoqis — мокап: Устройства (/devices)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Days+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      --font-brand: 'Days One', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --green: #4CD137;
+      --green-hover: #3DB82A;
+      --amber: #F2A93B;
+      --danger: #E04F40;
+      --blue: #3B82F6;
+    }
+    * { box-sizing: border-box; }
+    html { background: #F5F4EF; color: #1F1E1D; font: 14px/1.45 var(--font-sans); scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; padding: 0 0 96px; }
+    button, input, select { font-family: inherit; }
+
+    /* MOCKUP NAV */
+    .mockup-nav { position: sticky; top: 0; z-index: 200; background: rgba(245,244,239,0.92); backdrop-filter: blur(14px); border-bottom: 1px solid #E2E0D8; padding: 12px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .mockup-nav-title { font-weight: 600; font-size: 14px; color: #1F1E1D; display: flex; align-items: center; gap: 10px; }
+    .mockup-nav-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E4F5E0; color: #216616; }
+    .mockup-nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .mockup-nav-links a { text-decoration: none; color: #4A4945; font-size: 12px; font-weight: 500; padding: 6px 10px; border-radius: 8px; }
+    .mockup-nav-links a:hover { background: #E8E6DE; color: #141413; }
+    .mockup-nav-links a.current { background: #E4F5E0; color: #216616; font-weight: 600; }
+    .mockup-nav-sep { width: 1px; height: 16px; background: #D8D6CE; margin: 0 4px; }
+
+    .boards { max-width: 1504px; margin: 0 auto; padding: 36px 32px 0; display: flex; flex-direction: column; gap: 56px; }
+    .board { display: flex; flex-direction: column; gap: 12px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .board-title { margin: 0; font-size: 13px; font-weight: 600; color: #5C5B58; }
+    .board-note { font-size: 12px; color: #7D7C78; }
+    .dev-notes { background: #ECEAE2; border: 1px solid #DFDDD3; border-radius: 12px; padding: 12px 16px; font-size: 12px; color: #4A4945; display: flex; flex-direction: column; gap: 6px; }
+    .dev-notes-title { font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6B6A65; }
+    .dev-notes ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+    .dev-notes code { font-family: var(--font-mono); font-size: 11px; background: rgba(255,255,255,0.65); padding: 1px 5px; border-radius: 4px; color: #2B2A27; }
+
+    .scenario-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; background: #FFF; border: 1px solid #E2E0D8; }
+    .scenario-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .scenario-label { font-size: 12px; font-weight: 600; color: #5C5B58; }
+    .seg-control { display: inline-flex; padding: 3px; border-radius: 9px; background: #F1F0EA; border: 1px solid #E4E2DA; gap: 2px; }
+    .seg-btn { border: none; background: transparent; color: #55544F; font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 7px; cursor: pointer; }
+    .seg-btn.active { background: #FFF; color: #141413; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    /* APP FRAME */
+    .frame { width: 100%; max-width: 1440px; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.06), 0 18px 42px rgba(0,0,0,0.08); position: relative; font-family: var(--font-sans); }
+    .app-shell {
+      --bg-chrome: #ECEEF3; --bg-app: #FFFFFF; --bg-surface: #FFFFFF; --bg-surface-2: #F8F9FB;
+      --bg-hover: rgba(15, 23, 42, 0.045); --bg-nav-active: #9CF279; --text-nav-active: #0F290A;
+      --border: #E2E5EC; --border-strong: #D1D5DB;
+      --text-1: #111827; --text-2: #374151; --text-3: #6B7280; --text-4: #9CA3AF;
+      --badge-muted-bg: #F3F4F6; --badge-muted-ink: #4B5563;
+      --badge-danger-bg: #FEF2F2; --badge-danger-ink: #B91C1C;
+      --badge-amber-bg: #FFFBEB; --badge-amber-ink: #B45309;
+      --badge-green-bg: #ECFDF3; --badge-green-ink: #166534;
+      --badge-blue-bg: #EFF6FF; --badge-blue-ink: #1D4ED8;
+      --shadow-pop: 0 10px 30px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+      display: flex; min-height: 820px; background: var(--bg-chrome); color: var(--text-1); position: relative; overflow: hidden;
+    }
+    .app-shell.theme-dark {
+      --bg-chrome: #050706; --bg-app: #0E1210; --bg-surface: #131815; --bg-surface-2: #171D19;
+      --bg-hover: rgba(255, 255, 255, 0.055); --bg-nav-active: rgba(76, 209, 55, 0.16); --text-nav-active: #7FE06C;
+      --border: #232A25; --border-strong: #323B35;
+      --text-1: #F2F5F1; --text-2: #C3CBC4; --text-3: #8F9990; --text-4: #667067;
+      --badge-muted-bg: rgba(255,255,255,0.07); --badge-muted-ink: #C3CBC4;
+      --badge-danger-bg: rgba(224,79,64,0.16); --badge-danger-ink: #FCA5A5;
+      --badge-amber-bg: rgba(242,169,59,0.16); --badge-amber-ink: #FCD34D;
+      --badge-green-bg: rgba(76,209,55,0.14); --badge-green-ink: #7FE06C;
+      --badge-blue-bg: rgba(59,130,246,0.16); --badge-blue-ink: #93C5FD;
+      --shadow-pop: 0 14px 36px rgba(0,0,0,0.55), 0 0 0 1px #2F3631;
+    }
+
+    /* SIDEBAR */
+    .sidebar { width: 248px; flex: none; background: var(--bg-chrome); display: flex; flex-direction: column; transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); user-select: none; z-index: 10; }
+    .app-shell.is-collapsed .sidebar { width: 68px; }
+    .sidebar-brand { height: 56px; padding: 0 14px 0 18px; display: flex; align-items: center; }
+    .app-shell.is-collapsed .sidebar-brand { padding: 0 10px; justify-content: center; }
+    .ok-logo { display: inline-flex; align-items: center; gap: 9px; }
+    .ok-logo-text { font-family: var(--font-brand); font-weight: 700; font-size: 16px; letter-spacing: 0.02em; line-height: 1; }
+    .app-shell.is-collapsed .ok-logo-text { display: none; }
+    .sidebar-nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 18px; }
+    .nav-section { display: flex; flex-direction: column; gap: 3px; }
+    .nav-section-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-4); padding: 0 10px 6px; }
+    .app-shell.is-collapsed .nav-section-label { height: 1px; padding: 0; margin: 4px 10px 8px; background: var(--border); color: transparent; }
+    .nav-item { position: relative; display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 9px; border: none; background: transparent; color: var(--text-2); font-size: 13.5px; font-weight: 500; cursor: pointer; text-align: left; width: 100%; }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-1); }
+    .nav-item.active { background: var(--bg-nav-active); color: var(--text-nav-active); font-weight: 600; }
+    .nav-item svg { width: 18px; height: 18px; flex: none; stroke-width: 1.9; }
+    .nav-item-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-shell.is-collapsed .nav-item { justify-content: center; padding: 10px 0; }
+    .app-shell.is-collapsed .nav-item-text { display: none; }
+    .app-shell.is-collapsed .nav-item::after { content: attr(data-tooltip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%) translateX(-4px); background: #18181B; color: #F4F4F5; font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 7px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.12s ease, transform 0.12s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.25); z-index: 40; }
+    .app-shell.is-collapsed .nav-item:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+    .sidebar-footer { padding: 10px; }
+    .collapse-footer-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 11px; border-radius: 8px; border: none; background: transparent; color: var(--text-3); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+    .collapse-footer-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+    .app-shell.is-collapsed .collapse-footer-btn { justify-content: center; padding: 8px 0; }
+    .app-shell.is-collapsed .collapse-footer-text { display: none; }
+
+    /* TOPBAR & WORKSPACE */
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-chrome); }
+    .topbar { height: 56px; background: var(--bg-chrome); padding: 0 28px 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .breadcrumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-3); }
+    .crumb-sep { color: var(--text-4); }
+    .crumb-current { color: var(--text-1); font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+    .notif-badge { position: absolute; top: 4px; right: 4px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px; background: var(--danger); color: #FFF; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--bg-chrome); }
+    .lang-btn { height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .user-trigger { display: inline-flex; align-items: center; gap: 9px; padding: 4px 10px 4px 5px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--text-1); cursor: pointer; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: #93C5FD; color: #0F294A; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .user-trigger-name { font-size: 13.5px; font-weight: 600; }
+
+    .workspace { flex: 1; background: var(--bg-app); border-top: 1px solid var(--border); border-left: 1px solid var(--border); border-top-left-radius: 18px; padding: 26px 32px 30px; display: flex; flex-direction: column; gap: 18px; }
+
+    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .page-title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .page-subtitle { margin: 4px 0 0; font-size: 13px; color: var(--text-3); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 35px; padding: 0 14px; border-radius: 9px; font-size: 13px; font-weight: 600; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-2); cursor: pointer; }
+    .btn:hover { background: var(--bg-hover); color: var(--text-1); }
+    .btn-primary { background: var(--green); border-color: var(--green); color: #092106; }
+    .btn-primary:hover { background: var(--green-hover); border-color: var(--green-hover); }
+
+    .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .search-box { flex: 1; min-width: 240px; position: relative; display: flex; align-items: center; }
+    .search-box svg { position: absolute; left: 11px; color: var(--text-4); pointer-events: none; }
+    .search-input { width: 100%; height: 36px; padding: 0 12px 0 34px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-1); font-size: 13px; }
+    .select-ctrl { height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-1); font-size: 13px; cursor: pointer; }
+
+    .quick-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .q-pill { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-2); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .q-pill.active { border-color: var(--green); background: var(--badge-green-bg); color: var(--badge-green-ink); }
+    .q-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+    /* =========================================================================
+       HARDWARE PASSPORT CARD GRID
+       ========================================================================= */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .dev-card {
+      position: relative;
+      display: flex; flex-direction: column; gap: 13px;
+      padding: 16px 17px 14px;
+      border-radius: 14px; border: 1px solid var(--border);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      overflow: hidden;
+    }
+    .dev-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3.5px;
+    }
+    .dev-card.state-offline::before { background: var(--danger); }
+    .dev-card.state-warn::before { background: var(--amber); }
+    .dev-card.state-ok::before { background: var(--green); }
+    .dev-card.state-free::before { background: var(--blue); }
+
+    .dev-card:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+    .dev-card.selected { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22); }
+
+    .dc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .dc-id { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .status-dot.online { background: var(--green); box-shadow: 0 0 0 3px rgba(76, 209, 55, 0.2); }
+    .status-dot.offline { background: var(--danger); box-shadow: 0 0 0 3px rgba(224, 79, 64, 0.22); }
+
+    .barcode-title {
+      font-family: var(--font-mono); font-size: 15px; font-weight: 700; letter-spacing: 0.04em;
+      color: var(--text-1); white-space: nowrap;
+    }
+
+    .dc-vitals { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+    .batt-wrap { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+    .batt-shell { width: 26px; height: 13px; border: 1.5px solid var(--text-3); border-radius: 3px; padding: 1.5px; position: relative; }
+    .batt-shell::after { content: ''; position: absolute; right: -3.5px; top: 3px; width: 2px; height: 4.5px; background: var(--text-3); border-radius: 0 1px 1px 0; }
+    .batt-fill { height: 100%; border-radius: 1px; }
+
+    .sig-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; }
+    .sig-bar { width: 3px; border-radius: 1px; background: var(--border-strong); }
+    .sig-bar.on { background: var(--green); }
+    .sig-bar.warn { background: var(--amber); }
+
+    /* 1:1 PAIRED BIN INSET */
+    .dc-bin {
+      padding: 10px 12px; border-radius: 10px; background: var(--bg-surface-2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .dc-bin.free { background: var(--badge-blue-bg); border-color: transparent; color: var(--badge-blue-ink); }
+    .dc-bin-addr { font-size: 13px; font-weight: 600; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dc-bin-sub { font-size: 11.5px; color: var(--text-3); margin-top: 1px; }
+    .dc-bin.free .dc-bin-addr { color: var(--badge-blue-ink); }
+
+    .dc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 2px; }
+    .cap-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .cap-chip {
+      font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 6px;
+      background: var(--bg-surface-2); border: 1px solid var(--border); color: var(--text-3); white-space: nowrap;
+    }
+    .cap-chip.chip-cpu { font-family: var(--font-mono); color: var(--text-2); font-weight: 600; }
+    .dc-seen { font-size: 11.5px; color: var(--text-4); white-space: nowrap; }
+
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .pill.danger { background: var(--badge-danger-bg); color: var(--badge-danger-ink); }
+    .pill.blue { background: var(--badge-blue-bg); color: var(--badge-blue-ink); }
+
+    /* PAGINATION BAR */
+    .pagination-bar {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--text-3);
+    }
+    .pg-controls { display: flex; align-items: center; gap: 6px; }
+    .pg-btn {
+      min-width: 32px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--text-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pg-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-1); }
+    .pg-btn.active { background: var(--bg-nav-active); color: var(--text-nav-active); border-color: transparent; }
+    .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* DRAWER */
+    .barcode-sticker {
+      background: #FFFFFF; color: #111827; border: 1px dashed #CBD5E1; border-radius: 10px;
+      padding: 14px 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .barcode-digits { font-family: var(--font-mono); font-size: 15px; font-weight: 700; letter-spacing: 0.16em; color: #111827; }
+
+    .drawer-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.22); z-index: 30; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; max-width: 92%; background: var(--bg-surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-pop); z-index: 40; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.22s cubic-bezier(0.2,0.8,0.2,1); }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .sec-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); margin-bottom: 8px; }
+
+    .health-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .health-box { padding: 12px 14px; border-radius: 10px; background: var(--bg-surface-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+    .link-card { padding: 12px 14px; border-radius: 10px; background: var(--bg-surface-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .cap-list { display: flex; flex-direction: column; gap: 6px; }
+    .cap-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; border-radius: 8px; background: var(--bg-surface-2); border: 1px solid var(--border); font-size: 12.5px; }
+    .cap-cat { color: var(--text-3); }
+    .cap-val { font-weight: 600; color: var(--text-1); font-family: var(--font-mono); font-size: 12px; }
+
+    .toast { position: absolute; right: 24px; bottom: 24px; background: #18181B; color: #F4F4F5; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; box-shadow: 0 10px 28px rgba(0,0,0,0.28); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; z-index: 70; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1120px) { .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .cards-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="mockup-nav">
+    <div class="mockup-nav-title">
+      <span>OpenKoqis — Мокапы интерфейса</span>
+      <span class="mockup-nav-badge">Устройства (/devices)</span>
+    </div>
+    <div class="mockup-nav-links">
+      <a href="./main-dashboard.html">Главная</a>
+      <a href="./metrics.html">Метрики</a>
+      <a href="./bins.html">Контейнеры</a>
+      <a href="./devices.html" class="current">Устройства</a>
+      <a href="./drivers.html">Водители</a>
+      <a href="./driver-mode.html">Режим водителя</a>
+      <a href="./user-management.html">Пользователи</a>
+      <a href="./settings.html">Настройки</a>
+      <span class="mockup-nav-sep"></span>
+      <a href="./auth-and-loading.html">Вход</a>
+      <a href="./offline-state.html">Офлайн</a>
+    </div>
+  </nav>
+
+  <main class="boards">
+    <section class="board">
+      <div class="board-head">
+        <h2 class="board-title">01 · Устройства (/devices) — сетка карточек датчиков со штрих-кодами, комплектацией и пагинацией</h2>
+        <span class="board-note">Кликайте по карточкам для печати штрих-кода и просмотра компонентов; переключайте страницы внизу</span>
+      </div>
+
+      <div class="scenario-bar">
+        <div class="scenario-group">
+          <span class="scenario-label">Состояние парка:</span>
+          <div class="seg-control" id="fleet-switch">
+            <button type="button" class="seg-btn active" data-mode="issues">Есть проблемы связи / заряда</button>
+            <button type="button" class="seg-btn" data-mode="healthy">Всё исправно</button>
+          </div>
+        </div>
+        <div class="scenario-group">
+          <span class="scenario-label">Меню:</span>
+          <div class="seg-control" id="sidebar-switch">
+            <button type="button" class="seg-btn active" data-collapsed="false">Развёрнуто</button>
+            <button type="button" class="seg-btn" data-collapsed="true">Свёрнуто</button>
+          </div>
+          <span class="scenario-label" style="margin-left:8px;">Тема:</span>
+          <div class="seg-control" id="theme-switch">
+            <button type="button" class="seg-btn active" data-theme="light">Светлая</button>
+            <button type="button" class="seg-btn" data-theme="dark">Тёмная</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="app-shell" id="live-app">
+          <aside class="sidebar">
+            <div class="sidebar-brand">
+              <div class="ok-logo">
+                <svg viewBox="0 0 56 36" width="34" height="22" aria-hidden="true" style="flex:none">
+                  <rect x="0" y="3" width="35" height="23" rx="4" fill="#4CD137" />
+                  <path d="M37 10 H46.5 L55 18.5 V26 H37 Z" fill="#4CD137" />
+                  <circle cx="10" cy="29.5" r="5.5" fill="#4CD137" />
+                  <circle cx="45" cy="29.5" r="5.5" fill="#4CD137" />
+                </svg>
+                <span class="ok-logo-text"><span style="color:var(--text-1)">open</span><span style="color:#4CD137">koqis</span></span>
+              </div>
+            </div>
+            <nav class="sidebar-nav">
+              <div class="nav-section">
+                <div class="nav-section-label">Обзор</div>
+                <button type="button" class="nav-item" data-tooltip="Главная" onclick="window.location.href='./main-dashboard.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  <span class="nav-item-text">Главная</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Метрики" onclick="window.location.href='./metrics.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                  <span class="nav-item-text">Метрики</span>
+                </button>
+              </div>
+              <div class="nav-section">
+                <div class="nav-section-label">Операции</div>
+                <button type="button" class="nav-item" data-tooltip="Контейнеры" onclick="window.location.href='./bins.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  <span class="nav-item-text">Контейнеры</span>
+                </button>
+                <button type="button" class="nav-item active" data-tooltip="Устройства">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+                  <span class="nav-item-text">Устройства</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Водители" onclick="window.location.href='./drivers.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                  <span class="nav-item-text">Водители</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Режим водителя" onclick="window.location.href='./driver-mode.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                  <span class="nav-item-text">Режим водителя</span>
+                </button>
+              </div>
+              <div class="nav-section">
+                <div class="nav-section-label">Управление</div>
+                <button type="button" class="nav-item" data-tooltip="Пользователи" onclick="window.location.href='./user-management.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span class="nav-item-text">Пользователи</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Настройки" onclick="window.location.href='./settings.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>
+                  <span class="nav-item-text">Настройки</span>
+                </button>
+              </div>
+            </nav>
+            <div class="sidebar-footer">
+              <button type="button" class="collapse-footer-btn" id="btn-collapse-footer">
+                <svg id="collapse-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transition:transform 0.2s ease"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>
+                <span class="collapse-footer-text">Свернуть меню</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="main-col">
+            <header class="topbar">
+              <div class="breadcrumbs">
+                <span>OpenKoqis</span><span class="crumb-sep">/</span><span class="crumb-current">Устройства</span>
+              </div>
+              <div class="topbar-right">
+                <button type="button" class="icon-btn" onclick="showToast('3 активных оповещения')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notif-badge">3</span></button>
+                <button type="button" class="lang-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>RU</span></button>
+                <button type="button" class="icon-btn" id="topbar-theme-btn" title="Переключить тему"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+                <button type="button" class="user-trigger"><span class="avatar">БК</span><span class="user-trigger-name">Бексултан Куандыков</span></button>
+              </div>
+            </header>
+
+            <div class="workspace" id="workspace-root"></div>
+          </div>
+
+          <div class="drawer-backdrop" id="drawer-backdrop"></div>
+          <aside class="drawer" id="device-drawer"></aside>
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+
+      <div class="dev-notes">
+        <div class="dev-notes-title">Справка для разработки (карточки устройств, штрих-коды и пагинация)</div>
+        <ul>
+          <li><strong>Карточная сетка + пагинация (<code>PageResponse&lt;T&gt;</code>):</strong> каждая карточка — «паспорт устройства» с верхней цветной полосой состояния, штрих-кодом, зарядом/сигналом, блоком 1:1 привязки к контейнеру и тегами аппаратной комплектации.</li>
+          <li><strong>Гибкие компоненты (<code>capabilities</code>):</strong> список компонентов (чип, ультразвук, дым, камера и т.д.) рендерится динамически в карточке и в панели подробностей.</li>
+          <li><strong>Без удалённого обновления ПО:</strong> прошивка выполняется проводно при обслуживании.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const FREE_BINS = [
+      'ул. Панфилова, 98 · Бак #1',
+      'ул. Толе би, 189 · Бак #2 из 2'
+    ];
+
+    const DEVICES_INIT = [
+      { id: 'd1', barcode: '4870091842', binAddr: 'ул. Абая, 150', binPos: 'Бак #1', binFill: 18, online: false, sig: 0, batt: 55, lastSeen: '6 ч назад', cpu: 'ESP32-WROOM', tags: ['Ультразвук', 'Темп.'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-WROOM' }, { cat: 'Ультразвук', val: 'HC-SR04' }, { cat: 'Термодатчик', val: 'DS18B20' }, { cat: 'Модем', val: 'SIM7080G (NB-IoT)' }] },
+      { id: 'd2', barcode: '48701296', binAddr: 'пр. Достык, 89', binPos: 'Бак #3 из 4', binFill: 85, online: true, sig: 2, batt: 19, lastSeen: '9 мин назад', cpu: 'ESP32-S3', tags: ['Ультразвук', 'Дым'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-S3' }, { cat: 'Ультразвук', val: 'JSN-SR04T' }, { cat: 'Датчик дыма', val: 'MQ-2' }, { cat: 'Модем', val: 'SIM7080G (NB-IoT)' }] },
+      { id: 'd3', barcode: '48701294', binAddr: 'пр. Достык, 89', binPos: 'Бак #1 из 4', binFill: 94, online: true, sig: 4, batt: 86, lastSeen: '2 мин назад', cpu: 'ESP32-S3', tags: ['Ультразвук', 'Дым', 'Камера'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-S3' }, { cat: 'Ультразвук', val: 'JSN-SR04T' }, { cat: 'Датчик дыма', val: 'MQ-2' }, { cat: 'Камера', val: 'OV2640' }, { cat: 'Модем', val: 'SIM7080G (NB-IoT)' }] },
+      { id: 'd4', barcode: '487023108', binAddr: 'пр. Аль-Фараби, 77', binPos: 'Бак #1 из 2', binFill: 91, online: true, sig: 4, batt: 79, lastSeen: '4 мин назад', cpu: 'ESP32-S3', tags: ['Ультразвук', 'Дым'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-S3' }, { cat: 'Ультразвук', val: 'JSN-SR04T' }, { cat: 'Датчик дыма', val: 'MQ-2' }, { cat: 'Модем', val: 'SIM7080G (NB-IoT)' }] },
+      { id: 'd5', barcode: '487041022', binAddr: 'ул. Гоголя, 114', binPos: 'Бак #1 из 3', binFill: 99, online: true, sig: 3, batt: 64, lastSeen: '1 мин назад', cpu: 'ESP32-C6', tags: ['Ультразвук', 'Дым', 'Темп.'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-C6' }, { cat: 'Ультразвук', val: 'A02YYUW' }, { cat: 'Датчик дыма', val: 'MQ-2' }, { cat: 'Термодатчик', val: 'BME280' }, { cat: 'Модем', val: 'SIM7080G (NB-IoT)' }] },
+      { id: 'd6', barcode: '487099015', binAddr: null, binPos: null, binFill: null, online: true, sig: 3, batt: 100, lastSeen: '15 мин назад', cpu: 'ESP32-S3', tags: ['Ультразвук', 'Дым', 'Камера'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-S3' }, { cat: 'Ультразвук', val: 'A02YYUW' }, { cat: 'Датчик дыма', val: 'MQ-2' }, { cat: 'Камера', val: 'OV2640' }, { cat: 'Модем', val: 'SIM7080G (NB-IoT)' }] },
+      { id: 'd7', barcode: '48701295', binAddr: 'пр. Достык, 89', binPos: 'Бак #2 из 4', binFill: 89, online: true, sig: 4, batt: 74, lastSeen: '3 мин назад', cpu: 'ESP32-S3', tags: ['Ультразвук', 'Дым'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-S3' }, { cat: 'Ультразвук', val: 'JSN-SR04T' }, { cat: 'Датчик дыма', val: 'MQ-2' }] },
+      { id: 'd8', barcode: '48701297', binAddr: 'пр. Достык, 89', binPos: 'Бак #4 из 4', binFill: 82, online: true, sig: 4, batt: 91, lastSeen: '2 мин назад', cpu: 'ESP32-S3', tags: ['Ультразвук'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-S3' }, { cat: 'Ультразвук', val: 'JSN-SR04T' }] },
+      { id: 'd9', barcode: '487023109', binAddr: 'пр. Аль-Фараби, 77', binPos: 'Бак #2 из 2', binFill: 79, online: true, sig: 4, batt: 90, lastSeen: '5 мин назад', cpu: 'ESP32-S3', tags: ['Ультразвук', 'Дым'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-S3' }, { cat: 'Ультразвук', val: 'JSN-SR04T' }, { cat: 'Датчик дыма', val: 'MQ-2' }] },
+      { id: 'd10', barcode: '487041023', binAddr: 'ул. Гоголя, 114', binPos: 'Бак #2 из 3', binFill: 52, online: true, sig: 3, batt: 82, lastSeen: '4 мин назад', cpu: 'ESP32-C6', tags: ['Ультразвук', 'Темп.'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-C6' }, { cat: 'Ультразвук', val: 'A02YYUW' }, { cat: 'Термодатчик', val: 'BME280' }] },
+      { id: 'd11', barcode: '487041024', binAddr: 'ул. Гоголя, 114', binPos: 'Бак #3 из 3', binFill: 4, online: true, sig: 4, batt: 88, lastSeen: '3 мин назад', cpu: 'ESP32-C6', tags: ['Ультразвук', 'Темп.'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-C6' }, { cat: 'Ультразвук', val: 'A02YYUW' }, { cat: 'Термодатчик', val: 'BME280' }] },
+      { id: 'd12', barcode: '48708831', binAddr: 'ул. Сатпаева, 42', binPos: 'Бак #1 из 3', binFill: 52, online: true, sig: 4, batt: 92, lastSeen: '3 мин назад', cpu: 'ESP32-S3', tags: ['Ультразвук'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-S3' }, { cat: 'Ультразвук', val: 'JSN-SR04T' }] },
+      { id: 'd13', barcode: '48708832', binAddr: 'ул. Сатпаева, 42', binPos: 'Бак #2 из 3', binFill: 41, online: true, sig: 3, batt: 84, lastSeen: '6 мин назад', cpu: 'ESP32-S3', tags: ['Ультразвук'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-S3' }, { cat: 'Ультразвук', val: 'JSN-SR04T' }] },
+      { id: 'd14', barcode: '487099018', binAddr: null, binPos: null, binFill: null, online: true, sig: 4, batt: 98, lastSeen: '20 мин назад', cpu: 'ESP32-S3', tags: ['Ультразвук', 'Камера'], capabilities: [{ cat: 'Контроллер', val: 'ESP32-S3' }, { cat: 'Ультразвук', val: 'A02YYUW' }, { cat: 'Камера', val: 'OV2640' }] }
+    ];
+
+    const state = {
+      filter: 'all',
+      search: '',
+      page: 1,
+      pageSize: 6,
+      selectedId: null,
+      devices: JSON.parse(JSON.stringify(DEVICES_INIT))
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function battColor(pct) { return pct <= 25 ? 'var(--danger)' : pct <= 50 ? 'var(--amber)' : 'var(--green)'; }
+    function fillDotColor(pct) { return pct >= 85 ? 'var(--danger)' : pct >= 65 ? 'var(--amber)' : 'var(--green)'; }
+
+    function cardStateClass(d) {
+      if (!d.online) return 'state-offline';
+      if (d.batt <= 25) return 'state-warn';
+      if (!d.binAddr) return 'state-free';
+      return 'state-ok';
+    }
+
+    function sigBarsHtml(lvl) {
+      const h = [4, 7, 10, 13];
+      const cls = lvl <= 2 ? 'warn' : 'on';
+      return `<span class="sig-bars" title="Сигнал: ${lvl}/4">${h.map((px, i) => `<span class="sig-bar ${i < lvl ? cls : ''}" style="height:${px}px"></span>`).join('')}</span>`;
+    }
+
+    function renderBarcodeSvg(code) {
+      let x = 4; let bars = '';
+      for (let i = 0; i < code.length; i++) {
+        const digit = code.charCodeAt(i) % 7;
+        [2, 1 + (digit % 3), 1, 2 + (digit % 2), 1].forEach((w, idx) => {
+          if (idx % 2 === 0) bars += `<rect x="${x}" y="0" width="${w * 1.8}" height="44" fill="#111827"/>`;
+          x += w * 1.8 + 1.4;
+        });
+      }
+      return `<svg viewBox="0 0 ${Math.ceil(x + 4)} 44" width="210" height="44">${bars}</svg>`;
+    }
+
+    function render() {
+      const root = document.getElementById('workspace-root');
+      const offlineCnt = state.devices.filter(d => !d.online).length;
+      const lowCnt = state.devices.filter(d => d.batt <= 25).length;
+      const freeCnt = state.devices.filter(d => !d.binAddr).length;
+
+      const filtered = state.devices.filter(d => {
+        if (state.search) {
+          const q = state.search.toLowerCase();
+          if (!d.barcode.includes(q) && !(d.binAddr && d.binAddr.toLowerCase().includes(q)) && !d.cpu.toLowerCase().includes(q)) return false;
+        }
+        if (state.filter === 'offline' && d.online) return false;
+        if (state.filter === 'low' && d.batt > 25) return false;
+        if (state.filter === 'free' && d.binAddr !== null) return false;
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      const startIdx = (state.page - 1) * state.pageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + state.pageSize);
+      const shownFrom = filtered.length ? startIdx + 1 : 0;
+      const shownTo = Math.min(filtered.length, startIdx + state.pageSize);
+
+      root.innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Устройства</h1>
+            <p class="page-subtitle">${state.devices.length} датчиков · штрих-коды · связь 1:1 с контейнерами</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn" onclick="showToast('Подготовлен лист этикеток со штрих-кодами (PDF)')">🖨️ Печать этикеток</button>
+            <button type="button" class="btn btn-primary" onclick="showToast('Опрос датчиков запущен')">Проверить связь</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" class="search-input" id="search-input" placeholder="Сканируйте штрих-код, адрес или чип (ESP32)..." value="${state.search}" />
+          </div>
+          <div class="quick-pills">
+            <button type="button" class="q-pill ${state.filter === 'all' ? 'active' : ''}" data-f="all">Все (${state.devices.length})</button>
+            <button type="button" class="q-pill ${state.filter === 'offline' ? 'active' : ''}" data-f="offline"><span class="q-dot" style="background:var(--danger)"></span>Нет связи (${offlineCnt})</button>
+            <button type="button" class="q-pill ${state.filter === 'low' ? 'active' : ''}" data-f="low"><span class="q-dot" style="background:var(--amber)"></span>Заряд ≤ 25% (${lowCnt})</button>
+            <button type="button" class="q-pill ${state.filter === 'free' ? 'active' : ''}" data-f="free"><span class="q-dot" style="background:var(--blue)"></span>Свободные (${freeCnt})</button>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          ${pageItems.length ? pageItems.map(d => `
+            <div class="dev-card ${cardStateClass(d)} ${state.selectedId === d.id ? 'selected' : ''}" data-dev="${d.id}">
+              <div class="dc-top">
+                <div class="dc-id">
+                  <span class="status-dot ${d.online ? 'online' : 'offline'}"></span>
+                  <span class="barcode-title">${d.barcode}</span>
+                </div>
+                <div class="dc-vitals">
+                  <span class="batt-wrap">
+                    <span class="batt-shell"><span class="batt-fill" style="width:${d.batt}%;background:${battColor(d.batt)}"></span></span>
+                    <strong style="color:${d.batt <= 25 ? 'var(--danger)' : 'var(--text-1)'}">${d.batt}%</strong>
+                  </span>
+                  ${d.online ? sigBarsHtml(d.sig) : '<span class="pill danger">Офлайн</span>'}
+                </div>
+              </div>
+
+              ${d.binAddr ? `
+                <div class="dc-bin">
+                  <div style="min-width:0">
+                    <div class="dc-bin-addr">${d.binAddr}</div>
+                    <div class="dc-bin-sub">${d.binPos} · 1:1</div>
+                  </div>
+                  <span class="q-dot" style="width:10px;height:10px;background:${fillDotColor(d.binFill)}" title="Заполненность бака: ${d.binFill}%"></span>
+                </div>
+              ` : `
+                <div class="dc-bin free">
+                  <div>
+                    <div class="dc-bin-addr">Свободен · на складе</div>
+                    <div class="dc-bin-sub" style="color:var(--badge-blue-ink);opacity:0.8">Готов к привязке к баку</div>
+                  </div>
+                </div>
+              `}
+
+              <div class="dc-foot">
+                <div class="cap-pills">
+                  <span class="cap-chip chip-cpu">${d.cpu}</span>
+                  ${d.tags.map(t => `<span class="cap-chip">${t}</span>`).join('')}
+                </div>
+                <span class="dc-seen">${d.lastSeen}</span>
+              </div>
+            </div>
+          `).join('') : `<div style="grid-column:1/-1;text-align:center;padding:42px;color:var(--text-3)">Устройства по фильтру не найдены</div>`}
+        </div>
+
+        <div class="pagination-bar">
+          <div>Показано <strong>${shownFrom}–${shownTo}</strong> из <strong>${filtered.length}</strong></div>
+          <div class="pg-controls">
+            <select class="select-ctrl" id="page-size" style="height:32px;font-size:12px;margin-right:8px">
+              <option value="6" ${state.pageSize === 6 ? 'selected' : ''}>6 на странице</option>
+              <option value="9" ${state.pageSize === 9 ? 'selected' : ''}>9 на странице</option>
+              <option value="12" ${state.pageSize === 12 ? 'selected' : ''}>12 на странице</option>
+            </select>
+            <button type="button" class="pg-btn" id="pg-prev" ${state.page <= 1 ? 'disabled' : ''}>←</button>
+            ${Array.from({ length: totalPages }, (_, i) => i + 1).map(p => `
+              <button type="button" class="pg-btn ${p === state.page ? 'active' : ''}" data-page="${p}">${p}</button>
+            `).join('')}
+            <button type="button" class="pg-btn" id="pg-next" ${state.page >= totalPages ? 'disabled' : ''}>→</button>
+          </div>
+        </div>
+      `;
+
+      root.querySelector('#search-input').addEventListener('input', e => { state.search = e.target.value; state.page = 1; render(); });
+      root.querySelectorAll('.q-pill').forEach(p => p.addEventListener('click', () => { state.filter = p.dataset.f; state.page = 1; render(); }));
+      root.querySelectorAll('.dev-card').forEach(c => c.addEventListener('click', () => openDrawer(c.dataset.dev)));
+
+      root.querySelector('#page-size').addEventListener('change', e => { state.pageSize = Number(e.target.value); state.page = 1; render(); });
+      root.querySelector('#pg-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; render(); } });
+      root.querySelector('#pg-next').addEventListener('click', () => { if (state.page < totalPages) { state.page++; render(); } });
+      root.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { state.page = Number(b.dataset.page); render(); }));
+    }
+
+    function openDrawer(id) {
+      const d = state.devices.find(x => x.id === id);
+      if (!d) return;
+      state.selectedId = id;
+      render();
+
+      const drawer = document.getElementById('device-drawer');
+      drawer.innerHTML = `
+        <div class="drawer-head">
+          <div>
+            <h3 style="margin:0;font-family:var(--font-mono);font-size:17px;font-weight:700;letter-spacing:0.04em">${d.barcode}</h3>
+            <p style="margin:3px 0 0;font-size:12.5px;color:var(--text-3)">${d.online ? 'На связи · ' + d.lastSeen : 'Нет связи · ' + d.lastSeen}</p>
+          </div>
+          <button type="button" class="icon-btn" id="close-drawer">✕</button>
+        </div>
+        <div class="drawer-body">
+          <div class="barcode-sticker">
+            ${renderBarcodeSvg(d.barcode)}
+            <div class="barcode-digits">${d.barcode}</div>
+            <button type="button" class="btn" style="height:29px;font-size:12px;margin-top:2px;background:#F8FAFC;color:#111827;border-color:#CBD5E1" onclick="showToast('Штрих-код ${d.barcode} отправлен на печать')">
+              🖨️ Печать штрих-кода
+            </button>
+          </div>
+
+          <div class="health-hero">
+            <div class="health-box">
+              <span style="font-size:11.5px;color:var(--text-3)">Заряд батареи</span>
+              <div class="batt-wrap">
+                <div class="batt-shell"><div class="batt-fill" style="width:${d.batt}%;background:${battColor(d.batt)}"></div></div>
+                <strong style="font-size:16px;color:${battColor(d.batt)}">${d.batt}%</strong>
+              </div>
+            </div>
+            <div class="health-box">
+              <span style="font-size:11.5px;color:var(--text-3)">Качество связи</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                ${d.online ? sigBarsHtml(d.sig) + `<strong>${d.sig >= 3 ? 'Хороший' : 'Слабый'}</strong>` : '<span class="pill danger">Нет связи</span>'}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-lbl">Привязанный контейнер (1:1)</div>
+            <div class="link-card">
+              ${d.binAddr ? `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                  <div>
+                    <div style="font-weight:600;font-size:13.5px">${d.binAddr} · ${d.binPos}</div>
+                    <div style="font-size:12px;color:var(--text-3)">Заполненность бака: ${d.binFill}%</div>
+                  </div>
+                  <button type="button" class="btn" style="height:30px;font-size:12px;padding:0 10px" onclick="window.location.href='./bins.html'">Открыть →</button>
+                </div>
+                <button type="button" class="btn" style="height:31px;font-size:12px" id="btn-unbind">Отвязать от контейнера</button>
+              ` : `
+                <div style="font-size:12.5px;color:var(--text-3)">Датчик свободен. Привяжите к свободному контейнеру (1:1):</div>
+                <select class="select-ctrl" id="bind-free" style="width:100%">
+                  <option value="">Выберите свободный контейнер...</option>
+                  ${FREE_BINS.map(fb => `<option value="${fb}">${fb}</option>`).join('')}
+                </select>
+              `}
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-lbl">Комплектация устройства</div>
+            <div class="cap-list">
+              ${d.capabilities.map(c => `
+                <div class="cap-item">
+                  <span class="cap-cat">${c.cat}</span>
+                  <span class="cap-val">${c.val}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-lbl">Обслуживание</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button type="button" class="btn" id="btn-ping">Запросить свежий замер</button>
+              <button type="button" class="btn" onclick="showToast('Заявка по датчику ${d.barcode} передана технику')">Отправить заявку технику</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      drawer.classList.add('open');
+      document.getElementById('drawer-backdrop').classList.add('open');
+      drawer.querySelector('#close-drawer').addEventListener('click', closeDrawer);
+
+      const unbind = drawer.querySelector('#btn-unbind');
+      if (unbind) unbind.addEventListener('click', () => {
+        d.binAddr = null; d.binPos = null; d.binFill = null;
+        showToast(`Датчик ${d.barcode} отвязан и переведён в свободные`);
+        openDrawer(d.id);
+      });
+
+      const bindSel = drawer.querySelector('#bind-free');
+      if (bindSel) bindSel.addEventListener('change', e => {
+        if (!e.target.value) return;
+        const [addr, pos] = e.target.value.split(' · ');
+        d.binAddr = addr; d.binPos = pos; d.binFill = 0;
+        showToast(`Датчик ${d.barcode} привязан к «${e.target.value}»`);
+        openDrawer(d.id);
+      });
+
+      drawer.querySelector('#btn-ping').addEventListener('click', () => {
+        d.online = true; d.sig = Math.max(3, d.sig); d.lastSeen = 'Только что';
+        showToast(`Датчик ${d.barcode}: связь подтверждена`);
+        openDrawer(d.id);
+      });
+    }
+
+    function closeDrawer() {
+      state.selectedId = null;
+      document.getElementById('device-drawer').classList.remove('open');
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      render();
+    }
+    document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+
+    document.querySelectorAll('#fleet-switch .seg-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#fleet-switch .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.devices = JSON.parse(JSON.stringify(DEVICES_INIT));
+      if (btn.dataset.mode === 'healthy') {
+        state.devices.forEach(d => { d.online = true; d.batt = Math.max(70, d.batt); d.sig = Math.max(3, d.sig); });
+      }
+      closeDrawer();
+      render();
+    }));
+
+    const appEl = document.getElementById('live-app');
+    function setCollapsed(val) {
+      appEl.classList.toggle('is-collapsed', val);
+      document.getElementById('collapse-icon').style.transform = val ? 'rotate(180deg)' : '';
+      document.querySelectorAll('#sidebar-switch .seg-btn').forEach(b => b.classList.toggle('active', (b.dataset.collapsed === 'true') === val));
+    }
+    document.querySelectorAll('#sidebar-switch .seg-btn').forEach(btn => btn.addEventListener('click', () => setCollapsed(btn.dataset.collapsed === 'true')));
+    document.getElementById('btn-collapse-footer').addEventListener('click', () => setCollapsed(!appEl.classList.contains('is-collapsed')));
+
+    function setTheme(theme) {
+      appEl.classList.toggle('theme-dark', theme === 'dark');
+      document.querySelectorAll('#theme-switch .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+    }
+    document.querySelectorAll('#theme-switch .seg-btn').forEach(btn => btn.addEventListener('click', () => setTheme(btn.dataset.theme)));
+    document.getElementById('topbar-theme-btn').addEventListener('click', () => setTheme(appEl.classList.contains('theme-dark') ? 'light' : 'dark'));
+
+    render();
+  </script>
+</body>
+</html>

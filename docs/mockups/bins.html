@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenKoqis — мокап: Контейнеры (/bins)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Days+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      --font-brand: 'Days One', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --green: #4CD137;
+      --green-hover: #3DB82A;
+      --amber: #F2A93B;
+      --danger: #E04F40;
+      --blue: #3B82F6;
+    }
+    * { box-sizing: border-box; }
+    html { background: #F5F4EF; color: #1F1E1D; font: 14px/1.45 var(--font-sans); scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; padding: 0 0 96px; }
+    button, input, select { font-family: inherit; }
+
+    /* MOCKUP NAV */
+    .mockup-nav { position: sticky; top: 0; z-index: 200; background: rgba(245,244,239,0.92); backdrop-filter: blur(14px); border-bottom: 1px solid #E2E0D8; padding: 12px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .mockup-nav-title { font-weight: 600; font-size: 14px; color: #1F1E1D; display: flex; align-items: center; gap: 10px; }
+    .mockup-nav-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E4F5E0; color: #216616; }
+    .mockup-nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .mockup-nav-links a { text-decoration: none; color: #4A4945; font-size: 12px; font-weight: 500; padding: 6px 10px; border-radius: 8px; }
+    .mockup-nav-links a:hover { background: #E8E6DE; color: #141413; }
+    .mockup-nav-links a.current { background: #E4F5E0; color: #216616; font-weight: 600; }
+    .mockup-nav-sep { width: 1px; height: 16px; background: #D8D6CE; margin: 0 4px; }
+
+    .boards { max-width: 1504px; margin: 0 auto; padding: 36px 32px 0; display: flex; flex-direction: column; gap: 56px; }
+    .board { display: flex; flex-direction: column; gap: 12px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .board-title { margin: 0; font-size: 13px; font-weight: 600; color: #5C5B58; }
+    .board-note { font-size: 12px; color: #7D7C78; }
+    .dev-notes { background: #ECEAE2; border: 1px solid #DFDDD3; border-radius: 12px; padding: 12px 16px; font-size: 12px; color: #4A4945; display: flex; flex-direction: column; gap: 6px; }
+    .dev-notes-title { font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6B6A65; }
+    .dev-notes ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+    .dev-notes code { font-family: var(--font-mono); font-size: 11px; background: rgba(255,255,255,0.65); padding: 1px 5px; border-radius: 4px; color: #2B2A27; }
+
+    .scenario-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; background: #FFF; border: 1px solid #E2E0D8; }
+    .scenario-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .scenario-label { font-size: 12px; font-weight: 600; color: #5C5B58; }
+    .seg-control { display: inline-flex; padding: 3px; border-radius: 9px; background: #F1F0EA; border: 1px solid #E4E2DA; gap: 2px; }
+    .seg-btn { border: none; background: transparent; color: #55544F; font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 7px; cursor: pointer; }
+    .seg-btn.active { background: #FFF; color: #141413; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    /* APP FRAME */
+    .frame { width: 100%; max-width: 1440px; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.06), 0 18px 42px rgba(0,0,0,0.08); position: relative; font-family: var(--font-sans); }
+    .app-shell {
+      --bg-chrome: #ECEEF3; --bg-app: #FFFFFF; --bg-surface: #FFFFFF; --bg-surface-2: #F8F9FB;
+      --bg-hover: rgba(15, 23, 42, 0.05); --bg-nav-active: #9CF279; --text-nav-active: #0F290A;
+      --border: #E2E5EC; --border-strong: #D1D5DB;
+      --text-1: #111827; --text-2: #374151; --text-3: #6B7280; --text-4: #9CA3AF;
+      --badge-muted-bg: #F3F4F6; --badge-muted-ink: #4B5563;
+      --badge-danger-bg: #FEF2F2; --badge-danger-ink: #B91C1C;
+      --badge-amber-bg: #FFFBEB; --badge-amber-ink: #B45309;
+      --badge-green-bg: #ECFDF3; --badge-green-ink: #166534;
+      --badge-blue-bg: #EFF6FF; --badge-blue-ink: #1D4ED8;
+      --shadow-pop: 0 10px 30px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+      display: flex; min-height: 820px; background: var(--bg-chrome); color: var(--text-1); position: relative; overflow: hidden;
+    }
+    .app-shell.theme-dark {
+      --bg-chrome: #050706; --bg-app: #0E1210; --bg-surface: #131815; --bg-surface-2: #171D19;
+      --bg-hover: rgba(255, 255, 255, 0.06); --bg-nav-active: rgba(76, 209, 55, 0.16); --text-nav-active: #7FE06C;
+      --border: #232A25; --border-strong: #323B35;
+      --text-1: #F2F5F1; --text-2: #C3CBC4; --text-3: #8F9990; --text-4: #667067;
+      --badge-muted-bg: rgba(255,255,255,0.07); --badge-muted-ink: #C3CBC4;
+      --badge-danger-bg: rgba(224,79,64,0.16); --badge-danger-ink: #FCA5A5;
+      --badge-amber-bg: rgba(242,169,59,0.16); --badge-amber-ink: #FCD34D;
+      --badge-green-bg: rgba(76,209,55,0.14); --badge-green-ink: #7FE06C;
+      --badge-blue-bg: rgba(59,130,246,0.16); --badge-blue-ink: #93C5FD;
+      --shadow-pop: 0 14px 36px rgba(0,0,0,0.55), 0 0 0 1px #2F3631;
+    }
+
+    /* SIDEBAR */
+    .sidebar { width: 248px; flex: none; background: var(--bg-chrome); display: flex; flex-direction: column; transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); user-select: none; z-index: 10; }
+    .app-shell.is-collapsed .sidebar { width: 68px; }
+    .sidebar-brand { height: 56px; padding: 0 14px 0 18px; display: flex; align-items: center; }
+    .app-shell.is-collapsed .sidebar-brand { padding: 0 10px; justify-content: center; }
+    .ok-logo { display: inline-flex; align-items: center; gap: 9px; }
+    .ok-logo-text { font-family: var(--font-brand); font-weight: 700; font-size: 16px; letter-spacing: 0.02em; line-height: 1; }
+    .app-shell.is-collapsed .ok-logo-text { display: none; }
+    .sidebar-nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 18px; }
+    .nav-section { display: flex; flex-direction: column; gap: 3px; }
+    .nav-section-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-4); padding: 0 10px 6px; }
+    .app-shell.is-collapsed .nav-section-label { height: 1px; padding: 0; margin: 4px 10px 8px; background: var(--border); color: transparent; }
+    .nav-item { position: relative; display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 9px; border: none; background: transparent; color: var(--text-2); font-size: 13.5px; font-weight: 500; cursor: pointer; text-align: left; width: 100%; }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-1); }
+    .nav-item.active { background: var(--bg-nav-active); color: var(--text-nav-active); font-weight: 600; }
+    .nav-item svg { width: 18px; height: 18px; flex: none; stroke-width: 1.9; }
+    .nav-item-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-shell.is-collapsed .nav-item { justify-content: center; padding: 10px 0; }
+    .app-shell.is-collapsed .nav-item-text { display: none; }
+    .app-shell.is-collapsed .nav-item::after { content: attr(data-tooltip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%) translateX(-4px); background: #18181B; color: #F4F4F5; font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 7px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.12s ease, transform 0.12s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.25); z-index: 40; }
+    .app-shell.is-collapsed .nav-item:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+    .sidebar-footer { padding: 10px; }
+    .collapse-footer-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 11px; border-radius: 8px; border: none; background: transparent; color: var(--text-3); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+    .collapse-footer-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+    .app-shell.is-collapsed .collapse-footer-btn { justify-content: center; padding: 8px 0; }
+    .app-shell.is-collapsed .collapse-footer-text { display: none; }
+
+    /* TOPBAR & WORKSPACE */
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-chrome); }
+    .topbar { height: 56px; background: var(--bg-chrome); padding: 0 28px 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .breadcrumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-3); }
+    .crumb-sep { color: var(--text-4); }
+    .crumb-current { color: var(--text-1); font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+    .notif-badge { position: absolute; top: 4px; right: 4px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px; background: var(--danger); color: #FFF; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--bg-chrome); }
+    .lang-btn { height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .user-trigger { display: inline-flex; align-items: center; gap: 9px; padding: 4px 10px 4px 5px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--text-1); cursor: pointer; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: #93C5FD; color: #0F294A; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .user-trigger-name { font-size: 13.5px; font-weight: 600; }
+
+    .workspace { flex: 1; background: var(--bg-app); border-top: 1px solid var(--border); border-left: 1px solid var(--border); border-top-left-radius: 18px; padding: 26px 32px 34px; display: flex; flex-direction: column; gap: 18px; }
+
+    /* HEADER & TOOLBAR */
+    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .page-title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .page-subtitle { margin: 4px 0 0; font-size: 13px; color: var(--text-3); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 35px; padding: 0 14px; border-radius: 9px; font-size: 13px; font-weight: 600; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-2); cursor: pointer; }
+    .btn:hover { background: var(--bg-hover); color: var(--text-1); }
+    .btn-primary { background: var(--green); border-color: var(--green); color: #092106; }
+    .btn-primary:hover { background: var(--green-hover); border-color: var(--green-hover); }
+
+    .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .search-box { flex: 1; min-width: 220px; position: relative; display: flex; align-items: center; }
+    .search-box svg { position: absolute; left: 11px; color: var(--text-4); pointer-events: none; }
+    .search-input { width: 100%; height: 36px; padding: 0 12px 0 34px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-1); font-size: 13px; }
+    .select-ctrl { height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-1); font-size: 13px; cursor: pointer; }
+
+    .quick-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .q-pill { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-2); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .q-pill:hover { border-color: var(--border-strong); }
+    .q-pill.active { border-color: var(--green); background: var(--badge-green-bg); color: var(--badge-green-ink); }
+    .q-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+    /* =========================================================================
+       GROUPED SITE CARDS — TOTAL FULLNESS AS PRIMARY ROUTING METRIC
+       ========================================================================= */
+    .group-list { display: flex; flex-direction: column; gap: 12px; }
+    .group-card {
+      border: 1px solid var(--border); border-radius: 14px; background: var(--bg-surface); overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .group-card.sev-danger { border-left: 4px solid var(--danger); }
+    .group-card.sev-warn { border-left: 4px solid var(--amber); }
+    .group-card.sev-ok { border-left: 4px solid var(--green); }
+
+    .group-head {
+      padding: 15px 18px; display: grid;
+      grid-template-columns: 76px minmax(190px, 1fr) minmax(240px, 1.35fr) auto;
+      align-items: center; gap: 16px; cursor: pointer;
+    }
+    .group-head:hover { background: var(--bg-hover); }
+
+    /* PRIMARY VISUAL CUE: GROUP TOTAL FULLNESS RING */
+    .total-ring-wrap { position: relative; width: 64px; height: 64px; flex: none; }
+    .total-ring-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+    .total-ring-pct { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .total-ring-lbl { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-4); margin-top: 2px; }
+
+    .g-addr { font-size: 15px; font-weight: 700; color: var(--text-1); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .g-sub { font-size: 12.5px; color: var(--text-3); margin-top: 3px; display: flex; align-items: center; gap: 7px; }
+
+    /* INDIVIDUAL BIN MINI TILES */
+    .bin-tiles { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .bin-tile {
+      position: relative; width: 58px; height: 48px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: var(--bg-surface-2); overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; transition: transform 0.12s ease, border-color 0.12s ease; padding: 0;
+    }
+    .bin-tile:hover { transform: translateY(-2px); border-color: var(--text-2); }
+    .bin-tile.selected { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25); }
+    .bin-tile-level { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0.2; pointer-events: none; }
+    .bin-tile-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3.5px; pointer-events: none; }
+    .bin-tile-pct { position: relative; z-index: 2; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+    .bin-tile-idx { position: relative; z-index: 2; font-size: 9.5px; font-weight: 600; color: var(--text-3); margin-top: 3px; }
+    .bin-tile-flag { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; z-index: 3; }
+
+    .group-right { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .pill.green { background: var(--badge-green-bg); color: var(--badge-green-ink); }
+    .pill.amber { background: var(--badge-amber-bg); color: var(--badge-amber-ink); }
+    .pill.danger { background: var(--badge-danger-bg); color: var(--badge-danger-ink); }
+    .pill.blue { background: var(--badge-blue-bg); color: var(--badge-blue-ink); }
+    .pill.muted { background: var(--badge-muted-bg); color: var(--badge-muted-ink); }
+
+    /* EXPANDED BINS INSIDE GROUP */
+    .group-bins { border-top: 1px solid var(--border); background: var(--bg-surface-2); padding: 8px 18px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .gbin-row {
+      display: grid; grid-template-columns: 74px minmax(130px, 1fr) 130px 185px auto; align-items: center; gap: 12px;
+      padding: 9px 12px; border-radius: 9px; background: var(--bg-surface); border: 1px solid var(--border); cursor: pointer;
+    }
+    .gbin-row:hover { border-color: var(--border-strong); }
+    .gbin-row.selected { border-color: var(--blue); background: var(--badge-blue-bg); }
+    .bar-track { height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; flex: 1; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .barcode-chip {
+      display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 7px; background: var(--bg-surface-2); border: 1px solid var(--border); color: var(--text-2);
+    }
+    .dev-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+
+    /* DRAWER */
+    .drawer-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.22); z-index: 30; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 410px; max-width: 92%; background: var(--bg-surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-pop); z-index: 40; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.22s cubic-bezier(0.2,0.8,0.2,1); }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 18px; }
+    .sec-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); margin-bottom: 8px; }
+
+    .sib-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sib-tab { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-surface-2); font-size: 12px; font-weight: 600; color: var(--text-2); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .sib-tab.active { border-color: var(--blue); background: var(--badge-blue-bg); color: var(--badge-blue-ink); }
+
+    .hero-gauge { display: flex; align-items: center; gap: 18px; padding: 14px 16px; border-radius: 12px; background: var(--bg-surface-2); border: 1px solid var(--border); }
+    .ring-wrap { position: relative; width: 76px; height: 76px; flex: none; }
+    .ring-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .link-1to1 { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-surface-2); }
+    .status-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .status-choice { padding: 8px 6px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--bg-surface-2); color: var(--text-2); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .status-choice.active { border-color: var(--green); background: var(--badge-green-bg); color: var(--badge-green-ink); }
+    .status-choice:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .toast { position: absolute; right: 24px; bottom: 24px; background: #18181B; color: #F4F4F5; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; box-shadow: 0 10px 28px rgba(0,0,0,0.28); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; z-index: 70; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .pagination-bar {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--text-3);
+    }
+    .pg-controls { display: flex; align-items: center; gap: 6px; }
+    .pg-btn {
+      min-width: 32px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--text-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pg-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-1); }
+    .pg-btn.active { background: var(--bg-nav-active); color: var(--text-nav-active); border-color: transparent; }
+    .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    @media (max-width: 1050px) { .group-head { grid-template-columns: 64px 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="mockup-nav">
+    <div class="mockup-nav-title">
+      <span>OpenKoqis — Мокапы интерфейса</span>
+      <span class="mockup-nav-badge">Контейнеры (/bins)</span>
+    </div>
+    <div class="mockup-nav-links">
+      <a href="./main-dashboard.html">Главная</a>
+      <a href="./metrics.html">Метрики</a>
+      <a href="./bins.html" class="current">Контейнеры</a>
+      <a href="./devices.html">Устройства</a>
+      <a href="./drivers.html">Водители</a>
+      <a href="./driver-mode.html">Режим водителя</a>
+      <a href="./user-management.html">Пользователи</a>
+      <a href="./settings.html">Настройки</a>
+      <span class="mockup-nav-sep"></span>
+      <a href="./auth-and-loading.html">Вход</a>
+      <a href="./offline-state.html">Офлайн</a>
+    </div>
+  </nav>
+
+  <main class="boards">
+    <section class="board">
+      <div class="board-head">
+        <h2 class="board-title">01 · Контейнеры (/bins) — общая заполненность группы (для маршрутов) и привязка 1:1 по штрих-коду</h2>
+        <span class="board-note">Обратите внимание на ул. Гоголя, 114: один бак 99%, но рядом есть свободные (4% и 52%) → общая заполненность 52%, площадка в норме</span>
+      </div>
+
+      <div class="scenario-bar">
+        <div class="scenario-group">
+          <span class="scenario-label">Права:</span>
+          <div class="seg-control" id="role-switch">
+            <button type="button" class="seg-btn active" data-edit="true">Диспетчер</button>
+            <button type="button" class="seg-btn" data-edit="false">Только чтение</button>
+          </div>
+        </div>
+        <div class="scenario-group">
+          <span class="scenario-label">Меню:</span>
+          <div class="seg-control" id="sidebar-switch">
+            <button type="button" class="seg-btn active" data-collapsed="false">Развёрнуто</button>
+            <button type="button" class="seg-btn" data-collapsed="true">Свёрнуто</button>
+          </div>
+          <span class="scenario-label" style="margin-left:8px;">Тема:</span>
+          <div class="seg-control" id="theme-switch">
+            <button type="button" class="seg-btn active" data-theme="light">Светлая</button>
+            <button type="button" class="seg-btn" data-theme="dark">Тёмная</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="app-shell" id="live-app">
+          <aside class="sidebar">
+            <div class="sidebar-brand">
+              <div class="ok-logo">
+                <svg viewBox="0 0 56 36" width="34" height="22" aria-hidden="true" style="flex:none">
+                  <rect x="0" y="3" width="35" height="23" rx="4" fill="#4CD137" />
+                  <path d="M37 10 H46.5 L55 18.5 V26 H37 Z" fill="#4CD137" />
+                  <circle cx="10" cy="29.5" r="5.5" fill="#4CD137" />
+                  <circle cx="45" cy="29.5" r="5.5" fill="#4CD137" />
+                </svg>
+                <span class="ok-logo-text"><span style="color:var(--text-1)">open</span><span style="color:#4CD137">koqis</span></span>
+              </div>
+            </div>
+            <nav class="sidebar-nav">
+              <div class="nav-section">
+                <div class="nav-section-label">Обзор</div>
+                <button type="button" class="nav-item" data-tooltip="Главная" onclick="window.location.href='./main-dashboard.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  <span class="nav-item-text">Главная</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Метрики" onclick="window.location.href='./metrics.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                  <span class="nav-item-text">Метрики</span>
+                </button>
+              </div>
+              <div class="nav-section">
+                <div class="nav-section-label">Операции</div>
+                <button type="button" class="nav-item active" data-tooltip="Контейнеры">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  <span class="nav-item-text">Контейнеры</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Устройства" onclick="window.location.href='./devices.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+                  <span class="nav-item-text">Устройства</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Водители" onclick="window.location.href='./drivers.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                  <span class="nav-item-text">Водители</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Режим водителя" onclick="window.location.href='./driver-mode.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                  <span class="nav-item-text">Режим водителя</span>
+                </button>
+              </div>
+              <div class="nav-section">
+                <div class="nav-section-label">Управление</div>
+                <button type="button" class="nav-item" data-tooltip="Пользователи" onclick="window.location.href='./user-management.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span class="nav-item-text">Пользователи</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Настройки" onclick="window.location.href='./settings.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>
+                  <span class="nav-item-text">Настройки</span>
+                </button>
+              </div>
+            </nav>
+            <div class="sidebar-footer">
+              <button type="button" class="collapse-footer-btn" id="btn-collapse-footer">
+                <svg id="collapse-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transition:transform 0.2s ease"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>
+                <span class="collapse-footer-text">Свернуть меню</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="main-col">
+            <header class="topbar">
+              <div class="breadcrumbs">
+                <span>OpenKoqis</span><span class="crumb-sep">/</span><span class="crumb-current">Контейнеры</span>
+              </div>
+              <div class="topbar-right">
+                <button type="button" class="icon-btn" onclick="showToast('3 активных оповещения')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notif-badge">3</span></button>
+                <button type="button" class="lang-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>RU</span></button>
+                <button type="button" class="icon-btn" id="topbar-theme-btn" title="Переключить тему"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+                <button type="button" class="user-trigger"><span class="avatar">БК</span><span class="user-trigger-name">Бексултан Куандыков</span></button>
+              </div>
+            </header>
+
+            <div class="workspace" id="workspace-root"></div>
+          </div>
+
+          <div class="drawer-backdrop" id="drawer-backdrop"></div>
+          <aside class="drawer" id="bin-drawer"></aside>
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+
+      <div class="dev-notes">
+        <div class="dev-notes-title">Справка для разработки (группы, общая заполненность и штрих-коды)</div>
+        <ul>
+          <li><strong>Общая заполненность площадки — основа маршрутов:</strong> цветная полоса слева, главное кольцо заполненности и статус «В маршрут» рассчитываются по <em>общей заполненности группы</em>. Если один бак на <code>ул. Гоголя, 114</code> заполнен на 99%, а соседний на 4% (общая — 52%), площадка остаётся зелёной — жителям достаточно места.</li>
+          <li><strong>Штрих-коды устройств (7–10 цифр):</strong> устройства не имеют порядковых номеров — в раскрытой группе и карточке контейнера отображается штрих-код привязанного 1:1 датчика (например, <code>48701294</code>) с возможностью поиска по штрих-коду.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GROUPS = [
+      {
+        id: 'g1', address: 'пр. Достык, 89', district: 'Медеуский',
+        bins: [
+          { id: 'b1', num: 1, fill: 94, status: 'Working', smoke: false, device: { barcode: '48701294', online: true, batt: 86 }, history: [52, 64, 73, 81, 88, 94] },
+          { id: 'b2', num: 2, fill: 89, status: 'Working', smoke: false, device: { barcode: '48701295', online: true, batt: 74 }, history: [48, 59, 68, 76, 83, 89] },
+          { id: 'b3', num: 3, fill: 85, status: 'Working', smoke: false, device: { barcode: '48701296', online: true, batt: 19 }, history: [41, 52, 61, 70, 78, 85] },
+          { id: 'b4', num: 4, fill: 82, status: 'Working', smoke: false, device: { barcode: '48701297', online: true, batt: 91 }, history: [36, 48, 57, 66, 75, 82] }
+        ]
+      },
+      {
+        id: 'g3', address: 'пр. Аль-Фараби, 77', district: 'Бостандыкский',
+        bins: [
+          { id: 'b8', num: 1, fill: 91, status: 'Cleaning', smoke: false, device: { barcode: '487023108', online: true, batt: 79 }, history: [52, 63, 74, 83, 91, 91] },
+          { id: 'b9', num: 2, fill: 79, status: 'Working', smoke: false, device: { barcode: '487023109', online: true, batt: 90 }, history: [35, 44, 53, 62, 70, 79] }
+        ]
+      },
+      {
+        id: 'g2', address: 'ул. Гоголя, 114', district: 'Алмалинский',
+        bins: [
+          { id: 'b5', num: 1, fill: 99, status: 'Working', smoke: false, device: { barcode: '487041022', online: true, batt: 64 }, history: [60, 71, 80, 88, 94, 99] },
+          { id: 'b6', num: 2, fill: 52, status: 'Working', smoke: false, device: { barcode: '487041023', online: true, batt: 82 }, history: [20, 26, 33, 40, 46, 52] },
+          { id: 'b7', num: 3, fill: 4, status: 'Working', smoke: false, device: { barcode: '487041024', online: true, batt: 88 }, history: [0, 0, 2, 2, 4, 4] }
+        ]
+      },
+      {
+        id: 'g4', address: 'ул. Абая, 150', district: 'Ауэзовский',
+        bins: [
+          { id: 'b10', num: 1, fill: 18, status: 'Maintenance', smoke: false, device: { barcode: '4870091842', online: false, batt: 55 }, history: [65, 65, 18, 18, 18, 18] }
+        ]
+      },
+      {
+        id: 'g5', address: 'ул. Сатпаева, 42', district: 'Бостандыкский',
+        bins: [
+          { id: 'b11', num: 1, fill: 52, status: 'Working', smoke: false, device: { barcode: '48708831', online: true, batt: 92 }, history: [18, 24, 31, 39, 46, 52] },
+          { id: 'b12', num: 2, fill: 41, status: 'Working', smoke: false, device: { barcode: '48708832', online: true, batt: 84 }, history: [12, 18, 24, 30, 36, 41] },
+          { id: 'b13', num: 3, fill: 28, status: 'Working', smoke: false, device: { barcode: '48708833', online: true, batt: 95 }, history: [8, 12, 16, 20, 24, 28] }
+        ]
+      },
+      {
+        id: 'g6', address: 'мкр. Самал-2, д. 58', district: 'Медеуский',
+        bins: [
+          { id: 'b14', num: 1, fill: 74, status: 'Working', smoke: false, device: { barcode: '487055101', online: true, batt: 81 }, history: [30, 41, 50, 58, 66, 74] },
+          { id: 'b15', num: 2, fill: 68, status: 'Working', smoke: false, device: { barcode: '487055102', online: true, batt: 77 }, history: [25, 34, 43, 51, 60, 68] }
+        ]
+      },
+      {
+        id: 'g7', address: 'ул. Толе би, 189', district: 'Ауэзовский',
+        bins: [
+          { id: 'b16', num: 1, fill: 46, status: 'Working', smoke: false, device: { barcode: '487061204', online: true, batt: 90 }, history: [14, 20, 27, 33, 40, 46] },
+          { id: 'b17', num: 2, fill: 38, status: 'Working', smoke: false, device: { barcode: '487061205', online: true, batt: 88 }, history: [10, 16, 22, 27, 33, 38] }
+        ]
+      },
+      {
+        id: 'g8', address: 'ул. Жибек Жолы, 64', district: 'Алмалинский',
+        bins: [
+          { id: 'b18', num: 1, fill: 89, status: 'Working', smoke: false, device: { barcode: '487073011', online: true, batt: 72 }, history: [45, 55, 64, 73, 81, 89] },
+          { id: 'b19', num: 2, fill: 84, status: 'Working', smoke: false, device: { barcode: '487073012', online: true, batt: 68 }, history: [40, 49, 58, 67, 76, 84] }
+        ]
+      }
+    ];
+
+    const STATUS_META = {
+      Working: { label: 'Работает', cls: 'green' },
+      Cleaning: { label: 'Выгружается', cls: 'blue' },
+      Maintenance: { label: 'Обслуживание', cls: 'amber' },
+      Inactive: { label: 'Отключён', cls: 'muted' }
+    };
+
+    const BARCODE_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/></svg>`;
+
+    const state = {
+      search: '',
+      district: 'all',
+      quick: 'all',
+      page: 1,
+      pageSize: 4,
+      expanded: new Set(['g1']),
+      selectedBinId: null,
+      canEdit: true
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function fillColor(pct) {
+      if (pct >= 85) return 'var(--danger)';
+      if (pct >= 65) return 'var(--amber)';
+      return 'var(--green)';
+    }
+
+    function groupTotalFill(g) {
+      const active = g.bins.filter(b => b.status !== 'Inactive');
+      if (!active.length) return 0;
+      return Math.round(active.reduce((sum, b) => sum + b.fill, 0) / active.length);
+    }
+
+    function groupSeverity(g) {
+      const tot = groupTotalFill(g);
+      if (g.bins.some(b => b.smoke) || tot >= 85) return 'sev-danger';
+      if (tot >= 65 || g.bins.some(b => b.status === 'Maintenance' || !b.device.online)) return 'sev-warn';
+      return 'sev-ok';
+    }
+
+    function findBin(binId) {
+      for (const g of GROUPS) {
+        const b = g.bins.find(x => x.id === binId);
+        if (b) return { group: g, bin: b };
+      }
+      return null;
+    }
+
+    function render() {
+      const root = document.getElementById('workspace-root');
+      const allBins = GROUPS.flatMap(g => g.bins);
+      const routeReadyGroups = GROUPS.filter(g => groupTotalFill(g) >= 85).length;
+      const issueDevGroups = GROUPS.filter(g => g.bins.some(b => !b.device.online || b.device.batt <= 25)).length;
+
+      const filteredGroups = GROUPS.filter(g => {
+        if (state.search) {
+          const q = state.search.toLowerCase();
+          const hitAddr = g.address.toLowerCase().includes(q) || g.district.toLowerCase().includes(q);
+          const hitBc = g.bins.some(b => b.device.barcode.includes(q));
+          if (!hitAddr && !hitBc) return false;
+        }
+        if (state.district !== 'all' && g.district !== state.district) return false;
+        if (state.quick === 'route' && groupTotalFill(g) < 85) return false;
+        if (state.quick === 'sensor' && !g.bins.some(b => !b.device.online || b.device.batt <= 25)) return false;
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filteredGroups.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      const startIdx = (state.page - 1) * state.pageSize;
+      const pageGroups = filteredGroups.slice(startIdx, startIdx + state.pageSize);
+      const shownFrom = filteredGroups.length ? startIdx + 1 : 0;
+      const shownTo = Math.min(filteredGroups.length, startIdx + state.pageSize);
+
+      root.innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Контейнеры</h1>
+            <p class="page-subtitle">${GROUPS.length} площадок · ${allBins.length} контейнеров · маршруты строятся по общей заполненности группы</p>
+          </div>
+          ${state.canEdit ? `<button type="button" class="btn btn-primary" onclick="showToast('Открытие мастера добавления площадки / контейнера')">+ Добавить площадку</button>` : ''}
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" class="search-input" id="search-input" placeholder="Поиск по адресу, району или штрих-коду датчика..." value="${state.search}" />
+          </div>
+          <select class="select-ctrl" id="f-district">
+            <option value="all" ${state.district === 'all' ? 'selected' : ''}>Все районы</option>
+            <option value="Медеуский" ${state.district === 'Медеуский' ? 'selected' : ''}>Медеуский</option>
+            <option value="Алмалинский" ${state.district === 'Алмалинский' ? 'selected' : ''}>Алмалинский</option>
+            <option value="Бостандыкский" ${state.district === 'Бостандыкский' ? 'selected' : ''}>Бостандыкский</option>
+            <option value="Ауэзовский" ${state.district === 'Ауэзовский' ? 'selected' : ''}>Ауэзовский</option>
+          </select>
+          <div class="quick-pills">
+            <button type="button" class="q-pill ${state.quick === 'all' ? 'active' : ''}" data-q="all">Все площадки (${GROUPS.length})</button>
+            <button type="button" class="q-pill ${state.quick === 'route' ? 'active' : ''}" data-q="route">
+              <span class="q-dot" style="background:var(--danger)"></span>Нужен вывоз ≥ 85% (${routeReadyGroups})
+            </button>
+            <button type="button" class="q-pill ${state.quick === 'sensor' ? 'active' : ''}" data-q="sensor">
+              <span class="q-dot" style="background:var(--amber)"></span>Внимание датчику (${issueDevGroups})
+            </button>
+          </div>
+        </div>
+
+        <div class="group-list">
+          ${pageGroups.map(g => {
+            const isExp = state.expanded.has(g.id);
+            const tot = groupTotalFill(g);
+            const totCol = fillColor(tot);
+            const circ = 2 * Math.PI * 25;
+            const dashOff = circ * (1 - tot / 100);
+            const sev = groupSeverity(g);
+            const hasCleaning = g.bins.some(b => b.status === 'Cleaning');
+
+            return `
+              <div class="group-card ${sev}">
+                <div class="group-head" data-toggle="${g.id}">
+                  <div class="total-ring-wrap" title="Общая заполненность площадки: ${tot}%">
+                    <svg viewBox="0 0 64 64" width="64" height="64">
+                      <circle cx="32" cy="32" r="25" fill="none" stroke="var(--border)" stroke-width="5.5"/>
+                      <circle cx="32" cy="32" r="25" fill="none" stroke="${totCol}" stroke-width="5.5" stroke-linecap="round"
+                        stroke-dasharray="${circ}" stroke-dashoffset="${dashOff}" transform="rotate(-90 32 32)"/>
+                    </svg>
+                    <div class="total-ring-inner">
+                      <span class="total-ring-pct" style="color:${totCol}">${tot}%</span>
+                      <span class="total-ring-lbl">общая</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="g-addr"><span>${g.address}</span></div>
+                    <div class="g-sub">
+                      <span>${g.district} р-н</span>
+                      <span>·</span>
+                      <span>${g.bins.length === 1 ? '1 бак' : `Группа: ${g.bins.length} бака`}</span>
+                    </div>
+                  </div>
+
+                  <div class="bin-tiles">
+                    ${g.bins.map(b => {
+                      const col = fillColor(b.fill);
+                      const devWarn = !b.device.online || b.device.batt <= 25;
+                      return `
+                        <button type="button" class="bin-tile ${state.selectedBinId === b.id ? 'selected' : ''}" data-open-bin="${b.id}" title="Бак #${b.num} · ${b.fill}% · Штрих-код ${b.device.barcode}">
+                          <div class="bin-tile-level" style="height:${b.fill}%;background:${col}"></div>
+                          <div class="bin-tile-bar" style="background:${col}"></div>
+                          ${devWarn ? `<span class="bin-tile-flag" style="background:${!b.device.online ? 'var(--danger)' : 'var(--amber)'}"></span>` : ''}
+                          <span class="bin-tile-pct" style="color:${col}">${b.fill}%</span>
+                          <span class="bin-tile-idx">Бак ${b.num}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <div class="group-right">
+                    ${hasCleaning
+                      ? '<span class="pill blue">Выгружается</span>'
+                      : tot >= 85
+                        ? '<span class="pill danger">В маршрут</span>'
+                        : g.bins.some(b => b.status === 'Maintenance')
+                          ? '<span class="pill amber">Обслуживание</span>'
+                          : tot >= 65
+                            ? '<span class="pill amber">Заполняется</span>'
+                            : '<span class="pill green">Место есть</span>'
+                    }
+                    <span style="color:var(--text-4);font-size:12px;width:16px;text-align:center">${isExp ? '▾' : '▸'}</span>
+                  </div>
+                </div>
+
+                ${isExp ? `
+                  <div class="group-bins">
+                    ${g.bins.map(b => {
+                      const sm = STATUS_META[b.status];
+                      const devDot = !b.device.online ? 'var(--danger)' : b.device.batt <= 25 ? 'var(--amber)' : 'var(--green)';
+                      return `
+                        <div class="gbin-row ${state.selectedBinId === b.id ? 'selected' : ''}" data-open-bin="${b.id}">
+                          <strong style="font-size:13px">Бак #${b.num}</strong>
+                          <div style="display:flex;align-items:center;gap:10px">
+                            <div class="bar-track"><div class="bar-fill" style="width:${b.fill}%;background:${fillColor(b.fill)}"></div></div>
+                            <strong style="width:36px;text-align:right;font-variant-numeric:tabular-nums;color:${fillColor(b.fill)}">${b.fill}%</strong>
+                          </div>
+                          <div><span class="pill ${sm.cls}">${sm.label}</span></div>
+                          <div>
+                            <span class="barcode-chip" title="Штрих-код датчика (1:1)">
+                              <span class="dev-dot" style="background:${devDot}"></span>
+                              ${BARCODE_SVG}
+                              <span>${b.device.barcode}</span>
+                            </span>
+                          </div>
+                          <span style="color:var(--text-4);font-size:12px">→</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="pagination-bar">
+          <div>Показано <strong>${shownFrom}–${shownTo}</strong> из <strong>${filteredGroups.length}</strong> площадок</div>
+          <div class="pg-controls">
+            <select class="select-ctrl" id="page-size" style="height:32px;font-size:12px;margin-right:8px">
+              <option value="4" ${state.pageSize === 4 ? 'selected' : ''}>4 на странице</option>
+              <option value="6" ${state.pageSize === 6 ? 'selected' : ''}>6 на странице</option>
+              <option value="10" ${state.pageSize === 10 ? 'selected' : ''}>10 на странице</option>
+            </select>
+            <button type="button" class="pg-btn" id="pg-prev" ${state.page <= 1 ? 'disabled' : ''}>←</button>
+            ${Array.from({ length: totalPages }, (_, i) => i + 1).map(p => `
+              <button type="button" class="pg-btn ${p === state.page ? 'active' : ''}" data-page="${p}">${p}</button>
+            `).join('')}
+            <button type="button" class="pg-btn" id="pg-next" ${state.page >= totalPages ? 'disabled' : ''}>→</button>
+          </div>
+        </div>
+      `;
+
+      root.querySelector('#search-input').addEventListener('input', e => { state.search = e.target.value; state.page = 1; render(); });
+      root.querySelector('#f-district').addEventListener('change', e => { state.district = e.target.value; state.page = 1; render(); });
+      root.querySelectorAll('.q-pill').forEach(p => p.addEventListener('click', () => { state.quick = p.dataset.q; state.page = 1; render(); }));
+
+      root.querySelector('#page-size').addEventListener('change', e => { state.pageSize = Number(e.target.value); state.page = 1; render(); });
+      root.querySelector('#pg-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; render(); } });
+      root.querySelector('#pg-next').addEventListener('click', () => { if (state.page < totalPages) { state.page++; render(); } });
+      root.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { state.page = Number(b.dataset.page); render(); }));
+
+      root.querySelectorAll('[data-toggle]').forEach(el => {
+        el.addEventListener('click', e => {
+          if (e.target.closest('[data-open-bin]')) return;
+          const gid = el.dataset.toggle;
+          if (state.expanded.has(gid)) state.expanded.delete(gid);
+          else state.expanded.add(gid);
+          render();
+        });
+      });
+
+      root.querySelectorAll('[data-open-bin]').forEach(el => {
+        el.addEventListener('click', e => {
+          e.stopPropagation();
+          openDrawer(el.dataset.openBin);
+        });
+      });
+    }
+
+    function openDrawer(binId) {
+      const found = findBin(binId);
+      if (!found) return;
+      const { group, bin } = found;
+      state.selectedBinId = binId;
+      render();
+
+      const tot = groupTotalFill(group);
+      const col = fillColor(bin.fill);
+      const circ = 2 * Math.PI * 30;
+      const offset = circ * (1 - bin.fill / 100);
+      const sm = STATUS_META[bin.status];
+      const devDot = !bin.device.online ? 'var(--danger)' : bin.device.batt <= 25 ? 'var(--amber)' : 'var(--green)';
+      const pts = bin.history.map((v, i) => `${(i / (bin.history.length - 1)) * 340},${70 - (v / 100) * 60}`).join(' ');
+
+      const drawer = document.getElementById('bin-drawer');
+      drawer.innerHTML = `
+        <div class="drawer-head">
+          <div>
+            <h3 style="margin:0;font-size:16px;font-weight:700">${group.address} · Бак #${bin.num}</h3>
+            <p style="margin:3px 0 0;font-size:12.5px;color:var(--text-3)">${group.district} р-н${group.bins.length > 1 ? ` · общая по группе: ${tot}%` : ''}</p>
+          </div>
+          <button type="button" class="icon-btn" id="close-drawer">✕</button>
+        </div>
+        <div class="drawer-body">
+          ${group.bins.length > 1 ? `
+            <div>
+              <div class="sec-lbl">Баки на площадке (общая: ${tot}%)</div>
+              <div class="sib-tabs">
+                ${group.bins.map(s => `
+                  <button type="button" class="sib-tab ${s.id === bin.id ? 'active' : ''}" data-sib="${s.id}">
+                    <span class="dev-dot" style="background:${fillColor(s.fill)}"></span>
+                    #${s.num} · ${s.fill}%
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="hero-gauge">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 76 76" width="76" height="76">
+                <circle cx="38" cy="38" r="30" fill="none" stroke="var(--border)" stroke-width="7"/>
+                <circle cx="38" cy="38" r="30" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"
+                  stroke-dasharray="${circ}" stroke-dashoffset="${offset}" transform="rotate(-90 38 38)"/>
+              </svg>
+              <div class="ring-txt" style="color:${col}">${bin.fill}%</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div><span class="pill ${sm.cls}">${sm.label}</span></div>
+              <div style="font-size:12.5px;color:var(--text-3)">Объём 1.1 м³ · ${tot >= 85 ? 'Площадка включена в маршрут' : 'Свободное место в группе есть'}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-lbl">Привязанный датчик (1:1 · штрих-код)</div>
+            <div class="link-1to1">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="dev-dot" style="width:10px;height:10px;background:${devDot}"></span>
+                <div>
+                  <div style="font-family:var(--font-mono);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px">${BARCODE_SVG} ${bin.device.barcode}</div>
+                  <div style="font-size:12px;color:var(--text-3)">${bin.device.online ? `На связи · Заряд ${bin.device.batt}%` : 'Нет связи с датчиком'}</div>
+                </div>
+              </div>
+              <button type="button" class="btn" style="height:30px;font-size:12px;padding:0 10px" onclick="window.location.href='./devices.html'">Датчик →</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-lbl">Динамика бака за 24 часа</div>
+            <div style="padding:10px 12px;border-radius:10px;background:var(--bg-surface-2);border:1px solid var(--border)">
+              <svg viewBox="0 0 340 76" width="100%" height="76">
+                <line x1="0" y1="19" x2="340" y2="19" stroke="var(--danger)" stroke-dasharray="4 4" opacity="0.4"/>
+                <polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-lbl">Статус контейнера</div>
+            ${bin.status === 'Cleaning' ? `
+              <p style="font-size:12.5px;color:var(--text-3);margin:0">Сейчас выгружается экипажем. Завершение — в <strong>Режиме водителя</strong>.</p>
+            ` : `
+              <div class="status-btns">
+                ${['Working', 'Maintenance', 'Inactive'].map(st => `
+                  <button type="button" class="status-choice ${bin.status === st ? 'active' : ''}" data-set-st="${st}" ${!state.canEdit ? 'disabled' : ''}>
+                    ${STATUS_META[st].label}
+                  </button>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      drawer.classList.add('open');
+      document.getElementById('drawer-backdrop').classList.add('open');
+      drawer.querySelector('#close-drawer').addEventListener('click', closeDrawer);
+      drawer.querySelectorAll('[data-sib]').forEach(btn => btn.addEventListener('click', () => openDrawer(btn.dataset.sib)));
+      drawer.querySelectorAll('[data-set-st]').forEach(btn => btn.addEventListener('click', () => {
+        bin.status = btn.dataset.setSt;
+        showToast(`Бак #${bin.num}: статус «${STATUS_META[bin.status].label}»`);
+        openDrawer(bin.id);
+      }));
+    }
+
+    function closeDrawer() {
+      state.selectedBinId = null;
+      document.getElementById('bin-drawer').classList.remove('open');
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      render();
+    }
+    document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+
+    document.querySelectorAll('#role-switch .seg-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#role-switch .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.canEdit = btn.dataset.edit === 'true';
+      render();
+      if (state.selectedBinId) openDrawer(state.selectedBinId);
+    }));
+
+    const appEl = document.getElementById('live-app');
+    function setCollapsed(val) {
+      appEl.classList.toggle('is-collapsed', val);
+      document.getElementById('collapse-icon').style.transform = val ? 'rotate(180deg)' : '';
+      document.querySelectorAll('#sidebar-switch .seg-btn').forEach(b => b.classList.toggle('active', (b.dataset.collapsed === 'true') === val));
+    }
+    document.querySelectorAll('#sidebar-switch .seg-btn').forEach(btn => btn.addEventListener('click', () => setCollapsed(btn.dataset.collapsed === 'true')));
+    document.getElementById('btn-collapse-footer').addEventListener('click', () => setCollapsed(!appEl.classList.contains('is-collapsed')));
+
+    function setTheme(theme) {
+      appEl.classList.toggle('theme-dark', theme === 'dark');
+      document.querySelectorAll('#theme-switch .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+    }
+    document.querySelectorAll('#theme-switch .seg-btn').forEach(btn => btn.addEventListener('click', () => setTheme(btn.dataset.theme)));
+    document.getElementById('topbar-theme-btn').addEventListener('click', () => setTheme(appEl.classList.contains('theme-dark') ? 'light' : 'dark'));
+
+    render();
+  </script>
+</body>
+</html>

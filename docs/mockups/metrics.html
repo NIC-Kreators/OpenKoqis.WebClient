@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenKoqis — мокап: Метрики (/metrics)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Days+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      --font-brand: 'Days One', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --green: #4CD137;
+      --green-hover: #3DB82A;
+      --amber: #F2A93B;
+      --danger: #E04F40;
+      --blue: #3B82F6;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      background: #F5F4EF;
+      color: #1F1E1D;
+      font: 14px/1.45 var(--font-sans);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { margin: 0; padding: 0 0 96px; }
+    button, input, select { font-family: inherit; }
+
+    /* STICKY MOCKUP NAV */
+    .mockup-nav {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(245, 244, 239, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid #E2E0D8;
+      padding: 12px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .mockup-nav-title { font-weight: 600; font-size: 14px; color: #1F1E1D; display: flex; align-items: center; gap: 10px; }
+    .mockup-nav-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E4F5E0; color: #216616; }
+    .mockup-nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .mockup-nav-links a {
+      text-decoration: none; color: #4A4945; font-size: 12px; font-weight: 500;
+      padding: 6px 10px; border-radius: 8px; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .mockup-nav-links a:hover { background: #E8E6DE; color: #141413; }
+    .mockup-nav-links a.current { background: #E4F5E0; color: #216616; font-weight: 600; }
+    .mockup-nav-sep { width: 1px; height: 16px; background: #D8D6CE; margin: 0 4px; }
+
+    /* BOARDS & DEV NOTES */
+    .boards { max-width: 1504px; margin: 0 auto; padding: 36px 32px 0; display: flex; flex-direction: column; gap: 56px; }
+    .board { display: flex; flex-direction: column; gap: 12px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .board-title { margin: 0; font-size: 13px; font-weight: 600; color: #5C5B58; }
+    .board-note { font-size: 12px; color: #7D7C78; }
+
+    .dev-notes {
+      background: #ECEAE2; border: 1px solid #DFDDD3; border-radius: 12px;
+      padding: 12px 16px; font-size: 12px; color: #4A4945;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .dev-notes-title { font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6B6A65; }
+    .dev-notes ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+    .dev-notes code { font-family: var(--font-mono); font-size: 11px; background: rgba(255,255,255,0.65); padding: 1px 5px; border-radius: 4px; color: #2B2A27; }
+
+    /* SCENARIO BAR */
+    .scenario-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E2E0D8;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .scenario-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .scenario-label { font-size: 12px; font-weight: 600; color: #5C5B58; }
+    .seg-control { display: inline-flex; padding: 3px; border-radius: 9px; background: #F1F0EA; border: 1px solid #E4E2DA; gap: 2px; }
+    .seg-btn {
+      border: none; background: transparent; color: #55544F; font-size: 12px; font-weight: 500;
+      padding: 5px 11px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .seg-btn.active { background: #FFFFFF; color: #141413; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    /* APP FRAME & THEME TOKENS */
+    .frame {
+      width: 100%; max-width: 1440px; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06), 0 18px 42px rgba(0,0,0,0.08);
+      position: relative; font-family: var(--font-sans);
+    }
+    .app-shell {
+      --bg-chrome: #ECEEF3;
+      --bg-app: #FFFFFF;
+      --bg-surface: #FFFFFF;
+      --bg-surface-2: #F8F9FB;
+      --bg-hover: rgba(15, 23, 42, 0.055);
+      --bg-nav-active: #9CF279;
+      --text-nav-active: #0F290A;
+      --border: #E2E5EC;
+      --border-strong: #D1D5DB;
+      --text-1: #111827;
+      --text-2: #374151;
+      --text-3: #6B7280;
+      --text-4: #9CA3AF;
+      --badge-muted-bg: #F3F4F6;
+      --badge-muted-ink: #4B5563;
+      --badge-danger-bg: #FEF2F2;
+      --badge-danger-ink: #B91C1C;
+      --badge-amber-bg: #FFFBEB;
+      --badge-amber-ink: #B45309;
+      --badge-green-bg: #ECFDF3;
+      --badge-green-ink: #166534;
+      --badge-blue-bg: #EFF6FF;
+      --badge-blue-ink: #1D4ED8;
+      --chart-grid: #ECEFF4;
+      --shadow-pop: 0 10px 30px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+
+      display: flex; min-height: 840px; background: var(--bg-chrome); color: var(--text-1); position: relative;
+    }
+    .app-shell.theme-dark {
+      --bg-chrome: #050706;
+      --bg-app: #0E1210;
+      --bg-surface: #131815;
+      --bg-surface-2: #171D19;
+      --bg-hover: rgba(255, 255, 255, 0.065);
+      --bg-nav-active: rgba(76, 209, 55, 0.16);
+      --text-nav-active: #7FE06C;
+      --border: #232A25;
+      --border-strong: #323B35;
+      --text-1: #F2F5F1;
+      --text-2: #C3CBC4;
+      --text-3: #8F9990;
+      --text-4: #667067;
+      --badge-muted-bg: rgba(255, 255, 255, 0.07);
+      --badge-muted-ink: #C3CBC4;
+      --badge-danger-bg: rgba(224, 79, 64, 0.15);
+      --badge-danger-ink: #FCA5A5;
+      --badge-amber-bg: rgba(242, 169, 59, 0.15);
+      --badge-amber-ink: #FCD34D;
+      --badge-green-bg: rgba(76, 209, 55, 0.14);
+      --badge-green-ink: #7FE06C;
+      --badge-blue-bg: rgba(59, 130, 246, 0.15);
+      --badge-blue-ink: #93C5FD;
+      --chart-grid: #202822;
+      --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px #2F3631;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 248px; flex: none; background: var(--bg-chrome);
+      display: flex; flex-direction: column;
+      transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); user-select: none; position: relative; z-index: 10;
+    }
+    .app-shell.is-collapsed .sidebar { width: 68px; }
+    .sidebar-brand { height: 56px; padding: 0 14px 0 18px; display: flex; align-items: center; }
+    .app-shell.is-collapsed .sidebar-brand { padding: 0 10px; justify-content: center; }
+    .ok-logo { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+    .ok-logo-text { font-family: var(--font-brand); font-weight: 700; font-size: 16px; letter-spacing: 0.02em; line-height: 1; white-space: nowrap; }
+    .app-shell.is-collapsed .ok-logo-text { display: none; }
+
+    .sidebar-nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 18px; }
+    .nav-section { display: flex; flex-direction: column; gap: 3px; }
+    .nav-section-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-4); padding: 0 10px 6px; white-space: nowrap; }
+    .app-shell.is-collapsed .nav-section-label { height: 1px; padding: 0; margin: 4px 10px 8px; background: var(--border); color: transparent; }
+    .nav-item {
+      position: relative; display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 9px;
+      border: none; background: transparent; color: var(--text-2); font-size: 13.5px; font-weight: 500;
+      cursor: pointer; text-align: left; width: 100%; transition: background 0.14s ease, color 0.14s ease;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-1); }
+    .nav-item.active { background: var(--bg-nav-active); color: var(--text-nav-active); font-weight: 600; }
+    .nav-item svg { width: 18px; height: 18px; flex: none; stroke-width: 1.9; }
+    .nav-item-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-shell.is-collapsed .nav-item { justify-content: center; padding: 10px 0; }
+    .app-shell.is-collapsed .nav-item-text { display: none; }
+    .app-shell.is-collapsed .nav-item::after {
+      content: attr(data-tooltip); position: absolute; left: calc(100% + 10px); top: 50%;
+      transform: translateY(-50%) translateX(-4px); background: #18181B; color: #F4F4F5;
+      font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 7px; white-space: nowrap;
+      pointer-events: none; opacity: 0; transition: opacity 0.12s ease, transform 0.12s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.25); z-index: 40;
+    }
+    .app-shell.is-collapsed .nav-item:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+    .sidebar-footer { padding: 10px; }
+    .collapse-footer-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 11px; border-radius: 8px;
+      border: none; background: transparent; color: var(--text-3); font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .collapse-footer-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+    .app-shell.is-collapsed .collapse-footer-btn { justify-content: center; padding: 8px 0; }
+    .app-shell.is-collapsed .collapse-footer-text { display: none; }
+
+    /* TOPBAR & WORKSPACE */
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-chrome); }
+    .topbar { height: 56px; background: var(--bg-chrome); padding: 0 28px 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .breadcrumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-3); }
+    .crumb-sep { color: var(--text-4); }
+    .crumb-current { color: var(--text-1); font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; position: relative; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 9px; border: 1px solid transparent; background: transparent;
+      color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+    .notif-badge {
+      position: absolute; top: 4px; right: 4px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px;
+      background: var(--danger); color: #FFF; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--bg-chrome);
+    }
+    .lang-btn {
+      height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid transparent; background: transparent;
+      color: var(--text-2); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .lang-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+    .user-trigger {
+      display: inline-flex; align-items: center; gap: 9px; padding: 4px 10px 4px 5px; border-radius: 999px;
+      border: 1px solid transparent; background: transparent; color: var(--text-1); cursor: pointer;
+    }
+    .user-trigger:hover { background: var(--bg-hover); border-color: var(--border); }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: #93C5FD; color: #0F294A; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .user-trigger-name { font-size: 13.5px; font-weight: 600; }
+
+    .workspace {
+      flex: 1; background: var(--bg-app); border-top: 1px solid var(--border); border-left: 1px solid var(--border);
+      border-top-left-radius: 18px; padding: 26px 32px 34px; display: flex; flex-direction: column; gap: 20px;
+    }
+
+    /* PAGE HEADER & CONTROLS */
+    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .page-title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-1); }
+    .page-subtitle { margin: 4px 0 0; font-size: 13px; color: var(--text-3); }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .app-seg { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--bg-surface-2); border: 1px solid var(--border); gap: 2px; }
+    .app-seg-btn {
+      border: none; background: transparent; color: var(--text-3); font-size: 12.5px; font-weight: 500;
+      padding: 5px 12px; border-radius: 7px; cursor: pointer; transition: all 0.14s ease;
+    }
+    .app-seg-btn.active { background: var(--bg-surface); color: var(--text-1); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .select-ctrl {
+      height: 35px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--text-1); font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 35px; padding: 0 14px;
+      border-radius: 9px; font-size: 13px; font-weight: 600; border: 1px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--text-2); cursor: pointer; transition: all 0.14s ease;
+    }
+    .btn:hover { background: var(--bg-hover); color: var(--text-1); }
+
+    /* KPI GRID */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .kpi-card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { font-size: 12.5px; font-weight: 500; color: var(--text-3); }
+    .kpi-val { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .kpi-sub { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 6px; }
+    .trend { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
+    .trend.good { background: var(--badge-green-bg); color: var(--badge-green-ink); }
+    .trend.warn { background: var(--badge-amber-bg); color: var(--badge-amber-ink); }
+    .trend.bad { background: var(--badge-danger-bg); color: var(--badge-danger-ink); }
+
+    /* PANELS */
+    .grid-2-wide { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; }
+    .grid-2-eq { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+    .panel {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .panel-title { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-1); }
+    .panel-sub { margin: 2px 0 0; font-size: 12px; color: var(--text-3); }
+    .legend { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--text-3); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 3px; }
+
+    /* CHART */
+    .chart-wrap { position: relative; width: 100%; height: 220px; }
+    .chart-svg { width: 100%; height: 100%; overflow: visible; }
+    .chart-bar { cursor: pointer; transition: opacity 0.14s ease; }
+    .chart-bar:hover { opacity: 0.82; }
+    .chart-tooltip {
+      position: absolute; pointer-events: none; background: #18181B; color: #F4F4F5;
+      padding: 7px 11px; border-radius: 8px; font-size: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+      opacity: 0; transition: opacity 0.12s ease; white-space: nowrap; z-index: 20;
+    }
+    .chart-tooltip.show { opacity: 1; }
+
+    /* DISTRICT LIST */
+    .dist-list { display: flex; flex-direction: column; gap: 11px; }
+    .dist-row {
+      padding: 9px 11px; border-radius: 9px; border: 1px solid transparent; background: var(--bg-surface-2);
+      cursor: pointer; transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .dist-row:hover { border-color: var(--border-strong); }
+    .dist-row.active { border-color: var(--green); background: var(--badge-green-bg); }
+    .dist-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .dist-name { font-weight: 600; color: var(--text-1); }
+    .dist-meta { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .bar-track { height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    /* FORECAST TABLE */
+    .forecast-list { display: flex; flex-direction: column; gap: 8px; }
+    .fc-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-surface-2);
+    }
+    .fc-addr { font-size: 13.5px; font-weight: 600; color: var(--text-1); }
+    .fc-dist { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+    .fc-nums { text-align: right; font-variant-numeric: tabular-nums; }
+    .fc-arrow { font-size: 13px; font-weight: 700; color: var(--text-1); }
+    .fc-range { font-size: 11.5px; color: var(--text-3); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .pill.danger { background: var(--badge-danger-bg); color: var(--badge-danger-ink); }
+    .pill.amber { background: var(--badge-amber-bg); color: var(--badge-amber-ink); }
+    .pill.green { background: var(--badge-green-bg); color: var(--badge-green-ink); }
+    .pill.muted { background: var(--badge-muted-bg); color: var(--badge-muted-ink); }
+
+    /* SANPIN COMPLIANCE CARD */
+    .sanpin-box {
+      display: flex; align-items: center; gap: 20px; padding: 14px 16px;
+      border-radius: 10px; background: var(--bg-surface-2); border: 1px solid var(--border);
+    }
+    .ring-wrap { position: relative; width: 88px; height: 88px; flex: none; }
+    .ring-label {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .ring-pct { font-size: 19px; font-weight: 700; color: var(--text-1); line-height: 1; }
+    .ring-sub { font-size: 10.5px; color: var(--text-3); margin-top: 2px; }
+    .sanpin-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .sanpin-rule { font-size: 13px; font-weight: 600; color: var(--text-1); }
+    .sanpin-desc { font-size: 12.5px; color: var(--text-3); line-height: 1.45; }
+    .stat-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-mini {
+      padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-surface-2);
+    }
+    .stat-mini-val { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-mini-lbl { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+
+    /* TOAST */
+    .toast {
+      position: absolute; right: 24px; bottom: 24px; background: #18181B; color: #F4F4F5;
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28); opacity: 0; transform: translateY(8px);
+      pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2-wide, .grid-2-eq { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="mockup-nav">
+    <div class="mockup-nav-title">
+      <span>OpenKoqis — Мокапы интерфейса</span>
+      <span class="mockup-nav-badge">Метрики (/metrics)</span>
+    </div>
+    <div class="mockup-nav-links">
+      <a href="./main-dashboard.html">Главная</a>
+      <a href="./metrics.html" class="current">Метрики</a>
+      <a href="./bins.html">Контейнеры</a>
+      <a href="./devices.html">Устройства</a>
+      <a href="./drivers.html">Водители</a>
+      <a href="./driver-mode.html">Режим водителя</a>
+      <a href="./user-management.html">Пользователи</a>
+      <a href="./settings.html">Настройки</a>
+      <span class="mockup-nav-sep"></span>
+      <a href="./auth-and-loading.html">Вход</a>
+      <a href="./offline-state.html">Офлайн</a>
+    </div>
+  </nav>
+
+  <main class="boards">
+    <section class="board" id="interactive">
+      <div class="board-head">
+        <h2 class="board-title">01 · Метрики (/metrics) — аналитика заполняемости, вывозов и прогноз на завтра</h2>
+        <span class="board-note">Переключайте период, кликайте по районам и столбцам графика, наводите на точки прогноза</span>
+      </div>
+
+      <div class="scenario-bar">
+        <div class="scenario-group">
+          <span class="scenario-label">Погодный режим:</span>
+          <div class="seg-control" id="season-switch">
+            <button type="button" class="seg-btn active" data-season="cool">Прохладно (+3°C · раз в 3 суток)</button>
+            <button type="button" class="seg-btn" data-season="warm">Тепло (+22°C · ежедневно)</button>
+          </div>
+        </div>
+        <div class="scenario-group">
+          <span class="scenario-label">Меню:</span>
+          <div class="seg-control" id="sidebar-switch">
+            <button type="button" class="seg-btn active" data-collapsed="false">Развёрнуто</button>
+            <button type="button" class="seg-btn" data-collapsed="true">Свёрнуто</button>
+          </div>
+          <span class="scenario-label" style="margin-left:8px;">Тема:</span>
+          <div class="seg-control" id="theme-switch">
+            <button type="button" class="seg-btn active" data-theme="light">Светлая</button>
+            <button type="button" class="seg-btn" data-theme="dark">Тёмная</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="app-shell" id="live-app">
+          <aside class="sidebar">
+            <div class="sidebar-brand">
+              <div class="ok-logo">
+                <svg viewBox="0 0 56 36" width="34" height="22" aria-hidden="true" style="flex:none">
+                  <rect x="0" y="3" width="35" height="23" rx="4" fill="#4CD137" />
+                  <path d="M37 10 H46.5 L55 18.5 V26 H37 Z" fill="#4CD137" />
+                  <circle cx="10" cy="29.5" r="5.5" fill="#4CD137" />
+                  <circle cx="45" cy="29.5" r="5.5" fill="#4CD137" />
+                </svg>
+                <span class="ok-logo-text"><span style="color:var(--text-1)">open</span><span style="color:#4CD137">koqis</span></span>
+              </div>
+            </div>
+
+            <nav class="sidebar-nav">
+              <div class="nav-section">
+                <div class="nav-section-label">Обзор</div>
+                <button type="button" class="nav-item" data-tooltip="Главная" onclick="window.location.href='./main-dashboard.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  <span class="nav-item-text">Главная</span>
+                </button>
+                <button type="button" class="nav-item active" data-tooltip="Метрики">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                  <span class="nav-item-text">Метрики</span>
+                </button>
+              </div>
+              <div class="nav-section">
+                <div class="nav-section-label">Операции</div>
+                <button type="button" class="nav-item" data-tooltip="Контейнеры" onclick="window.location.href='./bins.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  <span class="nav-item-text">Контейнеры</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Устройства" onclick="window.location.href='./devices.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+                  <span class="nav-item-text">Устройства</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Водители" onclick="window.location.href='./drivers.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                  <span class="nav-item-text">Водители</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Режим водителя" onclick="window.location.href='./driver-mode.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                  <span class="nav-item-text">Режим водителя</span>
+                </button>
+              </div>
+              <div class="nav-section">
+                <div class="nav-section-label">Управление</div>
+                <button type="button" class="nav-item" data-tooltip="Пользователи" onclick="window.location.href='./user-management.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span class="nav-item-text">Пользователи</span>
+                </button>
+                <button type="button" class="nav-item" data-tooltip="Настройки" onclick="window.location.href='./settings.html'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>
+                  <span class="nav-item-text">Настройки</span>
+                </button>
+              </div>
+            </nav>
+
+            <div class="sidebar-footer">
+              <button type="button" class="collapse-footer-btn" id="btn-collapse-footer">
+                <svg id="collapse-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transition:transform 0.2s ease">
+                  <path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/>
+                </svg>
+                <span class="collapse-footer-text">Свернуть меню</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="main-col">
+            <header class="topbar">
+              <div class="breadcrumbs">
+                <span>OpenKoqis</span>
+                <span class="crumb-sep">/</span>
+                <span class="crumb-current">Метрики</span>
+              </div>
+              <div class="topbar-right">
+                <button type="button" class="icon-btn" title="Уведомления" onclick="showToast('3 активных оповещения на Главной')">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                  <span class="notif-badge">3</span>
+                </button>
+                <button type="button" class="lang-btn" title="Язык">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                  <span>RU</span>
+                </button>
+                <button type="button" class="icon-btn" id="topbar-theme-btn" title="Переключить тему">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+                <button type="button" class="user-trigger">
+                  <span class="avatar">БК</span>
+                  <span class="user-trigger-name">Бексултан Куандыков</span>
+                </button>
+              </div>
+            </header>
+
+            <div class="workspace" id="workspace-root"></div>
+          </div>
+
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+
+      <div class="dev-notes">
+        <div class="dev-notes-title">Справка для разработки (контракты и границы UX)</div>
+        <ul>
+          <li><strong>Источники данных:</strong> <code>GET /api/v1/dashboard/summary</code> (текущая сводка и санитарное правило), <code>GET /api/v1/forecasts</code> (прогноз заполненности на завтра и флаг <code>recommendedForTomorrowRoute</code>), <code>GET /api/v1/pickups</code> (история вывозов), <code>GET /api/v1/bins</code> (агрегация по районам).</li>
+          <li><strong>Тонкий клиент:</strong> прогнозирование заполненности, расчёт интервалов и правила СанПиН вычисляются исключительно на стороне <code>OpenKoqis.Api</code> — клиент только отображает готовые DTO.</li>
+          <li><strong>Чистый язык интерфейса:</strong> вместо метрик модели (MAE/R²) и технических терминов пользователю показываются понятные ориентиры: «Прогноз на завтра», «Возможный разброс», «Включить в маршрут».</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PERIOD_DATA = {
+      today: {
+        label: 'Сегодня',
+        avgFill: 64, avgDelta: '-3% ко вчера', avgGood: true,
+        pickups: 34, pickupsPct: '97% в срок',
+        reaction: '38 мин', reactionDelta: '-6 мин',
+        forecastHot: 6,
+        series: [
+          { lbl: '06:00', fill: 58, pickups: 4 },
+          { lbl: '09:00', fill: 71, pickups: 9 },
+          { lbl: '12:00', fill: 66, pickups: 7 },
+          { lbl: '15:00', fill: 69, pickups: 6 },
+          { lbl: '18:00', fill: 64, pickups: 5 },
+          { lbl: '21:00', fill: 55, pickups: 3 }
+        ]
+      },
+      week: {
+        label: '7 дней',
+        avgFill: 67, avgDelta: '-4% к прошлой неделе', avgGood: true,
+        pickups: 218, pickupsPct: '95% в срок',
+        reaction: '42 мин', reactionDelta: '-5 мин',
+        forecastHot: 6,
+        series: [
+          { lbl: 'Пн', fill: 62, pickups: 29 },
+          { lbl: 'Вт', fill: 68, pickups: 32 },
+          { lbl: 'Ср', fill: 73, pickups: 36 },
+          { lbl: 'Чт', fill: 65, pickups: 31 },
+          { lbl: 'Пт', fill: 76, pickups: 38 },
+          { lbl: 'Сб', fill: 69, pickups: 28 },
+          { lbl: 'Вс', fill: 58, pickups: 24 }
+        ]
+      },
+      month: {
+        label: '30 дней',
+        avgFill: 69, avgDelta: '+2% к прошлому месяцу', avgGood: false,
+        pickups: 912, pickupsPct: '94% в срок',
+        reaction: '46 мин', reactionDelta: '-3 мин',
+        forecastHot: 6,
+        series: [
+          { lbl: 'Нед 1', fill: 66, pickups: 214 },
+          { lbl: 'Нед 2', fill: 71, pickups: 232 },
+          { lbl: 'Нед 3', fill: 74, pickups: 248 },
+          { lbl: 'Нед 4', fill: 65, pickups: 218 }
+        ]
+      }
+    };
+
+    const DISTRICTS = [
+      { id: 'Медеуский', name: 'Медеуский район', fill: 78, pickups: 64, overdue: 2 },
+      { id: 'Алмалинский', name: 'Алмалинский район', fill: 72, pickups: 58, overdue: 1 },
+      { id: 'Бостандыкский', name: 'Бостандыкский район', fill: 61, pickups: 52, overdue: 0 },
+      { id: 'Ауэзовский', name: 'Ауэзовский район', fill: 54, pickups: 44, overdue: 0 }
+    ];
+
+    const FORECASTS = [
+      { id: 'f1', address: 'пр. Достык, 89', district: 'Медеуский', now: 82, tomorrow: 96, upper: 99, recommended: true },
+      { id: 'f2', address: 'ул. Гоголя, 114', district: 'Алмалинский', now: 76, tomorrow: 92, upper: 97, recommended: true },
+      { id: 'f3', address: 'пр. Аль-Фараби, 77', district: 'Бостандыкский', now: 71, tomorrow: 89, upper: 94, recommended: true },
+      { id: 'f4', address: 'ул. Сатпаева, 42', district: 'Бостандыкский', now: 68, tomorrow: 86, upper: 91, recommended: true },
+      { id: 'f5', address: 'мкр. Самал-2, д. 58', district: 'Медеуский', now: 63, tomorrow: 79, upper: 84, recommended: false },
+      { id: 'f6', address: 'ул. Толе би, 189', district: 'Ауэзовский', now: 58, tomorrow: 74, upper: 80, recommended: false }
+    ];
+
+    const state = {
+      period: 'week',
+      district: 'all',
+      season: 'cool',
+      addedToTomorrow: new Set()
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function fillColor(pct) {
+      if (pct >= 80) return 'var(--danger)';
+      if (pct >= 65) return 'var(--amber)';
+      return 'var(--green)';
+    }
+
+    function render() {
+      const root = document.getElementById('workspace-root');
+      const d = PERIOD_DATA[state.period];
+      const distMult = state.district === 'all' ? 1 : 0.28;
+      const distObj = DISTRICTS.find(x => x.id === state.district);
+      const avgFill = distObj ? distObj.fill : d.avgFill;
+      const pickupsVal = Math.max(4, Math.round(d.pickups * distMult));
+      const filteredForecasts = state.district === 'all'
+        ? FORECASTS
+        : FORECASTS.filter(f => f.district === state.district);
+      const hotCount = filteredForecasts.filter(f => f.recommended).length;
+
+      const compliancePct = state.season === 'cool' ? 96 : 91;
+      const tempText = state.season === 'cool' ? '+3°C' : '+22°C';
+      const ruleTitle = state.season === 'cool'
+        ? 'Вывоз не реже 1 раза в 3 суток'
+        : 'Ежедневный вывоз (тёплый период)';
+      const ruleDesc = state.season === 'cool'
+        ? 'При температуре воздуха +5°C и ниже допустим интервал до 72 часов между вывозами.'
+        : 'При температуре выше +5°C контейнеры должны вывозиться не реже одного раза в сутки.';
+      const circ = 2 * Math.PI * 36;
+      const dashOffset = circ * (1 - compliancePct / 100);
+
+      // Build SVG chart
+      const maxP = Math.max(...d.series.map(s => s.pickups)) * 1.15;
+      const svgW = 620, svgH = 200, padL = 34, padR = 16, padT = 14, padB = 28;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+      const step = plotW / d.series.length;
+
+      let gridHtml = '';
+      [0, 25, 50, 75, 100].forEach(v => {
+        const y = padT + plotH - (v / 100) * plotH;
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="var(--text-4)">${v}%</text>`;
+      });
+
+      let barsHtml = '';
+      let linePts = [];
+      d.series.forEach((s, i) => {
+        const cx = padL + step * i + step / 2;
+        const barW = Math.min(36, step * 0.44);
+        const fillPct = Math.min(98, Math.max(20, distObj ? Math.round(s.fill * (distObj.fill / d.avgFill)) : s.fill));
+        const bH = (fillPct / 100) * plotH;
+        const bY = padT + plotH - bH;
+        const pY = padT + plotH - (s.pickups / maxP) * plotH;
+        linePts.push(`${cx},${pY}`);
+
+        barsHtml += `
+          <g class="chart-bar" data-lbl="${s.lbl}" data-fill="${fillPct}" data-pickups="${Math.max(1, Math.round(s.pickups * distMult))}">
+            <rect x="${cx - barW / 2}" y="${bY}" width="${barW}" height="${bH}" rx="6" fill="var(--green)" opacity="0.85"/>
+            <text x="${cx}" y="${svgH - 8}" text-anchor="middle" font-size="11.5" fill="var(--text-3)">${s.lbl}</text>
+          </g>
+        `;
+      });
+
+      const lineHtml = `
+        <polyline fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${linePts.join(' ')}"/>
+        ${linePts.map(pt => {
+          const [x, y] = pt.split(',');
+          return `<circle cx="${x}" cy="${y}" r="4" fill="var(--bg-surface)" stroke="var(--blue)" stroke-width="2.2"/>`;
+        }).join('')}
+      `;
+
+      root.innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Метрики</h1>
+            <p class="page-subtitle">Динамика заполняемости, эффективность вывоза и прогноз загрузки на завтра</p>
+          </div>
+          <div class="header-actions">
+            <div class="app-seg" id="period-seg">
+              <button type="button" class="app-seg-btn ${state.period === 'today' ? 'active' : ''}" data-period="today">Сегодня</button>
+              <button type="button" class="app-seg-btn ${state.period === 'week' ? 'active' : ''}" data-period="week">7 дней</button>
+              <button type="button" class="app-seg-btn ${state.period === 'month' ? 'active' : ''}" data-period="month">30 дней</button>
+            </div>
+            <select class="select-ctrl" id="district-select">
+              <option value="all" ${state.district === 'all' ? 'selected' : ''}>Все районы</option>
+              ${DISTRICTS.map(x => `<option value="${x.id}" ${state.district === x.id ? 'selected' : ''}>${x.name}</option>`).join('')}
+            </select>
+            <button type="button" class="btn" onclick="showToast('Отчёт сформирован и готов к скачиванию (CSV)')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Экспорт
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Средняя заполненность</span>
+              <span class="trend ${d.avgGood ? 'good' : 'warn'}">${d.avgDelta}</span>
+            </div>
+            <div class="kpi-val">${avgFill}%</div>
+            <div class="kpi-sub">${distObj ? distObj.name : 'По всем активным контейнерам'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Выполнено вывозов</span>
+              <span class="trend good">${d.pickupsPct}</span>
+            </div>
+            <div class="kpi-val">${pickupsVal}</div>
+            <div class="kpi-sub">За период: ${d.label.toLowerCase()}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Среднее время реакции</span>
+              <span class="trend good">${d.reactionDelta}</span>
+            </div>
+            <div class="kpi-val">${d.reaction}</div>
+            <div class="kpi-sub">От сигнала переполнения до вывоза</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Прогноз переполнений</span>
+              <span class="trend ${hotCount > 0 ? 'warn' : 'good'}">На завтра</span>
+            </div>
+            <div class="kpi-val">${hotCount}</div>
+            <div class="kpi-sub">Точек с риском выше 85%</div>
+          </div>
+        </div>
+
+        <div class="grid-2-wide">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Заполняемость и количество вывозов</h2>
+                <p class="panel-sub">Наведите на столбец для подробных цифр за период «${d.label}»</p>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="legend-dot" style="background:var(--green)"></span>Заполненность</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>Вывозы</span>
+              </div>
+            </div>
+            <div class="chart-wrap" id="chart-wrap">
+              <svg class="chart-svg" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none">
+                ${gridHtml}
+                ${barsHtml}
+                ${lineHtml}
+              </svg>
+              <div class="chart-tooltip" id="chart-tooltip"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Нагрузка по районам</h2>
+                <p class="panel-sub">Нажмите на район, чтобы отфильтровать метрики</p>
+              </div>
+              ${state.district !== 'all' ? `<button type="button" class="btn" style="height:28px;font-size:12px;padding:0 10px" id="reset-dist">Сбросить</button>` : ''}
+            </div>
+            <div class="dist-list">
+              ${DISTRICTS.map(x => `
+                <div class="dist-row ${state.district === x.id ? 'active' : ''}" data-dist="${x.id}">
+                  <div class="dist-top">
+                    <span class="dist-name">${x.name}</span>
+                    <span class="dist-meta"><strong>${x.fill}%</strong> · ${x.pickups} вывозов${x.overdue ? ` · <span style="color:var(--danger)">${x.overdue} просроч.</span>` : ''}</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width:${x.fill}%;background:${fillColor(x.fill)}"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-eq">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Прогноз заполнения на завтра</h2>
+                <p class="panel-sub">Точки, которым может потребоваться плановый вывоз</p>
+              </div>
+              <span class="pill muted">Порог маршрута: 85%</span>
+            </div>
+            <div class="forecast-list">
+              ${filteredForecasts.map(f => {
+                const added = state.addedToTomorrow.has(f.id);
+                return `
+                  <div class="fc-row">
+                    <div>
+                      <div class="fc-addr">${f.address}</div>
+                      <div class="fc-dist">${f.district} район</div>
+                    </div>
+                    <div class="fc-nums">
+                      <div class="fc-arrow">${f.now}% → <span style="color:${fillColor(f.tomorrow)}">${f.tomorrow}%</span></div>
+                      <div class="fc-range">верхняя граница до ${f.upper}%</div>
+                    </div>
+                    <div>
+                      ${f.recommended
+                        ? `<button type="button" class="btn" style="height:30px;font-size:12px;padding:0 10px;${added ? 'border-color:var(--green);color:var(--badge-green-ink);background:var(--badge-green-bg)' : ''}" data-add-fc="${f.id}">
+                            ${added ? '✓ В плане' : '+ В план'}
+                           </button>`
+                        : `<span class="pill green">В норме</span>`
+                      }
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Санитарный режим вывоза</h2>
+                <p class="panel-sub">Контроль соблюдения интервалов по погоде в Алматы</p>
+              </div>
+              <span class="pill ${state.season === 'cool' ? 'muted' : 'amber'}">На улице ${tempText}</span>
+            </div>
+
+            <div class="sanpin-box">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 88 88" width="88" height="88">
+                  <circle cx="44" cy="44" r="36" fill="none" stroke="var(--border)" stroke-width="8"/>
+                  <circle cx="44" cy="44" r="36" fill="none" stroke="var(--green)" stroke-width="8"
+                    stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}"
+                    transform="rotate(-90 44 44)"/>
+                </svg>
+                <div class="ring-label">
+                  <span class="ring-pct">${compliancePct}%</span>
+                  <span class="ring-sub">в норме</span>
+                </div>
+              </div>
+              <div class="sanpin-info">
+                <div class="sanpin-rule">${ruleTitle}</div>
+                <div class="sanpin-desc">${ruleDesc}</div>
+              </div>
+            </div>
+
+            <div class="stat-mini-grid">
+              <div class="stat-mini">
+                <div class="stat-mini-val" style="color:var(--green)">${Math.round(pickupsVal * compliancePct / 100)}</div>
+                <div class="stat-mini-lbl">Вывезено вовремя</div>
+              </div>
+              <div class="stat-mini">
+                <div class="stat-mini-val" style="color:var(--amber)">${Math.max(1, pickupsVal - Math.round(pickupsVal * compliancePct / 100))}</div>
+                <div class="stat-mini-lbl">С задержкой</div>
+              </div>
+              <div class="stat-mini">
+                <div class="stat-mini-val">1.8 ч</div>
+                <div class="stat-mini-lbl">Ср. простой переполн.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Bind dynamic events
+      root.querySelectorAll('#period-seg .app-seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.period = btn.dataset.period; render(); });
+      });
+      root.querySelector('#district-select').addEventListener('change', e => {
+        state.district = e.target.value; render();
+      });
+      const resetBtn = root.querySelector('#reset-dist');
+      if (resetBtn) resetBtn.addEventListener('click', () => { state.district = 'all'; render(); });
+
+      root.querySelectorAll('.dist-row').forEach(row => {
+        row.addEventListener('click', () => {
+          state.district = state.district === row.dataset.dist ? 'all' : row.dataset.dist;
+          render();
+        });
+      });
+
+      root.querySelectorAll('[data-add-fc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.addFc;
+          if (state.addedToTomorrow.has(id)) {
+            state.addedToTomorrow.delete(id);
+            showToast('Точка убрана из предварительного плана');
+          } else {
+            state.addedToTomorrow.add(id);
+            showToast('Точка добавлена в план маршрута на завтра');
+          }
+          render();
+        });
+      });
+
+      // Chart tooltips
+      const wrap = root.querySelector('#chart-wrap');
+      const tip = root.querySelector('#chart-tooltip');
+      root.querySelectorAll('.chart-bar').forEach(g => {
+        g.addEventListener('mouseenter', e => {
+          tip.innerHTML = `<strong>${g.dataset.lbl}</strong> · Заполненность: ${g.dataset.fill}% · Вывозов: ${g.dataset.pickups}`;
+          tip.classList.add('show');
+        });
+        g.addEventListener('mousemove', e => {
+          const rect = wrap.getBoundingClientRect();
+          tip.style.left = Math.min(rect.width - 230, Math.max(8, e.clientX - rect.left + 12)) + 'px';
+          tip.style.top = Math.max(8, e.clientY - rect.top - 36) + 'px';
+        });
+        g.addEventListener('mouseleave', () => tip.classList.remove('show'));
+      });
+    }
+
+    // Scenario controls
+    document.querySelectorAll('#season-switch .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#season-switch .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.season = btn.dataset.season;
+        render();
+      });
+    });
+
+    const appEl = document.getElementById('live-app');
+    function setCollapsed(val) {
+      appEl.classList.toggle('is-collapsed', val);
+      document.getElementById('collapse-icon').style.transform = val ? 'rotate(180deg)' : '';
+      document.querySelectorAll('#sidebar-switch .seg-btn').forEach(b => b.classList.toggle('active', (b.dataset.collapsed === 'true') === val));
+    }
+    document.querySelectorAll('#sidebar-switch .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => setCollapsed(btn.dataset.collapsed === 'true'));
+    });
+    document.getElementById('btn-collapse-footer').addEventListener('click', () => setCollapsed(!appEl.classList.contains('is-collapsed')));
+
+    function setTheme(theme) {
+      appEl.classList.toggle('theme-dark', theme === 'dark');
+      document.querySelectorAll('#theme-switch .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+    }
+    document.querySelectorAll('#theme-switch .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+    });
+    document.getElementById('topbar-theme-btn').addEventListener('click', () => setTheme(appEl.classList.contains('theme-dark') ? 'light' : 'dark'));
+
+    render();
+  </script>
+</body>
+</html>

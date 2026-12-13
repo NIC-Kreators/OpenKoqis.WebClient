@@ -1052,10 +1052,16 @@
     </div>
     <div class="mockup-nav-links">
       <a href="#interactive">1. Интерактивный прототип</a>
-      <a href="#dark-inspector">2. Тёмная тема · Инспектор контейнера</a>
+      <a href="#dark-inspector">2. Тёмная тема · Инспектор</a>
       <span class="mockup-nav-sep"></span>
-      <a href="./user-management.html">Пользователи →</a>
-      <a href="./auth-and-loading.html">Вход →</a>
+      <a href="./metrics.html">Метрики</a>
+      <a href="./bins.html">Контейнеры</a>
+      <a href="./devices.html">Устройства</a>
+      <a href="./drivers.html">Водители</a>
+      <a href="./driver-mode.html">Режим водителя</a>
+      <a href="./user-management.html">Пользователи</a>
+      <a href="./settings.html">Настройки</a>
+      <a href="./auth-and-loading.html">Вход</a>
     </div>
   </nav>
 
@@ -1126,7 +1132,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                   <span class="nav-item-text">Главная</span>
                 </button>
-                <button type="button" class="nav-item" data-tooltip="Метрики" data-soon="Метрики">
+                <button type="button" class="nav-item" data-tooltip="Метрики" onclick="window.location.href='./metrics.html'">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
                   <span class="nav-item-text">Метрики</span>
                 </button>
@@ -1134,19 +1140,19 @@
 
               <div class="nav-section">
                 <div class="nav-section-label">Операции</div>
-                <button type="button" class="nav-item" data-tooltip="Контейнеры" data-soon="Контейнеры">
+                <button type="button" class="nav-item" data-tooltip="Контейнеры" onclick="window.location.href='./bins.html'">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                   <span class="nav-item-text">Контейнеры</span>
                 </button>
-                <button type="button" class="nav-item" data-tooltip="Устройства" data-soon="Устройства">
+                <button type="button" class="nav-item" data-tooltip="Устройства" onclick="window.location.href='./devices.html'">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
                   <span class="nav-item-text">Устройства</span>
                 </button>
-                <button type="button" class="nav-item" data-tooltip="Водители" data-soon="Водители">
+                <button type="button" class="nav-item" data-tooltip="Водители" onclick="window.location.href='./drivers.html'">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
                   <span class="nav-item-text">Водители</span>
                 </button>
-                <button type="button" class="nav-item" data-tooltip="Режим водителя" data-soon="Режим водителя (здесь будет выгрузка)">
+                <button type="button" class="nav-item" data-tooltip="Режим водителя" onclick="window.location.href='./driver-mode.html'">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
                   <span class="nav-item-text">Режим водителя</span>
                 </button>
@@ -1158,7 +1164,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                   <span class="nav-item-text">Пользователи</span>
                 </button>
-                <button type="button" class="nav-item" data-tooltip="Настройки" data-soon="Настройки">
+                <button type="button" class="nav-item" data-tooltip="Настройки" onclick="window.location.href='./settings.html'">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>
                   <span class="nav-item-text">Настройки</span>
                 </button>

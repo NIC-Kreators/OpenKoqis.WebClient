@@ -2009,8 +2009,14 @@
       <a href="#collapsed">2. Свёрнутое меню · Dark</a>
       <a href="#create-flows">3. Режимы добавления</a>
       <span class="mockup-nav-sep"></span>
-      <a href="./main-dashboard.html">Главная →</a>
-      <a href="./auth-and-loading.html">← Мокап входа</a>
+      <a href="./main-dashboard.html">Главная</a>
+      <a href="./metrics.html">Метрики</a>
+      <a href="./bins.html">Контейнеры</a>
+      <a href="./devices.html">Устройства</a>
+      <a href="./drivers.html">Водители</a>
+      <a href="./driver-mode.html">Режим водителя</a>
+      <a href="./settings.html">Настройки</a>
+      <a href="./auth-and-loading.html">Вход</a>
     </div>
   </nav>
 
@@ -4688,9 +4694,24 @@
       syncShell();
     };
 
+    const NAV_MOCKUP_FILES = {
+      main: './main-dashboard.html',
+      dashboards: './metrics.html',
+      bins: './bins.html',
+      devices: './devices.html',
+      drivers: './drivers.html',
+      'driver-view': './driver-mode.html',
+      settings: './settings.html'
+    };
+
     document.querySelectorAll('#sidebar-nav .nav-item').forEach(btn => {
       btn.onclick = () => {
-        state.activeNav = btn.dataset.nav;
+        const nav = btn.dataset.nav;
+        if (NAV_MOCKUP_FILES[nav]) {
+          window.location.href = NAV_MOCKUP_FILES[nav];
+          return;
+        }
+        state.activeNav = nav;
         state.openRowMenuId = null;
         renderWorkspace();
       };
