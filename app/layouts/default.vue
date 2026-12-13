@@ -278,7 +278,7 @@ const navSections = computed<Array<{ label: string; items: NavItem[] }>>(() => [
   {
     label: t('nav.sections.management'),
     items: [
-      { id: 'users', label: t('nav.items.users'), icon: Users },
+      { id: 'users', label: t('nav.items.users'), to: '/users', icon: Users },
       { id: 'settings', label: t('nav.items.settings'), icon: Settings }
     ]
   },
@@ -315,6 +315,13 @@ const breadcrumbs = computed<string[]>(() => {
   if (route.path === '/dev/legacy') {
     const tab = typeof route.query.tab === 'string' ? route.query.tab : 'map'
     return ['DEVELOPMENT', legacyTabTitles[tab] || 'Карта (legacy)']
+  }
+  if (route.path === '/users') {
+    const leaf =
+      route.query.tab === 'roles'
+        ? t('usersManagement.tabs.roles')
+        : t('usersManagement.tabs.users')
+    return [t('nav.sections.management'), leaf]
   }
   if (route.path === '/account') {
     return [t('account.breadcrumbRoot')]

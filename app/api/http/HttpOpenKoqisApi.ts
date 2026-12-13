@@ -8,8 +8,11 @@ import type {
   BinStatus,
   BinTelemetryDto,
   ConfirmPickupRequest,
+  CreateRoleRequest,
   CreateRootAdminRequest,
   CreateRootAdminResponse,
+  CreateUserRequest,
+  CreateUserResponse,
   CurrentUserResponse,
   DashboardSummaryDto,
   EmailCodeChallengeResponse,
@@ -19,18 +22,24 @@ import type {
   ForecastOverviewDto,
   GetAlertsParams,
   GetBinsParams,
+  GetIdentitiesParams,
   GetRolesParams,
   GetUsersParams,
+  IdentityResponse,
   OidcIdTokenSignInRequest,
   PageResponse,
   PasskeyChallengeResponse,
   PickupDto,
   ProblemDetails,
+  ResourceResponse,
+  RoleResponse,
   RoleSummaryResponse,
   RootSetupStatusResponse,
   SetPasswordRequest,
   SignInRequest,
   StartEmailCodeSignInRequest,
+  UpdateRoleRequest,
+  UpdateUserAccessRequest,
   UpdateUserProfileRequest,
   UserCredentialsResponse,
   UserResponse,
@@ -477,12 +486,35 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
           : undefined
       }),
 
-    getUserById: (id: string) => this.request<UserResponse>(`/api/v1/users/${id}`),
+    getUserById: (id: string) =>
+      this.request<UserResponse>(`/api/v1/users/${encodeURIComponent(id)}`),
+
+    createUser: (req: CreateUserRequest) =>
+      this.request<CreateUserResponse>('/api/v1/users', {
+        method: 'POST',
+        body: req
+      }),
 
     updateUserProfile: (id: string, req: UpdateUserProfileRequest) =>
       this.request<UserResponse>(`/api/v1/users/${encodeURIComponent(id)}/profile`, {
         method: 'PUT',
         body: req
+      }),
+
+    updateUserAccess: (id: string, req: UpdateUserAccessRequest) =>
+      this.request<UserResponse>(`/api/v1/users/${encodeURIComponent(id)}/access`, {
+        method: 'PUT',
+        body: req
+      }),
+
+    deleteUser: (id: string) =>
+      this.request<void>(`/api/v1/users/${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      }),
+
+    restoreUser: (id: string) =>
+      this.request<UserResponse>(`/api/v1/users/${encodeURIComponent(id)}/restore`, {
+        method: 'POST'
       })
   }
 
@@ -498,7 +530,37 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
           : undefined
       }),
 
-    getRoleById: (id: string) => this.request<RoleSummaryResponse>(`/api/v1/roles/${id}`)
+    getRoleById: (id: string) =>
+      this.request<RoleSummaryResponse>(`/api/v1/roles/${encodeURIComponent(id)}`),
+
+    createRole: (req: CreateRoleRequest) =>
+      this.request<RoleResponse>('/api/v1/roles', {
+        method: 'POST',
+        body: req
+      }),
+
+    updateRole: (id: string, req: UpdateRoleRequest) =>
+      this.request<RoleResponse>(`/api/v1/roles/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        body: req
+      }),
+
+    deleteRole: (id: string, options?: { force?: boolean }) =>
+      this.request<void>(`/api/v1/roles/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        query: options?.force ? { force: true } : undefined
+      })
+  }
+
+  resources = {
+    getResources: () => this.request<ResourceResponse[]>('/api/v1/resources')
+  }
+
+  identities = {
+    getIdentities: (params?: GetIdentitiesParams) =>
+      this.request<IdentityResponse[]>('/api/v1/identities', {
+        query: params?.term ? { term: params.term } : undefined
+      })
   }
 
   // Proposed v1 endpoints below (see docs/API_REQUIREMENTS.md)

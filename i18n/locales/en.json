@@ -482,5 +482,222 @@
         "resolve": "Resolve"
       }
     }
+  },
+  "usersManagement": {
+    "title": "Users",
+    "subtitle": "Manage team members, invitations, and access permissions",
+    "rolesTitle": "Roles & permissions",
+    "rolesSubtitle": "Configure access levels for different staff categories",
+    "tabs": {
+      "users": "Users",
+      "roles": "Roles & permissions"
+    },
+    "actions": {
+      "addUser": "Add user",
+      "createRole": "Create role",
+      "editProfile": "Edit profile",
+      "editAccess": "Role & access",
+      "deleteUser": "Delete user",
+      "restoreUser": "Restore",
+      "editRole": "Edit role & permissions",
+      "deleteRole": "Delete role",
+      "save": "Save",
+      "saving": "Saving…",
+      "creating": "Creating…",
+      "deleting": "Deleting…",
+      "restoring": "Restoring…",
+      "more": "More",
+      "done": "Done",
+      "copyLink": "Copy",
+      "copyCode": "Copy code",
+      "refresh": "Refresh"
+    },
+    "filters": {
+      "searchUsers": "Search by name, login, or email…",
+      "searchRoles": "Search role by name…",
+      "allRoles": "All roles",
+      "rootAdmin": "Root Admin",
+      "noRole": "No role",
+      "active": "Active",
+      "deleted": "Deleted",
+      "viewTable": "List",
+      "viewCards": "Cards",
+      "viewSplit": "Details"
+    },
+    "table": {
+      "user": "User",
+      "login": "Login",
+      "role": "Role",
+      "contacts": "Contacts",
+      "deletion": "Deletion",
+      "status": "Status",
+      "roleName": "Role",
+      "usersCount": "Users",
+      "updatedAt": "Updated",
+      "noContacts": "No contacts",
+      "emailEmpty": "Email not set",
+      "phoneEmpty": "Phone not set",
+      "rootBadge": "Root Admin",
+      "fullAccess": "Full access",
+      "extraPermissions": "+{count} extra",
+      "activeStatus": "Active",
+      "deletedStatus": "Deleted {date}",
+      "purgeHint": "Can be restored from deleted users",
+      "resourcesAndPerms": "{resources} sections · {perms} permissions",
+      "noPermissions": "No permissions assigned",
+      "showing": "Showing {shown} · page {page} of {totalPages}",
+      "clickToEdit": "Click a row to edit",
+      "clickRoleToEdit": "Click a row to configure permissions"
+    },
+    "empty": {
+      "noUsers": "No users found",
+      "noUsersHint": "Try adjusting your search query or filters.",
+      "noDeletedUsers": "No deleted users",
+      "noRoles": "No roles found",
+      "noRolesHint": "Create your first role to manage access cleanly.",
+      "noPermissionTitle": "Insufficient permissions",
+      "noPermissionDesc": "Your account does not have access to user and role management."
+    },
+    "addUser": {
+      "title": "Add user",
+      "subtitleInvite": "Enter staff details — the system will generate a one-time invite link for sign-in setup.",
+      "subtitleDirectory": "Select an existing corporate account and assign a role.",
+      "directoryLabel": "Account",
+      "directorySearch": "Search by login…",
+      "directoryEmpty": "No matching accounts found",
+      "statusFree": "Available",
+      "statusLinked": "Already linked",
+      "statusDisabled": "Disabled",
+      "login": "Login",
+      "fullName": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "role": "Role",
+      "noRoleOption": "No role",
+      "inviteHint": "Admins never set passwords: after creation you will receive a one-time invite link so the user can set up a Passkey or password.",
+      "directoryHint": "Sign-in is handled by your corporate directory — no separate password is needed.",
+      "submitInvite": "Create invite",
+      "submitDirectory": "Add user",
+      "inviteCreatedTitle": "Invite created",
+      "inviteCreatedSub": "Share this link with {name} to complete initial sign-in setup.",
+      "inviteLinkLabel": "Invite link",
+      "inviteCodeLabel": "One-time code",
+      "inviteExpires": "Valid until {date}",
+      "inviteNote": "Using this link, the user can set up a Passkey immediately without sharing passwords.",
+      "validation": {
+        "loginRequired": "Login is required.",
+        "loginInvalid": "Login may contain Latin letters, digits, dots, hyphens, and underscores.",
+        "fullNameRequired": "Full name is required.",
+        "emailInvalid": "Enter a valid email address.",
+        "phoneInvalid": "Enter a valid phone number.",
+        "directoryRequired": "Select an available account."
+      },
+      "toasts": {
+        "created": "User {name} added",
+        "linkCopied": "Invite link copied",
+        "codeCopied": "One-time code copied"
+      },
+      "error": "Could not create user."
+    },
+    "drawer": {
+      "profileTab": "Profile",
+      "accessTab": "Role & access",
+      "loginImmutable": "Login cannot be changed",
+      "roleLabel": "Role",
+      "noRoleOption": "No role (dedicated permissions only)",
+      "permissionsLabel": "Access permissions",
+      "legendRole": "From role",
+      "legendDedicated": "Granted individually",
+      "legendInheritedTooltip": "Included in the selected role",
+      "legendToggleTooltip": "Click to grant or revoke permission",
+      "legendUnavailableTooltip": "You can only grant permissions you possess",
+      "actorScopeHint": "You can only grant permissions that your own account has.",
+      "rootAccessNotice": "Root Admin always has full access to all sections of the system.",
+      "toasts": {
+        "profileSaved": "User profile updated",
+        "accessSaved": "Access permissions updated"
+      },
+      "errors": {
+        "profileSave": "Could not save user profile.",
+        "accessSave": "Could not update access permissions."
+      }
+    },
+    "deleteUser": {
+      "title": "Delete user?",
+      "desc": "{name} ({'@'}{login}) will lose access to the system and move to Deleted users. You can restore them later if needed.",
+      "confirm": "Delete",
+      "toastDeleted": "User {name} deleted",
+      "toastRestored": "User {name} restored",
+      "errorDelete": "Could not delete user.",
+      "errorRestore": "Could not restore user."
+    },
+    "roleEditor": {
+      "createTitle": "New role",
+      "createSub": "Enter a role name and choose access permissions.",
+      "editTitle": "Role “{name}”",
+      "editSub": "Configure the role name and access permissions.",
+      "nameLabel": "Role name",
+      "nameRequired": "Role name is required.",
+      "permissionsLabel": "Access permissions",
+      "modeSimple": "Simple",
+      "modeAdvanced": "Advanced",
+      "readOnly": "Read-only",
+      "readOnlyHint": "Users with this role can view selected sections without making changes.",
+      "domainsTitle": "Section access",
+      "domains": {
+        "users": "Users & roles",
+        "bins": "Containers, devices & alerts",
+        "routes": "Routes, pickups & forecasts"
+      },
+      "customNotice": "This role has custom permissions. Toggling checkboxes will apply a standard preset.",
+      "openAdvanced": "Open advanced",
+      "actorScopeHint": "You can only enable permissions that your own account has.",
+      "toasts": {
+        "created": "Role “{name}” created",
+        "updated": "Role “{name}” updated"
+      },
+      "error": "Could not save role."
+    },
+    "deleteRole": {
+      "title": "Delete role?",
+      "subtitle": "Role “{name}”",
+      "assignedBadge": "Assigned to {count} user(s)",
+      "assignedDesc": "Deleting this role will unassign it from all users currently using it.",
+      "unusedDesc": "This role is not assigned to anyone and will be deleted safely.",
+      "confirm": "Delete role",
+      "toastDeleted": "Role “{name}” deleted",
+      "error": "Could not delete role."
+    },
+    "resources": {
+      "user": "Users",
+      "users": "Users",
+      "role": "Roles",
+      "roles": "Roles",
+      "identity": "Accounts",
+      "identities": "Accounts",
+      "bin": "Containers",
+      "bins": "Containers",
+      "device": "Devices",
+      "devices": "Devices",
+      "alert": "Alerts",
+      "alerts": "Alerts",
+      "route": "Routes",
+      "routes": "Routes",
+      "pickup": "Pickups",
+      "pickups": "Pickups",
+      "forecast": "Forecasts",
+      "forecasts": "Forecasts",
+      "driver": "Drivers",
+      "drivers": "Drivers",
+      "settings": "Settings"
+    },
+    "permissions": {
+      "read": "View",
+      "create": "Create",
+      "edit": "Edit",
+      "grant": "Grant access",
+      "delete": "Delete",
+      "resolve": "Resolve"
+    }
   }
 }

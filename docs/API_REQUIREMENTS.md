@@ -43,9 +43,18 @@ These endpoints exist in `OpenKoqis.Humans.HttpApi` (`/openapi/v1.json`) and are
 | `GET` | `/api/v1/auth/me` | Bearer | Current user + `effectiveAccess` (`resource:permission,...`) |
 | `GET` | `/api/v1/users` | `users:read` | Paginated users list (`PageResponse<UserResponse>`) |
 | `GET` | `/api/v1/users/{id}` | `users:read` | Get user by ID |
+| `POST` | `/api/v1/users` | `users:create` | Create user without password (`{ login, fullName, email?, phoneNumber?, roleId?, dedicatedAccess?, locationId? }`) → `{ user, invite }` |
 | `PUT` | `/api/v1/users/{id}/profile` | Self / `users:edit` | Update user profile (`{ fullName, email?, phoneNumber? }`) → `UserResponse` |
+| `PUT` | `/api/v1/users/{id}/access` | `users:grant` | Update user's role & dedicated permissions (`{ roleId?, dedicatedAccess }`) → `UserResponse` |
+| `DELETE` | `/api/v1/users/{id}` | `users:delete` | Soft-delete user → `204` |
+| `POST` | `/api/v1/users/{id}/restore` | `users:delete` | Restore soft-deleted user → `UserResponse` |
 | `GET` | `/api/v1/roles` | `roles:read` | Paginated roles list (`PageResponse<RoleSummaryResponse>`) |
 | `GET` | `/api/v1/roles/{id}` | `roles:read` | Get role by ID |
+| `POST` | `/api/v1/roles` | `roles:create` | Create role (`{ name, accesses }`) → `RoleResponse` |
+| `PUT` | `/api/v1/roles/{id}` | `roles:edit` | Update role (`{ name, accesses }`) → `RoleResponse` |
+| `DELETE` | `/api/v1/roles/{id}?force=` | `roles:delete` | Delete role (`force=true` to unassign from users) → `204` |
+| `GET` | `/api/v1/resources` | Bearer | List available resources and their canonical permissions (`ResourceResponse[]`) |
+| `GET` | `/api/v1/identities?term=` | `identities:read` | Search external directory identities (`IdentityResponse[]`) |
 
 ### Pending Addition to Humans Module
 
