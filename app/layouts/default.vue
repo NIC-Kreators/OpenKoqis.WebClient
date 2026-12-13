@@ -621,29 +621,56 @@ onUnmounted(() => {
 }
 
 .nav-section-label {
+  position: relative;
   font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  line-height: 13px;
+  height: 19px;
   color: var(--text-4);
   padding: 0 10px 6px;
+  margin: 0;
   white-space: nowrap;
   overflow: hidden;
+  transition:
+    height 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    padding 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.16s ease;
+}
+
+.nav-section-label::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 50%;
+  height: 1px;
+  background: var(--border);
+  opacity: 0;
+  transform: translateY(-50%) scaleX(0.4);
+  transition:
+    opacity 0.18s ease,
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
 }
 
 .app-shell.is-collapsed .nav-section-label {
-  height: 1px;
-  padding: 0;
-  margin: 4px 10px 8px;
-  background: var(--border);
+  height: 13px;
+  padding: 0 10px;
   color: transparent;
+}
+
+.app-shell.is-collapsed .nav-section-label::after {
+  opacity: 1;
+  transform: translateY(-50%) scaleX(1);
 }
 
 .nav-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 11px;
+  justify-content: flex-start;
   padding: 9px 11px;
   border-radius: 10px;
   border: 1px solid transparent;
@@ -655,7 +682,13 @@ onUnmounted(() => {
   cursor: pointer;
   text-align: left;
   width: 100%;
-  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  overflow: hidden;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    padding 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .nav-item:hover {
@@ -686,18 +719,31 @@ onUnmounted(() => {
 
 .nav-item-text {
   flex: 1;
+  min-width: 0;
+  max-width: 200px;
+  margin-left: 11px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    max-width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin-left 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.18s ease,
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .app-shell.is-collapsed .nav-item {
-  justify-content: center;
-  padding: 10px 0;
+  padding: 10px 14px;
 }
 
 .app-shell.is-collapsed .nav-item-text {
-  display: none;
+  max-width: 0;
+  margin-left: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
 }
 
 .nav-floating-tooltip {
@@ -722,7 +768,7 @@ onUnmounted(() => {
 .collapse-footer-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-start;
   width: 100%;
   padding: 8px 11px;
   border-radius: 8px;
@@ -733,7 +779,11 @@ onUnmounted(() => {
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease;
+  overflow: hidden;
+  transition:
+    background 0.14s ease,
+    color 0.14s ease,
+    padding 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .collapse-footer-btn:hover {
@@ -745,20 +795,37 @@ onUnmounted(() => {
   width: 16px;
   height: 16px;
   flex: none;
-  transition: transform 0.2s ease;
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .collapse-footer-icon.is-rotated {
   transform: rotate(180deg);
 }
 
+.collapse-footer-text {
+  margin-left: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 180px;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    max-width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin-left 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.18s ease,
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 .app-shell.is-collapsed .collapse-footer-btn {
-  justify-content: center;
-  padding: 8px 0;
+  padding: 8px 16px;
 }
 
 .app-shell.is-collapsed .collapse-footer-text {
-  display: none;
+  max-width: 0;
+  margin-left: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
 }
 
 /* =========================================================================
