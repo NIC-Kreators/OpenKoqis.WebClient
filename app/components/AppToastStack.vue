@@ -1,6 +1,7 @@
 <template>
-  <div
-    v-if="toasts.length > 0"
+  <TransitionGroup
+    name="ok-toast"
+    tag="div"
     class="toast-stack"
     :class="{ 'is-light': !effectiveDark }"
     aria-live="polite"
@@ -41,7 +42,7 @@
         <X :size="15" />
       </button>
     </div>
-  </div>
+  </TransitionGroup>
 </template>
 
 <script setup lang="ts">
@@ -97,7 +98,6 @@ const handleRetry = (item: ToastItem) => {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  animation: toastIn 0.22s ease-out;
 }
 
 .toast-stack.is-light .toast {

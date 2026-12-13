@@ -26,6 +26,7 @@ export default defineNuxtConfig({
     }
   },
   app: {
+    pageTransition: { name: 'ok-page', mode: 'out-in' },
     head: {
       title: 'OpenKoqis',
       meta: [

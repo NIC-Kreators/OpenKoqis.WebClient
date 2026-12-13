@@ -506,7 +506,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">Устройства</h1>
-            <p class="page-subtitle">${state.devices.length} датчиков · штрих-коды · связь 1:1 с контейнерами</p>
+            <p class="page-subtitle">${state.devices.length} устройств в парке</p>
           </div>
           <div style="display:flex;gap:8px">
             <button type="button" class="btn" onclick="showToast('Подготовлен лист этикеток со штрих-кодами (PDF)')">🖨️ Печать этикеток</button>
@@ -548,7 +548,7 @@
                 <div class="dc-bin">
                   <div style="min-width:0">
                     <div class="dc-bin-addr">${d.binAddr}</div>
-                    <div class="dc-bin-sub">${d.binPos} · 1:1</div>
+                    <div class="dc-bin-sub">${d.binPos}</div>
                   </div>
                   <span class="q-dot" style="width:10px;height:10px;background:${fillDotColor(d.binFill)}" title="Заполненность бака: ${d.binFill}%"></span>
                 </div>
@@ -640,7 +640,7 @@
           </div>
 
           <div>
-            <div class="sec-lbl">Привязанный контейнер (1:1)</div>
+            <div class="sec-lbl">Установлен в контейнере</div>
             <div class="link-card">
               ${d.binAddr ? `
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
@@ -652,7 +652,7 @@
                 </div>
                 <button type="button" class="btn" style="height:31px;font-size:12px" id="btn-unbind">Отвязать от контейнера</button>
               ` : `
-                <div style="font-size:12.5px;color:var(--text-3)">Датчик свободен. Привяжите к свободному контейнеру (1:1):</div>
+                <div style="font-size:12.5px;color:var(--text-3)">Датчик свободен. Выберите контейнер для установки:</div>
                 <select class="select-ctrl" id="bind-free" style="width:100%">
                   <option value="">Выберите свободный контейнер...</option>
                   ${FREE_BINS.map(fb => `<option value="${fb}">${fb}</option>`).join('')}

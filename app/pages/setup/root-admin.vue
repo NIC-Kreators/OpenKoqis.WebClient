@@ -11,19 +11,27 @@
         </div>
       </header>
 
-      <div class="step-indicator">
-        <span class="step-label">{{ t('setup.stepOf', { current: currentStep, total: 5 }) }}</span>
-        <div class="step-bars" aria-hidden="true">
-          <span class="step-bar" :class="{ 'is-active': currentStep >= 1 }" />
-          <span class="step-bar" :class="{ 'is-active': currentStep >= 2 }" />
-          <span class="step-bar" :class="{ 'is-active': currentStep >= 3 }" />
-          <span class="step-bar" :class="{ 'is-active': currentStep >= 4 }" />
-          <span class="step-bar" :class="{ 'is-active': currentStep >= 5 }" />
+      <Transition name="ok-fade">
+        <div v-if="!isResolvingState" class="step-indicator">
+          <span class="step-label">{{ t('setup.stepOf', { current: currentStep, total: 5 }) }}</span>
+          <div class="step-bars" aria-hidden="true">
+            <span class="step-bar" :class="{ 'is-active': currentStep >= 1 }" />
+            <span class="step-bar" :class="{ 'is-active': currentStep >= 2 }" />
+            <span class="step-bar" :class="{ 'is-active': currentStep >= 3 }" />
+            <span class="step-bar" :class="{ 'is-active': currentStep >= 4 }" />
+            <span class="step-bar" :class="{ 'is-active': currentStep >= 5 }" />
+          </div>
         </div>
+      </Transition>
+
+      <Transition name="ok-slide-up" mode="out-in">
+      <!-- INITIAL SESSION / STATUS RESOLUTION -->
+      <div v-if="isResolvingState" key="resolving" class="wizard-loader">
+        <AppLoader size="md" />
       </div>
 
       <!-- STEP 1: WELCOME -->
-      <section v-if="currentStep === 1" class="step-content anim-fade">
+      <section v-else-if="currentStep === 1" key="step-1" class="step-content">
         <h1 class="step-title">{{ t('setup.step1Title') }}</h1>
         <p class="step-paragraph">
           {{ t('setup.step1Desc1') }}
@@ -41,7 +49,7 @@
       </section>
 
       <!-- STEP 2: WHO IS ROOT -->
-      <section v-else-if="currentStep === 2" class="step-content anim-fade">
+      <section v-else-if="currentStep === 2" key="step-2" class="step-content">
         <div class="title-group">
           <h1 class="step-title">{{ t('setup.step2Title') }}</h1>
           <p class="step-paragraph">
@@ -103,7 +111,7 @@
       </section>
 
       <!-- STEP 3: ACCOUNT DATA (NO PASSWORD) -->
-      <section v-else-if="currentStep === 3" class="step-content anim-fade">
+      <section v-else-if="currentStep === 3" key="step-3" class="step-content">
         <div class="title-group">
           <h1 class="step-title">{{ t('setup.step3Title') }}</h1>
           <p class="step-paragraph">
@@ -111,9 +119,11 @@
           </p>
         </div>
 
-        <div v-if="errorMessage" class="error-banner" role="alert">
-          {{ errorMessage }}
-        </div>
+        <Transition name="ok-slide-down">
+          <div v-if="errorMessage" class="error-banner" role="alert">
+            {{ errorMessage }}
+          </div>
+        </Transition>
 
         <form class="step-form" @submit.prevent="submitRootAccount">
           <AppInput
@@ -162,7 +172,7 @@
       </section>
 
       <!-- STEP 4: CONFIGURE SIGN-IN (PASSKEY-FIRST / OIDC / PASSWORD) -->
-      <section v-else-if="currentStep === 4" class="step-content anim-fade">
+      <section v-else-if="currentStep === 4" key="step-4" class="step-content">
         <div class="title-group">
           <h1 class="step-title">{{ t('setup.step4Title') }}</h1>
           <p class="step-paragraph">
@@ -170,9 +180,11 @@
           </p>
         </div>
 
-        <div v-if="errorMessage" class="error-banner" role="alert">
-          {{ errorMessage }}
-        </div>
+        <Transition name="ok-slide-down">
+          <div v-if="errorMessage" class="error-banner" role="alert">
+            {{ errorMessage }}
+          </div>
+        </Transition>
 
         <div class="step-form">
           <div v-if="authMethods.passkey" class="passkey-cta-group">
@@ -210,35 +222,41 @@
           </template>
 
           <template v-if="authMethods.password">
-            <template v-if="passwordUnlocked || (!authMethods.passkey && authMethods.oidcProviders.length === 0)">
-              <div v-if="authMethods.passkey || authMethods.oidcProviders.length > 0" class="divider">{{ t('setup.orPassword') }}</div>
-              <PasswordSetupForm
-                :warning-text="authMethods.passkey ? t('setup.passwordWarning') : ''"
-                :submit-label="t('setup.saveAndFinish')"
-                :loading-label="t('setup.saving')"
-                :submit-variant="authMethods.passkey || authMethods.oidcProviders.length > 0 ? 'secondary' : 'primary'"
-                :loading="isSubmitting"
-                :dark="true"
-                @submit="handleSetPassword"
-              />
-            </template>
-
-            <div v-else class="alt-method-row">
-              <button
-                type="button"
-                class="shame-link"
-                :disabled="isSubmitting"
-                @click="showPasswordModal = true"
+            <Transition name="ok-slide-up" mode="out-in">
+              <div
+                v-if="passwordUnlocked || (!authMethods.passkey && authMethods.oidcProviders.length === 0)"
+                key="pw-form"
+                class="pw-unlock-block"
               >
-                {{ t('setup.setPasswordNotRecommended') }}
-              </button>
-            </div>
+                <div v-if="authMethods.passkey || authMethods.oidcProviders.length > 0" class="divider">{{ t('setup.orPassword') }}</div>
+                <PasswordSetupForm
+                  :warning-text="authMethods.passkey ? t('setup.passwordWarning') : ''"
+                  :submit-label="t('setup.saveAndFinish')"
+                  :loading-label="t('setup.saving')"
+                  :submit-variant="authMethods.passkey || authMethods.oidcProviders.length > 0 ? 'secondary' : 'primary'"
+                  :loading="isSubmitting"
+                  :dark="true"
+                  @submit="handleSetPassword"
+                />
+              </div>
+
+              <div v-else key="pw-link" class="alt-method-row">
+                <button
+                  type="button"
+                  class="shame-link"
+                  :disabled="isSubmitting"
+                  @click="showPasswordModal = true"
+                >
+                  {{ t('setup.setPasswordNotRecommended') }}
+                </button>
+              </div>
+            </Transition>
           </template>
         </div>
       </section>
 
       <!-- STEP 5: DONE -->
-      <section v-else-if="currentStep === 5" class="step-content anim-fade">
+      <section v-else-if="currentStep === 5" key="step-5" class="step-content">
         <div class="success-icon-badge" aria-hidden="true">
           <Check :size="30" color="#071209" :stroke-width="2.6" />
         </div>
@@ -272,6 +290,7 @@
           </NuxtLink>
         </footer>
       </section>
+      </Transition>
     </main>
 
     <!-- Anti-password warning modal for Step 4 -->
@@ -306,6 +325,9 @@ const {
   authMethods,
   currentUser,
   isAuthenticated,
+  isRootConfigured,
+  rootStatusKnown,
+  sessionRestored,
   needsCredentialSetup,
   createRootAdmin,
   acceptInvite,
@@ -338,7 +360,24 @@ const shouldResumeCredentialStep = computed(
   () => Boolean(isAuthenticated.value && currentUser.value?.isRoot && needsCredentialSetup.value)
 )
 
-const currentStep = ref(1)
+const isClientReady = ref(false)
+const currentStep = ref(shouldResumeCredentialStep.value ? 4 : 1)
+const isSubmitting = ref(false)
+const errorMessage = ref<string | null>(null)
+const passwordUnlocked = ref(false)
+const showPasswordModal = ref(false)
+
+const isResolvingState = computed(() => {
+  if (rootStatusKnown.value && isRootConfigured.value === false) return false
+  if (!isClientReady.value) return true
+  if (isSubmitting.value) return false
+  if (currentStep.value >= 4) return false
+  if (!sessionRestored.value) return true
+  if (rootStatusKnown.value && isRootConfigured.value && !shouldResumeCredentialStep.value) {
+    return true
+  }
+  return false
+})
 
 const syncResumeStep = () => {
   if (shouldResumeCredentialStep.value && currentStep.value < 4) {
@@ -346,17 +385,16 @@ const syncResumeStep = () => {
   }
 }
 
-onMounted(syncResumeStep)
+onMounted(() => {
+  syncResumeStep()
+  isClientReady.value = true
+})
 
 watch(shouldResumeCredentialStep, resume => {
   if (resume && currentStep.value < 4) {
     currentStep.value = 4
   }
-})
-const isSubmitting = ref(false)
-const errorMessage = ref<string | null>(null)
-const passwordUnlocked = ref(false)
-const showPasswordModal = ref(false)
+}, { immediate: true })
 
 const form = ref({
   setupToken: '',
@@ -507,10 +545,11 @@ const onModalProceedPassword = () => {
   height: 3px;
   border-radius: 2px;
   background: rgba(255, 255, 255, 0.1);
-  transition: background-color 0.25s ease;
+  transition: background-color 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth);
 }
 .step-bar.is-active {
   background: #4CD137;
+  box-shadow: 0 0 8px rgba(76, 209, 55, 0.35);
 }
 
 .step-content {
@@ -519,6 +558,19 @@ const onModalProceedPassword = () => {
   flex-direction: column;
   justify-content: center;
   gap: 22px;
+}
+
+.wizard-loader {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pw-unlock-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .title-group {
@@ -774,13 +826,18 @@ const onModalProceedPassword = () => {
   text-decoration: none;
   border: none;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.2s var(--ease-smooth), transform 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
 }
 .action-btn-primary.full {
   width: 100%;
 }
 .action-btn-primary:hover:not(:disabled) {
   background: #3DB82A;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(76, 209, 55, 0.24);
+}
+.action-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
 }
 .action-btn-primary:disabled {
   opacity: 0.5;

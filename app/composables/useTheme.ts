@@ -1,27 +1,30 @@
-import { ref } from 'vue'
+import { computed } from 'vue'
 
 const THEME_STORAGE_KEY = 'openkoqis_theme'
 
-const isDark = ref(false)
-const initialized = ref(false)
-
 export function useTheme() {
+  const themeCookie = useCookie<'dark' | 'light'>(THEME_STORAGE_KEY, {
+    default: () => 'light',
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: 'lax',
+    path: '/'
+  })
+
+  const isDark = computed(() => themeCookie.value === 'dark')
+
   const initTheme = () => {
-    if (!import.meta.client || initialized.value) return
+    if (!import.meta.client) return
     const saved = localStorage.getItem(THEME_STORAGE_KEY)
-    if (saved === 'dark') {
-      isDark.value = true
-    } else if (saved === 'light') {
-      isDark.value = false
+    if ((saved === 'dark' || saved === 'light') && themeCookie.value !== saved) {
+      themeCookie.value = saved
     }
-    initialized.value = true
   }
 
   const setDark = (dark: boolean) => {
-    isDark.value = dark
-    initialized.value = true
+    const next = dark ? 'dark' : 'light'
+    themeCookie.value = next
     if (import.meta.client) {
-      localStorage.setItem(THEME_STORAGE_KEY, dark ? 'dark' : 'light')
+      localStorage.setItem(THEME_STORAGE_KEY, next)
     }
   }
 

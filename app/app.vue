@@ -1,9 +1,11 @@
 <template>
   <div class="openkoqis-app">
-    <OfflineScreen v-if="bootstrapOffline" />
-    <NuxtLayout v-else>
-      <NuxtPage />
-    </NuxtLayout>
+    <Transition name="ok-fade" mode="out-in">
+      <OfflineScreen v-if="bootstrapOffline" key="offline" />
+      <NuxtLayout v-else key="app">
+        <NuxtPage />
+      </NuxtLayout>
+    </Transition>
     <AppToastStack />
   </div>
 </template>
