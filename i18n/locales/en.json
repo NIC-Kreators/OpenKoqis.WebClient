@@ -699,5 +699,309 @@
       "delete": "Delete",
       "resolve": "Resolve"
     }
+  },
+  "metricsPage": {
+    "title": "Metrics",
+    "subtitle": "Fill-level trends, collection efficiency, and next-day load forecast",
+    "periods": {
+      "today": "Today",
+      "week": "7 days",
+      "month": "30 days"
+    },
+    "allDistricts": "All districts",
+    "export": "Export",
+    "exportSuccess": "Report generated and downloaded (CSV)",
+    "kpi": {
+      "avgFill": "Average fill level",
+      "avgFillAll": "Across all active containers",
+      "deltaPrevToday": "{delta}% vs yesterday",
+      "deltaPrevWeek": "{delta}% vs last week",
+      "deltaPrevMonth": "{delta}% vs last month",
+      "pickups": "Pickups completed",
+      "onTime": "{pct}% on time",
+      "forPeriod": "Period: {period}",
+      "reaction": "Average response time",
+      "reactionUnit": "{min} min",
+      "reactionSub": "From overflow signal to pickup",
+      "forecastRisk": "Overflow forecast",
+      "forTomorrow": "Tomorrow",
+      "riskSub": "Sites with risk above 85%"
+    },
+    "chart": {
+      "title": "Fill level & pickups",
+      "subtitle": "Hover over a bar for details over \"{period}\"",
+      "fillLegend": "Fill level",
+      "pickupsLegend": "Pickups",
+      "tooltip": "Fill level: {fill}% · Pickups: {pickups}"
+    },
+    "districts": {
+      "title": "Load by district",
+      "subtitle": "Click a district to filter metrics",
+      "reset": "Reset",
+      "pickupsCount": "{count} pickups",
+      "overdueCount": "{count} overdue"
+    },
+    "forecast": {
+      "title": "Tomorrow's fill forecast",
+      "subtitle": "Sites that may require scheduled collection",
+      "threshold": "Route threshold: {pct}%",
+      "upperBound": "upper bound up to {pct}%",
+      "addToPlan": "Add to plan",
+      "inPlan": "Planned",
+      "normal": "Normal",
+      "addedToast": "Site added to tomorrow's route plan",
+      "removedToast": "Site removed from draft plan",
+      "empty": "No sites in the selected district"
+    },
+    "sanpin": {
+      "title": "Sanitary collection mode",
+      "subtitle": "Weather-based collection interval compliance in Almaty",
+      "outsideTemp": "Outside {temp}",
+      "inNorm": "compliant",
+      "ruleCool": "Collection at least once every 3 days",
+      "ruleWarm": "Daily collection (warm season)",
+      "descCool": "At +5°C and below, up to 72 hours between collections is permitted.",
+      "descWarm": "Above +5°C, containers must be emptied at least once every 24 hours.",
+      "onTimeCount": "On time",
+      "delayedCount": "Delayed",
+      "avgOverflow": "Avg overflow idle",
+      "hoursShort": "{val} h"
+    }
+  },
+  "binsPage": {
+    "title": "Containers",
+    "subtitle": "{sites} sites · {bins} containers · routes are planned by total site fullness",
+    "refresh": "Refresh",
+    "searchPlaceholder": "Search by address, district, or sensor barcode…",
+    "allDistricts": "All districts",
+    "pills": {
+      "all": "All sites ({count})",
+      "route": "Pickup needed ≥ 85% ({count})",
+      "sensor": "Sensor attention ({count})"
+    },
+    "totalLabel": "total",
+    "singleBin": "1 bin",
+    "groupBins": "Group: {count} bins",
+    "binShort": "Bin {num}",
+    "binFull": "Bin #{num}",
+    "groupStatus": {
+      "cleaning": "Unloading",
+      "route": "To route",
+      "maintenance": "Maintenance",
+      "filling": "Filling up",
+      "ok": "Space available"
+    },
+    "binStatus": {
+      "Working": "Working",
+      "Cleaning": "Unloading",
+      "Maintenance": "Maintenance",
+      "Inactive": "Inactive"
+    },
+    "barcodeTitle": "Sensor barcode",
+    "emptyTitle": "No sites found",
+    "emptyDesc": "Try adjusting your search query or clearing filters.",
+    "pagination": {
+      "shown": "Showing {from}–{to} of {total} sites",
+      "perPage": "{count} per page"
+    },
+    "drawer": {
+      "groupTotal": "site total: {pct}%",
+      "siblingsTitle": "Bins at this site (total: {pct}%)",
+      "volumeAndRoute": "Volume {vol} m³ · {hint}",
+      "includedInRoute": "Site included in route",
+      "spaceAvailable": "Free space available in group",
+      "sensorSection": "Container sensor",
+      "sensorOnline": "Online · Battery {pct}%",
+      "sensorOffline": "Sensor offline",
+      "openDevice": "Sensor",
+      "historySection": "24-hour fill trend",
+      "statusSection": "Container status",
+      "cleaningNotice": "This container is currently being emptied by a crew. Confirm pickup in Driver Mode.",
+      "openDriverMode": "Open Driver Mode",
+      "statusUpdated": "Container status updated: \"{status}\"",
+      "statusFailed": "Failed to update container status"
+    }
+  },
+  "devicesPage": {
+    "title": "Devices",
+    "subtitle": "{count} devices in fleet",
+    "printLabels": "Print labels",
+    "printLabelsToast": "Barcode label sheet prepared",
+    "checkAll": "Check connection",
+    "checkAllToast": "Sensor check completed",
+    "searchPlaceholder": "Scan barcode, address, or controller (ESP32)…",
+    "filters": {
+      "all": "All ({count})",
+      "offline": "Offline ({count})",
+      "low": "Battery ≤ 25% ({count})",
+      "free": "Unbound ({count})"
+    },
+    "offline": "Offline",
+    "freeTitle": "Unbound · in stock",
+    "freeSub": "Ready to link to a bin",
+    "fillTooltip": "Bin fullness: {pct}%",
+    "signalTooltip": "Signal: {lvl}/4",
+    "emptyTitle": "No matching devices",
+    "emptyDesc": "Try a different search query or filter.",
+    "pagination": {
+      "shown": "Showing {from}–{to} of {total}",
+      "perPage": "{count} per page"
+    },
+    "timeAgo": {
+      "justNow": "Just now",
+      "minutes": "{count} min ago",
+      "hours": "{count} h ago"
+    },
+    "drawer": {
+      "onlineStatus": "Online · {ago}",
+      "offlineStatus": "Offline · {ago}",
+      "printBarcode": "Print barcode",
+      "printBarcodeToast": "Barcode {code} sent to print",
+      "battery": "Battery level",
+      "signal": "Signal quality",
+      "signalGood": "Good",
+      "signalWeak": "Weak",
+      "noSignal": "No signal",
+      "linkedSection": "Installed in container",
+      "binFill": "Bin fullness: {pct}%",
+      "openBin": "Open",
+      "unbind": "Unbind from container",
+      "unboundToast": "Sensor {code} unbound and moved to stock",
+      "freePrompt": "This sensor is unbound. Select a container to link:",
+      "selectFreeBin": "Select an unbound container…",
+      "boundToast": "Sensor {code} linked to \"{addr}\"",
+      "capabilitiesSection": "Hardware configuration",
+      "maintenanceSection": "Maintenance",
+      "requestReading": "Request fresh reading",
+      "pingSuccess": "Sensor {code}: connection confirmed",
+      "reportTech": "Send technician ticket",
+      "techSuccess": "Maintenance ticket for sensor {code} submitted"
+    }
+  },
+  "driversPage": {
+    "title": "Drivers & Routes",
+    "subtitle": "Active shift crews, route progress, and manual route adjustments",
+    "openDriverMode": "Driver Mode",
+    "crewsTitle": "Shift crews ({count})",
+    "onLineBadge": "Active: {count}",
+    "stopsProgress": "{done} of {total} stops",
+    "noRoute": "No route",
+    "zoneAndPhone": "Zone: {zone} · Phone: {phone}",
+    "contact": "Contact",
+    "contactToast": "Calling driver ({phone})",
+    "addDetour": "Add detour",
+    "metrics": {
+      "progress": "Route progress",
+      "stopsSlash": "{done} / {total} stops",
+      "distance": "Route distance",
+      "distanceVal": "{km} km",
+      "eta": "Estimated remaining",
+      "etaHoursMin": "{h} h {m} min",
+      "etaMin": "{m} min",
+      "waiting": "Awaiting assignment"
+    },
+    "mapEmpty": "This crew has no active route yet — add a stop to begin the shift",
+    "stopsTitle": "Route stops in order",
+    "stopsEmpty": "Stop list is empty",
+    "addedByDispatcher": "Added by dispatcher",
+    "remove": "Remove",
+    "detourRemoved": "Detour removed, route recalculated",
+    "detourAdded": "Detour added: {address}",
+    "crewStatus": {
+      "OnRoute": "On route",
+      "Cleaning": "Unloading",
+      "Free": "Available",
+      "Maintenance": "Maintenance"
+    },
+    "stopStatus": {
+      "Completed": "Collected",
+      "Cleaning": "Unloading",
+      "Issue": "Issue",
+      "Detour": "Detour"
+    },
+    "modal": {
+      "title": "Add manual detour",
+      "fillLevel": "Fullness {pct}%",
+      "add": "Add",
+      "allIncluded": "All urgent sites are already on the route"
+    }
+  },
+  "driverModePage": {
+    "title": "Driver Mode",
+    "subtitle": "{driver} · {truck} · {district}",
+    "completedPill": "Completed: {done} of {total} stops",
+    "crewSelectLabel": "Crew",
+    "cleaningBadge": "Unloading in progress",
+    "stopOf": "Stop {current} of {total}",
+    "stats": {
+      "fillLevel": "Fullness",
+      "volume": "Bin volume",
+      "pointStatus": "Stop status",
+      "unloading": "Unloading",
+      "waiting": "Waiting"
+    },
+    "cleaningBannerTitle": "Container set to Unloading",
+    "cleaningBannerSub": "Tap \"Confirm pickup\" once finished",
+    "notePlaceholder": "Pickup note (optional)…",
+    "defaultHint": "Standard site access",
+    "startCleaning": "Start unloading",
+    "confirmPickup": "Confirm pickup",
+    "navigation": "Navigation",
+    "navigationToast": "Opening navigation to \"{address}\"",
+    "reportIssue": "Report issue",
+    "queueTitle": "Stop queue",
+    "remainingBadge": "Remaining: {count}",
+    "status": {
+      "Completed": "Collected",
+      "Issue": "Issue",
+      "Cleaning": "Unloading",
+      "Current": "Current"
+    },
+    "doneTitle": "Route completed",
+    "doneDesc": "All {count} sites have been emptied and confirmed. You may return to depot or request a new route.",
+    "backToDrivers": "Back to routes",
+    "noStopsTitle": "No assigned stops",
+    "noStopsDesc": "Wait for a new assignment from dispatch or switch to an active crew.",
+    "toasts": {
+      "cleaningStarted": "Container status changed to Unloading",
+      "pickupConfirmed": "Pickup confirmed · Site alerts resolved",
+      "issueReported": "Issue recorded and sent to dispatch"
+    },
+    "issueModal": {
+      "title": "Report an issue at the site",
+      "blocked": "Access to the site is blocked",
+      "parkedCars": "Parked cars blocking access",
+      "damaged": "Container damaged, needs repair",
+      "bulky": "Bulky waste next to the site"
+    }
+  },
+  "sensorTelemetry": {
+    "sectionTitle": "Sensor readings",
+    "fillSection": "Ultrasonic sensor",
+    "fillState": {
+      "ok": "Normal",
+      "warn": "Filling up soon",
+      "full": "Pickup required",
+      "error": "Sensor error"
+    },
+    "distance": "Distance to waste",
+    "distanceUnit": "cm",
+    "smokeSection": "Smoke & gas sensor",
+    "smokeState": {
+      "warmup": "Warming up",
+      "ok": "Normal",
+      "warn": "Elevated level",
+      "alarm": "Smoke / Fire!"
+    },
+    "warmupLeft": "Warming up · {sec} s",
+    "smokeValue": "Current reading",
+    "smokeBaseline": "Clean-air baseline",
+    "uptime": "Device uptime",
+    "clients": "Connected clients",
+    "uptimeDays": "{d} d {h} h",
+    "uptimeHours": "{h} h {m} min",
+    "uptimeMins": "{m} min",
+    "uptimeSecs": "{s} s",
+    "smokeBadgeShort": "Smoke!"
   }
 }

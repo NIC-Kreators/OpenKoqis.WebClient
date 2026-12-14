@@ -14,6 +14,8 @@ import type {
   CreateUserResponse,
   CurrentUserResponse,
   DashboardSummaryDto,
+  DeviceDto,
+  DriverCrewDto,
   EmailCodeChallengeResponse,
   FinishEmailCodeSignInRequest,
   FinishPasskeyRegistrationRequest,
@@ -21,14 +23,18 @@ import type {
   ForecastOverviewDto,
   GetAlertsParams,
   GetBinsParams,
+  GetDevicesParams,
   GetIdentitiesParams,
   GetRolesParams,
   GetUsersParams,
   IdentityResponse,
+  MetricsOverviewDto,
+  MetricsPeriod,
   OidcIdTokenSignInRequest,
   PageResponse,
   PasskeyChallengeResponse,
   PickupDto,
+  ReportStopIssueRequest,
   ResourceResponse,
   RoleResponse,
   RoleSummaryResponse,
@@ -36,6 +42,7 @@ import type {
   SetPasswordRequest,
   SignInRequest,
   StartEmailCodeSignInRequest,
+  UnboundBinOptionDto,
   UpdateRoleRequest,
   UpdateUserAccessRequest,
   UpdateUserProfileRequest,
@@ -125,6 +132,26 @@ export interface IForecastsApi {
   getOverview(): Promise<ForecastOverviewDto>
 }
 
+export interface IDevicesApi {
+  getDevices(params?: GetDevicesParams): Promise<PageResponse<DeviceDto>>
+  getUnboundBins(): Promise<UnboundBinOptionDto[]>
+  bindToBin(deviceId: string, binId: string): Promise<DeviceDto>
+  unbindFromBin(deviceId: string): Promise<DeviceDto>
+  requestReading(deviceId: string): Promise<DeviceDto>
+  reportMaintenance(deviceId: string): Promise<void>
+}
+
+export interface IDriversApi {
+  getCrews(): Promise<DriverCrewDto[]>
+  addCrewDetour(crewId: string, binId: string): Promise<DriverCrewDto>
+  removeCrewDetour(crewId: string, binId: string): Promise<DriverCrewDto>
+  reportStopIssue(req: ReportStopIssueRequest): Promise<void>
+}
+
+export interface IMetricsApi {
+  getOverview(params?: { period?: MetricsPeriod; district?: string }): Promise<MetricsOverviewDto>
+}
+
 export interface IOpenKoqisApi {
   auth: IAuthApi
   users: IUsersApi
@@ -132,9 +159,12 @@ export interface IOpenKoqisApi {
   resources: IResourcesApi
   identities: IIdentitiesApi
   bins: IBinsApi
+  devices: IDevicesApi
   alerts: IAlertsApi
   pickups: IPickupsApi
   routes: IRoutesApi
+  drivers: IDriversApi
   system: ISystemApi
   forecasts: IForecastsApi
+  metrics: IMetricsApi
 }
