@@ -133,6 +133,11 @@
                   <span class="kv-val">{{ formatBinType(selectedBin.type) }}</span>
                 </div>
               </div>
+
+              <BinSensorTelemetryCard
+                :telemetry="selectedBin.lastTelemetry"
+                compact
+              />
             </div>
           </div>
 

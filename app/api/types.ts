@@ -248,18 +248,34 @@ export type BinStatus = 'Working' | 'Cleaning' | 'Maintenance' | 'Inactive'
 
 export interface SensorInfoDto {
   deviceId: string
+  barcode?: string
   firmware: string
   batteryV: number
+  batteryPct?: number
+  isOnline?: boolean
+  signalBars?: number
   modemType: string
   lastRssiDbm: number
+  lastSeenAt?: string
 }
+
+export type FillSensorState = 'ok' | 'warn' | 'full' | 'error'
+export type SmokeSensorState = 'warmup' | 'ok' | 'warn' | 'alarm'
 
 export interface BinTelemetryDto {
   binId: string
   ts: string
   fillLevelPct: number
+  fillState?: FillSensorState
+  distanceCm?: number | null
   tempC: number
   isSmokeDetected: boolean
+  smokeLevel?: number | null
+  smokeBaseline?: number | null
+  smokeState?: SmokeSensorState
+  smokeWarmupLeftSec?: number | null
+  uptimeSec?: number | null
+  connectedClients?: number | null
   isOverloaded: boolean
   isFault: boolean
   batteryV?: number
@@ -268,6 +284,8 @@ export interface BinTelemetryDto {
 export interface BinDto {
   id: string
   name: string
+  siteId?: string
+  binNumber?: number
   address: string
   district: string
   type: BinType
@@ -281,6 +299,7 @@ export interface BinDto {
   tempC: number
   isSmokeDetected: boolean
   isOverloaded: boolean
+  siteHint?: string | null
   sensor: SensorInfoDto
   lastTelemetry: BinTelemetryDto
 }
@@ -411,4 +430,116 @@ export interface ForecastOverviewDto {
   routeThresholdPct: number
   generatedAt: string
   bins: BinForecastDto[]
+}
+
+// ============================================================================
+// Devices, Drivers & Metrics v1 Contracts
+// ============================================================================
+
+export interface DeviceCapabilityDto {
+  category: string
+  value: string
+}
+
+export interface DeviceDto {
+  id: string
+  barcode: string
+  controller: string
+  firmware: string
+  isOnline: boolean
+  signalBars: number
+  lastRssiDbm: number
+  batteryPct: number
+  batteryV: number
+  lastSeenAt: string
+  binId: string | null
+  binAddress: string | null
+  binPositionLabel: string | null
+  binFillLevelPct: number | null
+  tags: string[]
+  capabilities: DeviceCapabilityDto[]
+}
+
+export type DeviceFilterMode = 'all' | 'offline' | 'low' | 'free'
+
+export interface GetDevicesParams extends PageQuery {
+  search?: string
+  filter?: DeviceFilterMode
+}
+
+export interface UnboundBinOptionDto {
+  binId: string
+  address: string
+  positionLabel: string
+}
+
+export type DriverCrewStatus = 'OnRoute' | 'Cleaning' | 'Free' | 'Maintenance'
+export type DriverStopStatus = 'Pending' | 'Cleaning' | 'Completed' | 'Issue'
+
+export interface DriverRouteStopDto {
+  binId: string
+  address: string
+  district: string
+  siteType: BinType
+  volumeM3: number
+  lat: number
+  lon: number
+  fillLevelPct: number
+  status: DriverStopStatus
+  isManualDetour: boolean
+  distanceHint: string | null
+  accessHint: string | null
+  issueReason: string | null
+}
+
+export interface DriverCrewDto {
+  id: string
+  fullName: string
+  phoneNumber: string | null
+  truckLabel: string
+  districtLabel: string
+  status: DriverCrewStatus
+  distanceKm: number
+  etaMinutes: number | null
+  stops: DriverRouteStopDto[]
+}
+
+export interface ReportStopIssueRequest {
+  binId: string
+  reason: string
+}
+
+export type MetricsPeriod = 'today' | 'week' | 'month'
+
+export interface MetricsSeriesPointDto {
+  label: string
+  avgFillPct: number
+  pickupsCount: number
+}
+
+export interface DistrictMetricDto {
+  district: string
+  avgFillPct: number
+  pickupsCount: number
+  overdueCount: number
+  totalBins: number
+}
+
+export interface MetricsOverviewDto {
+  period: MetricsPeriod
+  district: string | null
+  avgFillPct: number
+  avgFillDeltaPct: number
+  pickupsCount: number
+  onTimePct: number
+  avgReactionMinutes: number
+  reactionDeltaMinutes: number
+  forecastRiskCount: number
+  compliancePct: number
+  delayedPickupsCount: number
+  avgOverflowHours: number
+  ambientTempC: number
+  sanpinIntervalDays: number
+  series: MetricsSeriesPointDto[]
+  districts: DistrictMetricDto[]
 }

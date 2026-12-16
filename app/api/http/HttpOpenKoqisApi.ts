@@ -15,6 +15,8 @@ import type {
   CreateUserResponse,
   CurrentUserResponse,
   DashboardSummaryDto,
+  DeviceDto,
+  DriverCrewDto,
   EmailCodeChallengeResponse,
   FinishEmailCodeSignInRequest,
   FinishPasskeyRegistrationRequest,
@@ -22,15 +24,19 @@ import type {
   ForecastOverviewDto,
   GetAlertsParams,
   GetBinsParams,
+  GetDevicesParams,
   GetIdentitiesParams,
   GetRolesParams,
   GetUsersParams,
   IdentityResponse,
+  MetricsOverviewDto,
+  MetricsPeriod,
   OidcIdTokenSignInRequest,
   PageResponse,
   PasskeyChallengeResponse,
   PickupDto,
   ProblemDetails,
+  ReportStopIssueRequest,
   ResourceResponse,
   RoleResponse,
   RoleSummaryResponse,
@@ -38,6 +44,7 @@ import type {
   SetPasswordRequest,
   SignInRequest,
   StartEmailCodeSignInRequest,
+  UnboundBinOptionDto,
   UpdateRoleRequest,
   UpdateUserAccessRequest,
   UpdateUserProfileRequest,
@@ -636,5 +643,77 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
 
   forecasts = {
     getOverview: () => this.request<ForecastOverviewDto>('/api/v1/forecasts')
+  }
+
+  devices = {
+    getDevices: (params?: GetDevicesParams) =>
+      this.request<PageResponse<DeviceDto>>('/api/v1/devices', {
+        query: params
+          ? {
+              search: params.search,
+              filter: params.filter,
+              page: params.page,
+              pageSize: params.pageSize
+            }
+          : undefined
+      }),
+
+    getUnboundBins: () =>
+      this.request<UnboundBinOptionDto[]>('/api/v1/devices/unbound-bins'),
+
+    bindToBin: (deviceId: string, binId: string) =>
+      this.request<DeviceDto>(`/api/v1/devices/${encodeURIComponent(deviceId)}/bind`, {
+        method: 'POST',
+        body: { binId }
+      }),
+
+    unbindFromBin: (deviceId: string) =>
+      this.request<DeviceDto>(`/api/v1/devices/${encodeURIComponent(deviceId)}/unbind`, {
+        method: 'POST'
+      }),
+
+    requestReading: (deviceId: string) =>
+      this.request<DeviceDto>(`/api/v1/devices/${encodeURIComponent(deviceId)}/ping`, {
+        method: 'POST'
+      }),
+
+    reportMaintenance: (deviceId: string) =>
+      this.request<void>(`/api/v1/devices/${encodeURIComponent(deviceId)}/maintenance`, {
+        method: 'POST'
+      })
+  }
+
+  drivers = {
+    getCrews: () => this.request<DriverCrewDto[]>('/api/v1/drivers/crews'),
+
+    addCrewDetour: (crewId: string, binId: string) =>
+      this.request<DriverCrewDto>(
+        `/api/v1/drivers/crews/${encodeURIComponent(crewId)}/detours/${encodeURIComponent(binId)}`,
+        { method: 'POST' }
+      ),
+
+    removeCrewDetour: (crewId: string, binId: string) =>
+      this.request<DriverCrewDto>(
+        `/api/v1/drivers/crews/${encodeURIComponent(crewId)}/detours/${encodeURIComponent(binId)}`,
+        { method: 'DELETE' }
+      ),
+
+    reportStopIssue: (req: ReportStopIssueRequest) =>
+      this.request<void>('/api/v1/drivers/stops/issue', {
+        method: 'POST',
+        body: req
+      })
+  }
+
+  metrics = {
+    getOverview: (params?: { period?: MetricsPeriod; district?: string }) =>
+      this.request<MetricsOverviewDto>('/api/v1/metrics/overview', {
+        query: params
+          ? {
+              period: params.period,
+              district: params.district
+            }
+          : undefined
+      })
   }
 }

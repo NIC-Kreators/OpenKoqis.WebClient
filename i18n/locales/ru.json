@@ -699,5 +699,309 @@
       "delete": "Удаление",
       "resolve": "Закрытие"
     }
+  },
+  "metricsPage": {
+    "title": "Метрики",
+    "subtitle": "Динамика заполняемости, эффективность вывоза и прогноз загрузки на завтра",
+    "periods": {
+      "today": "Сегодня",
+      "week": "7 дней",
+      "month": "30 дней"
+    },
+    "allDistricts": "Все районы",
+    "export": "Экспорт",
+    "exportSuccess": "Отчёт сформирован и сохранён (CSV)",
+    "kpi": {
+      "avgFill": "Средняя заполненность",
+      "avgFillAll": "По всем активным контейнерам",
+      "deltaPrevToday": "{delta}% ко вчера",
+      "deltaPrevWeek": "{delta}% к прошлой неделе",
+      "deltaPrevMonth": "{delta}% к прошлому месяцу",
+      "pickups": "Выполнено вывозов",
+      "onTime": "{pct}% в срок",
+      "forPeriod": "За период: {period}",
+      "reaction": "Среднее время реакции",
+      "reactionUnit": "{min} мин",
+      "reactionSub": "От сигнала переполнения до вывоза",
+      "forecastRisk": "Прогноз переполнений",
+      "forTomorrow": "На завтра",
+      "riskSub": "Точек с риском выше 85%"
+    },
+    "chart": {
+      "title": "Заполняемость и количество вывозов",
+      "subtitle": "Наведите на столбец для подробных цифр за период «{period}»",
+      "fillLegend": "Заполненность",
+      "pickupsLegend": "Вывозы",
+      "tooltip": "Заполненность: {fill}% · Вывозов: {pickups}"
+    },
+    "districts": {
+      "title": "Нагрузка по районам",
+      "subtitle": "Нажмите на район, чтобы отфильтровать метрики",
+      "reset": "Сбросить",
+      "pickupsCount": "{count} вывозов",
+      "overdueCount": "{count} просроч."
+    },
+    "forecast": {
+      "title": "Прогноз заполнения на завтра",
+      "subtitle": "Точки, которым может потребоваться плановый вывоз",
+      "threshold": "Порог маршрута: {pct}%",
+      "upperBound": "верхняя граница до {pct}%",
+      "addToPlan": "В план",
+      "inPlan": "В плане",
+      "normal": "В норме",
+      "addedToast": "Точка добавлена в план маршрута на завтра",
+      "removedToast": "Точка убрана из предварительного плана",
+      "empty": "Нет точек по выбранному району"
+    },
+    "sanpin": {
+      "title": "Санитарный режим вывоза",
+      "subtitle": "Контроль соблюдения интервалов по погоде в Алматы",
+      "outsideTemp": "На улице {temp}",
+      "inNorm": "в норме",
+      "ruleCool": "Вывоз не реже 1 раза в 3 суток",
+      "ruleWarm": "Ежедневный вывоз (тёплый период)",
+      "descCool": "При температуре воздуха +5°C и ниже допустим интервал до 72 часов между вывозами.",
+      "descWarm": "При температуре выше +5°C контейнеры должны вывозиться не реже одного раза в сутки.",
+      "onTimeCount": "Вывезено вовремя",
+      "delayedCount": "С задержкой",
+      "avgOverflow": "Ср. простой переполн.",
+      "hoursShort": "{val} ч"
+    }
+  },
+  "binsPage": {
+    "title": "Контейнеры",
+    "subtitle": "{sites} площадок · {bins} контейнеров · маршруты строятся по общей заполненности группы",
+    "refresh": "Обновить",
+    "searchPlaceholder": "Поиск по адресу, району или штрих-коду датчика…",
+    "allDistricts": "Все районы",
+    "pills": {
+      "all": "Все площадки ({count})",
+      "route": "Нужен вывоз ≥ 85% ({count})",
+      "sensor": "Внимание датчику ({count})"
+    },
+    "totalLabel": "общая",
+    "singleBin": "1 бак",
+    "groupBins": "Группа: {count} бака",
+    "binShort": "Бак {num}",
+    "binFull": "Бак #{num}",
+    "groupStatus": {
+      "cleaning": "Выгружается",
+      "route": "В маршрут",
+      "maintenance": "Обслуживание",
+      "filling": "Заполняется",
+      "ok": "Место есть"
+    },
+    "binStatus": {
+      "Working": "Работает",
+      "Cleaning": "Выгружается",
+      "Maintenance": "Обслуживание",
+      "Inactive": "Отключён"
+    },
+    "barcodeTitle": "Штрих-код датчика",
+    "emptyTitle": "Площадки не найдены",
+    "emptyDesc": "Попробуйте изменить параметры поиска или сбросить фильтры.",
+    "pagination": {
+      "shown": "Показано {from}–{to} из {total} площадок",
+      "perPage": "{count} на странице"
+    },
+    "drawer": {
+      "groupTotal": "общая по группе: {pct}%",
+      "siblingsTitle": "Баки на площадке (общая: {pct}%)",
+      "volumeAndRoute": "Объём {vol} м³ · {hint}",
+      "includedInRoute": "Площадка включена в маршрут",
+      "spaceAvailable": "Свободное место в группе есть",
+      "sensorSection": "Датчик контейнера",
+      "sensorOnline": "На связи · Заряд {pct}%",
+      "sensorOffline": "Нет связи с датчиком",
+      "openDevice": "Датчик",
+      "historySection": "Динамика бака за 24 часа",
+      "statusSection": "Статус контейнера",
+      "cleaningNotice": "Контейнер сейчас выгружается экипажем. Завершить выгрузку можно в разделе «Режим водителя».",
+      "openDriverMode": "Перейти в Режим водителя",
+      "statusUpdated": "Статус контейнера обновлён: «{status}»",
+      "statusFailed": "Не удалось изменить статус контейнера"
+    }
+  },
+  "devicesPage": {
+    "title": "Устройства",
+    "subtitle": "{count} устройств в парке",
+    "printLabels": "Печать этикеток",
+    "printLabelsToast": "Подготовлен лист этикеток со штрих-кодами",
+    "checkAll": "Проверить связь",
+    "checkAllToast": "Опрос датчиков выполнен",
+    "searchPlaceholder": "Сканируйте штрих-код, адрес или контроллер (ESP32)…",
+    "filters": {
+      "all": "Все ({count})",
+      "offline": "Нет связи ({count})",
+      "low": "Заряд ≤ 25% ({count})",
+      "free": "Свободные ({count})"
+    },
+    "offline": "Офлайн",
+    "freeTitle": "Свободен · на складе",
+    "freeSub": "Готов к привязке к баку",
+    "fillTooltip": "Заполненность бака: {pct}%",
+    "signalTooltip": "Сигнал: {lvl}/4",
+    "emptyTitle": "Устройства по фильтру не найдены",
+    "emptyDesc": "Измените поисковый запрос или выберите другой фильтр.",
+    "pagination": {
+      "shown": "Показано {from}–{to} из {total}",
+      "perPage": "{count} на странице"
+    },
+    "timeAgo": {
+      "justNow": "Только что",
+      "minutes": "{count} мин назад",
+      "hours": "{count} ч назад"
+    },
+    "drawer": {
+      "onlineStatus": "На связи · {ago}",
+      "offlineStatus": "Нет связи · {ago}",
+      "printBarcode": "Печать штрих-кода",
+      "printBarcodeToast": "Штрих-код {code} отправлен на печать",
+      "battery": "Заряд батареи",
+      "signal": "Качество связи",
+      "signalGood": "Хороший",
+      "signalWeak": "Слабый",
+      "noSignal": "Нет связи",
+      "linkedSection": "Установлен в контейнере",
+      "binFill": "Заполненность бака: {pct}%",
+      "openBin": "Открыть",
+      "unbind": "Отвязать от контейнера",
+      "unboundToast": "Датчик {code} отвязан и переведён в свободные",
+      "freePrompt": "Датчик свободен. Выберите контейнер для установки:",
+      "selectFreeBin": "Выберите свободный контейнер…",
+      "boundToast": "Датчик {code} привязан к площадке «{addr}»",
+      "capabilitiesSection": "Комплектация устройства",
+      "maintenanceSection": "Обслуживание",
+      "requestReading": "Запросить свежий замер",
+      "pingSuccess": "Датчик {code}: связь подтверждена",
+      "reportTech": "Отправить заявку технику",
+      "techSuccess": "Заявка по датчику {code} передана технику"
+    }
+  },
+  "driversPage": {
+    "title": "Водители и маршруты",
+    "subtitle": "Текущие экипажи на линии, прогресс объезда и корректировка маршрутов",
+    "openDriverMode": "Режим водителя",
+    "crewsTitle": "Экипажи на смене ({count})",
+    "onLineBadge": "На линии: {count}",
+    "stopsProgress": "{done} из {total} точек",
+    "noRoute": "Без маршрута",
+    "zoneAndPhone": "Зона: {zone} · Телефон: {phone}",
+    "contact": "Связаться",
+    "contactToast": "Запрос связи с водителем ({phone})",
+    "addDetour": "Внеплановый заезд",
+    "metrics": {
+      "progress": "Прогресс маршрута",
+      "stopsSlash": "{done} / {total} точек",
+      "distance": "Дистанция маршрута",
+      "distanceVal": "{km} км",
+      "eta": "Осталось до завершения",
+      "etaHoursMin": "{h} ч {m} мин",
+      "etaMin": "{m} мин",
+      "waiting": "Ожидает задания"
+    },
+    "mapEmpty": "У экипажа пока нет активного маршрута — добавьте точку, чтобы начать смену",
+    "stopsTitle": "Точки маршрута по порядку",
+    "stopsEmpty": "Список остановок пуст",
+    "addedByDispatcher": "Добавлен диспетчером",
+    "remove": "Убрать",
+    "detourRemoved": "Внеплановый заезд убран, маршрут пересчитан",
+    "detourAdded": "Добавлен внеплановый заезд: {address}",
+    "crewStatus": {
+      "OnRoute": "В пути",
+      "Cleaning": "На выгрузке",
+      "Free": "Свободен",
+      "Maintenance": "На обслуживании"
+    },
+    "stopStatus": {
+      "Completed": "Вывезен",
+      "Cleaning": "Выгружается",
+      "Issue": "Проблема",
+      "Detour": "Внеплановый"
+    },
+    "modal": {
+      "title": "Добавить внеплановый заезд",
+      "fillLevel": "Заполненность {pct}%",
+      "add": "Добавить",
+      "allIncluded": "Все срочные площадки уже включены в маршрут"
+    }
+  },
+  "driverModePage": {
+    "title": "Режим водителя",
+    "subtitle": "{driver} · {truck} · {district}",
+    "completedPill": "Выполнено: {done} из {total} точек",
+    "crewSelectLabel": "Экипаж",
+    "cleaningBadge": "Идёт выгрузка контейнера",
+    "stopOf": "Остановка {current} из {total}",
+    "stats": {
+      "fillLevel": "Заполненность",
+      "volume": "Объём бака",
+      "pointStatus": "Статус точки",
+      "unloading": "Выгружается",
+      "waiting": "Ожидает"
+    },
+    "cleaningBannerTitle": "Контейнер переведён в статус выгрузки",
+    "cleaningBannerSub": "После завершения нажмите «Подтвердить вывоз»",
+    "notePlaceholder": "Комментарий к вывозу (необязательно)…",
+    "defaultHint": "Подъезд к площадке в штатном режиме",
+    "startCleaning": "Начать выгрузку",
+    "confirmPickup": "Подтвердить вывоз",
+    "navigation": "Навигация",
+    "navigationToast": "Открытие навигации до «{address}»",
+    "reportIssue": "Сообщить о проблеме",
+    "queueTitle": "Очередь остановок",
+    "remainingBadge": "Осталось: {count}",
+    "status": {
+      "Completed": "Вывезен",
+      "Issue": "Проблема",
+      "Cleaning": "Выгрузка",
+      "Current": "Текущая"
+    },
+    "doneTitle": "Маршрут полностью выполнен",
+    "doneDesc": "Все {count} контейнерных площадок вывезены и подтверждены. Можно возвращаться на базу или запросить новое задание у диспетчера.",
+    "backToDrivers": "К списку маршрутов",
+    "noStopsTitle": "Нет назначенных точек",
+    "noStopsDesc": "Ожидайте новое задание от диспетчера или выберите другой активный экипаж.",
+    "toasts": {
+      "cleaningStarted": "Статус контейнера изменён на «Выгружается»",
+      "pickupConfirmed": "Вывоз подтверждён · Оповещения по площадке закрыты",
+      "issueReported": "Проблема зафиксирована и передана диспетчеру"
+    },
+    "issueModal": {
+      "title": "Сообщить о проблеме на площадке",
+      "blocked": "Проезд к площадке перекрыт",
+      "parkedCars": "Мешают припаркованные автомобили",
+      "damaged": "Контейнер повреждён, нужен ремонт",
+      "bulky": "Крупногабаритный мусор рядом с площадкой"
+    }
+  },
+  "sensorTelemetry": {
+    "sectionTitle": "Показания датчиков",
+    "fillSection": "Ультразвуковой датчик",
+    "fillState": {
+      "ok": "Норма",
+      "warn": "Скоро заполнится",
+      "full": "Требует вывоза",
+      "error": "Ошибка датчика"
+    },
+    "distance": "Расстояние до мусора",
+    "distanceUnit": "см",
+    "smokeSection": "Датчик дыма и газа",
+    "smokeState": {
+      "warmup": "Прогрев",
+      "ok": "Норма",
+      "warn": "Повышенный уровень",
+      "alarm": "Дым / Возгорание!"
+    },
+    "warmupLeft": "Прогрев · {sec} с",
+    "smokeValue": "Текущее значение",
+    "smokeBaseline": "Базовый уровень",
+    "uptime": "Время работы",
+    "clients": "Подключения к точке",
+    "uptimeDays": "{d} д {h} ч",
+    "uptimeHours": "{h} ч {m} мин",
+    "uptimeMins": "{m} мин",
+    "uptimeSecs": "{s} с",
+    "smokeBadgeShort": "Дым!"
   }
 }

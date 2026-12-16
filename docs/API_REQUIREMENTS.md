@@ -106,8 +106,16 @@ Legacy Host controllers (`/api/bins`, `/api/alerts`, `/api/cleaninglogs`, `/api/
     "binId": "0195f1a0-...",
     "ts": "2026-11-16T17:20:00Z",
     "fillLevelPct": 88.5,
+    "fillState": "warn",
+    "distanceCm": 8.6,
     "tempC": 4.5,
     "isSmokeDetected": false,
+    "smokeLevel": 392,
+    "smokeBaseline": 380,
+    "smokeState": "ok",
+    "smokeWarmupLeftSec": 0,
+    "uptimeSec": 84210,
+    "connectedClients": 0,
     "isOverloaded": false,
     "isFault": false,
     "batteryV": 3.84
@@ -172,7 +180,33 @@ Legacy Host controllers (`/api/bins`, `/api/alerts`, `/api/cleaninglogs`, `/api/
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/forecasts` | `forecasts:read` | Model summary (`modelName`, `maePctPoints`, `r2Score`, `routeThresholdPct`) and per-bin next-day fill forecasts (`predictedFillTomorrowPct`, `upperBound90Pct`, `recommendedForTomorrowRoute`). |
 
-### 2.7 Real-Time Updates (Future Enhancement)
+### 2.7 Devices (`/api/v1/devices`)
+
+| Method | Route | Suggested Access | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/devices` | `devices:read` | Paginated sensor hardware catalog (`PageResponse<DeviceDto>`). Query params: `search` (barcode, address, controller), `filter` (`all`, `offline`, `low`, `free`), `page`, `pageSize`. |
+| `GET` | `/api/v1/devices/unbound-bins` | `devices:edit` | List containers currently without a linked sensor (`UnboundBinOptionDto[]`). |
+| `POST` | `/api/v1/devices/{id}/bind` | `devices:edit` | Bind a spare sensor 1:1 to a container (`{ binId }`) → updated `DeviceDto`. |
+| `POST` | `/api/v1/devices/{id}/unbind` | `devices:edit` | Unbind a sensor from its container and return it to warehouse stock → updated `DeviceDto`. |
+| `POST` | `/api/v1/devices/{id}/ping` | `devices:edit` | Request a fresh telemetry check / connectivity ping from a sensor → updated `DeviceDto`. |
+| `POST` | `/api/v1/devices/{id}/maintenance` | `devices:edit` | Submit a technician maintenance ticket for a sensor → `204 No Content`. |
+
+### 2.8 Driver Crews & Route Execution (`/api/v1/drivers`)
+
+| Method | Route | Suggested Access | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/drivers/crews` | `routes:read` | List shift crews (`DriverCrewDto[]`) with truck info, status (`OnRoute`, `Cleaning`, `Free`, `Maintenance`), route distance/ETA, and ordered stops. |
+| `POST` | `/api/v1/drivers/crews/{crewId}/detours/{binId}` | `routes:edit` | Add a manual detour stop to a crew's route and return updated `DriverCrewDto`. |
+| `DELETE` | `/api/v1/drivers/crews/{crewId}/detours/{binId}` | `routes:edit` | Remove a manual detour stop from a crew's route and return updated `DriverCrewDto`. |
+| `POST` | `/api/v1/drivers/stops/issue` | `pickups:create` | Report an on-site obstacle or bin issue during driver shift (`{ binId, reason }`) → `204 No Content`. |
+
+### 2.9 Operational Metrics (`/api/v1/metrics`)
+
+| Method | Route | Suggested Access | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/metrics/overview` | `forecasts:read` | Aggregated fill-level trends, pickup counts, reaction time, district load breakdown, and SanPiN compliance metrics (`MetricsOverviewDto`). Query params: `period` (`today`, `week`, `month`), `district`. |
+
+### 2.10 Real-Time Updates (Future Enhancement)
 
 To avoid polling `GET /api/v1/bins` and `GET /api/v1/alerts`, consider adding either:
 - **Server-Sent Events (SSE)**: `GET /api/v1/events/stream` emitting `bin.telemetry`, `bin.status`, and `alert.created` events, or

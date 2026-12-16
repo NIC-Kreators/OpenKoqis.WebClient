@@ -263,16 +263,16 @@ const navSections = computed<Array<{ label: string; items: NavItem[] }>>(() => [
     label: t('nav.sections.overview'),
     items: [
       { id: 'main', label: t('nav.items.main'), to: '/dashboard', icon: Home },
-      { id: 'metrics', label: t('nav.items.metrics'), icon: LayoutDashboard }
+      { id: 'metrics', label: t('nav.items.metrics'), to: '/metrics', icon: LayoutDashboard }
     ]
   },
   {
     label: t('nav.sections.operations'),
     items: [
-      { id: 'bins', label: t('nav.items.bins'), icon: Trash2 },
-      { id: 'devices', label: t('nav.items.devices'), icon: Cpu },
-      { id: 'drivers', label: t('nav.items.drivers'), icon: Truck },
-      { id: 'driver-view', label: t('nav.items.driverView'), icon: Navigation }
+      { id: 'bins', label: t('nav.items.bins'), to: '/bins', icon: Trash2 },
+      { id: 'devices', label: t('nav.items.devices'), to: '/devices', icon: Cpu },
+      { id: 'drivers', label: t('nav.items.drivers'), to: '/drivers', icon: Truck },
+      { id: 'driver-view', label: t('nav.items.driverView'), to: '/driver-mode', icon: Navigation }
     ]
   },
   {

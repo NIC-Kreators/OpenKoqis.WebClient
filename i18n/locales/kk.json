@@ -699,5 +699,309 @@
       "delete": "Жою",
       "resolve": "Жабу"
     }
+  },
+  "metricsPage": {
+    "title": "Метрикалар",
+    "subtitle": "Толу динамикасы, шығару тиімділігі және ертеңгі жүктеме болжамы",
+    "periods": {
+      "today": "Бүгін",
+      "week": "7 күн",
+      "month": "30 күн"
+    },
+    "allDistricts": "Барлық аудандар",
+    "export": "Экспорт",
+    "exportSuccess": "Есеп дайындалып жүктелді (CSV)",
+    "kpi": {
+      "avgFill": "Орташа толу деңгейі",
+      "avgFillAll": "Барлық белсенді контейнерлер бойынша",
+      "deltaPrevToday": "кешегіден {delta}%",
+      "deltaPrevWeek": "өткен аптадан {delta}%",
+      "deltaPrevMonth": "өткен айдан {delta}%",
+      "pickups": "Орындалған шығарулар",
+      "onTime": "{pct}% уақытында",
+      "forPeriod": "Кезең: {period}",
+      "reaction": "Орташа әрекет уақыты",
+      "reactionUnit": "{min} мин",
+      "reactionSub": "Толу сигналынан шығаруға дейін",
+      "forecastRisk": "Толу болжамы",
+      "forTomorrow": "Ертеңге",
+      "riskSub": "85%-дан жоғары қауіпті нүктелер"
+    },
+    "chart": {
+      "title": "Толу деңгейі және шығару саны",
+      "subtitle": "«{period}» кезеңі бойынша толық сандарды көру үшін бағанға апарыңыз",
+      "fillLegend": "Толу деңгейі",
+      "pickupsLegend": "Шығарулар",
+      "tooltip": "Толу: {fill}% · Шығарулар: {pickups}"
+    },
+    "districts": {
+      "title": "Аудандар бойынша жүктеме",
+      "subtitle": "Метрикаларды сүзу үшін ауданды таңдаңыз",
+      "reset": "Қалпына келтіру",
+      "pickupsCount": "{count} шығару",
+      "overdueCount": "{count} кешіктір."
+    },
+    "forecast": {
+      "title": "Ертеңгі толу болжамы",
+      "subtitle": "Жоспарлы шығаруды қажет етуі мүмкін нүктелер",
+      "threshold": "Бағыт шегі: {pct}%",
+      "upperBound": "жоғарғы шек {pct}% дейін",
+      "addToPlan": "Жоспарға",
+      "inPlan": "Жоспарда",
+      "normal": "Қалыпты",
+      "addedToast": "Нүкте ертеңгі бағыт жоспарына қосылды",
+      "removedToast": "Нүкте алдын ала жоспардан алынды",
+      "empty": "Таңдалған ауданда нүктелер жоқ"
+    },
+    "sanpin": {
+      "title": "Санитарлық шығару режимі",
+      "subtitle": "Алматы ауа райына сәйкес шығару аралықтарын бақылау",
+      "outsideTemp": "Сыртта {temp}",
+      "inNorm": "қалыпты",
+      "ruleCool": "3 тәулікте кемінде 1 рет шығару",
+      "ruleWarm": "Күнделікті шығару (жылы кезең)",
+      "descCool": "Ауа температурасы +5°C және одан төмен болғанда 72 сағатқа дейінгі аралық рұқсат етіледі.",
+      "descWarm": "+5°C-тан жоғары температурада контейнерлер тәулігіне кемінде бір рет шығарылуы тиіс.",
+      "onTimeCount": "Уақытында шығарылды",
+      "delayedCount": "Кешігумен",
+      "avgOverflow": "Орт. толып тұру",
+      "hoursShort": "{val} сағ"
+    }
+  },
+  "binsPage": {
+    "title": "Контейнерлер",
+    "subtitle": "{sites} алаң · {bins} контейнер · бағыттар топтың жалпы толуы бойынша құрылады",
+    "refresh": "Жаңарту",
+    "searchPlaceholder": "Мекенжай, аудан немесе датчик штрих-коды бойынша іздеу…",
+    "allDistricts": "Барлық аудандар",
+    "pills": {
+      "all": "Барлық алаңдар ({count})",
+      "route": "Шығару керек ≥ 85% ({count})",
+      "sensor": "Датчик назары ({count})"
+    },
+    "totalLabel": "жалпы",
+    "singleBin": "1 бак",
+    "groupBins": "Топ: {count} бак",
+    "binShort": "Бак {num}",
+    "binFull": "Бак #{num}",
+    "groupStatus": {
+      "cleaning": "Түсірілуде",
+      "route": "Бағытқа",
+      "maintenance": "Қызмет көрсету",
+      "filling": "Толуда",
+      "ok": "Орын бар"
+    },
+    "binStatus": {
+      "Working": "Жұмыс істейді",
+      "Cleaning": "Түсірілуде",
+      "Maintenance": "Қызмет көрсету",
+      "Inactive": "Өшірілген"
+    },
+    "barcodeTitle": "Датчик штрих-коды",
+    "emptyTitle": "Алаңдар табылмады",
+    "emptyDesc": "Іздеу сұрауын өзгертіп немесе сүзгілерді тазалап көріңіз.",
+    "pagination": {
+      "shown": "{total} алаңның {from}–{to} көрсетілді",
+      "perPage": "Бетте {count}"
+    },
+    "drawer": {
+      "groupTotal": "топ бойынша жалпы: {pct}%",
+      "siblingsTitle": "Алаңдағы бактар (жалпы: {pct}%)",
+      "volumeAndRoute": "Көлемі {vol} м³ · {hint}",
+      "includedInRoute": "Алаң бағытқа қосылған",
+      "spaceAvailable": "Топта бос орын бар",
+      "sensorSection": "Контейнер датчигі",
+      "sensorOnline": "Байланыста · Заряд {pct}%",
+      "sensorOffline": "Датчикпен байланыс жоқ",
+      "openDevice": "Датчик",
+      "historySection": "24 сағат ішіндегі динамика",
+      "statusSection": "Контейнер мәртебесі",
+      "cleaningNotice": "Контейнерді қазір экипаж түсіріп жатыр. Шығаруды «Жүргізуші режимінде» растауға болады.",
+      "openDriverMode": "Жүргізуші режиміне өту",
+      "statusUpdated": "Контейнер мәртебесі жаңартылды: «{status}»",
+      "statusFailed": "Контейнер мәртебесін өзгерту сәтсіз аяқталды"
+    }
+  },
+  "devicesPage": {
+    "title": "Құрылғылар",
+    "subtitle": "Паркте {count} құрылғы",
+    "printLabels": "Жапсырмаларды басып шығару",
+    "printLabelsToast": "Штрих-код жапсырмалары дайындалды",
+    "checkAll": "Байланысты тексеру",
+    "checkAllToast": "Датчиктерді тексеру аяқталды",
+    "searchPlaceholder": "Штрих-код, мекенжай немесе контроллерді (ESP32) енгізіңіз…",
+    "filters": {
+      "all": "Барлығы ({count})",
+      "offline": "Байланыс жоқ ({count})",
+      "low": "Заряд ≤ 25% ({count})",
+      "free": "Бос ({count})"
+    },
+    "offline": "Офлайн",
+    "freeTitle": "Бос · қоймада",
+    "freeSub": "Бакқа байлауға дайын",
+    "fillTooltip": "Бактың толуы: {pct}%",
+    "signalTooltip": "Сигнал: {lvl}/4",
+    "emptyTitle": "Сүзгі бойынша құрылғылар табылмады",
+    "emptyDesc": "Іздеу сұрауын немесе сүзгіні өзгертіңіз.",
+    "pagination": {
+      "shown": "{total} ішінен {from}–{to} көрсетілді",
+      "perPage": "Бетте {count}"
+    },
+    "timeAgo": {
+      "justNow": "Дәл қазір",
+      "minutes": "{count} мин бұрын",
+      "hours": "{count} сағ бұрын"
+    },
+    "drawer": {
+      "onlineStatus": "Байланыста · {ago}",
+      "offlineStatus": "Байланыс жоқ · {ago}",
+      "printBarcode": "Штрих-кодты басып шығару",
+      "printBarcodeToast": "{code} штрих-коды басып шығаруға жіберілді",
+      "battery": "Батарея заряды",
+      "signal": "Байланыс сапасы",
+      "signalGood": "Жақсы",
+      "signalWeak": "Әлсіз",
+      "noSignal": "Байланыс жоқ",
+      "linkedSection": "Орнатылған контейнер",
+      "binFill": "Бактың толуы: {pct}%",
+      "openBin": "Ашу",
+      "unbind": "Контейнерден ажырату",
+      "unboundToast": "{code} датчигі ажыратылып бос күйге өтті",
+      "freePrompt": "Датчик бос. Орнату үшін контейнер таңдаңыз:",
+      "selectFreeBin": "Бос контейнерді таңдаңыз…",
+      "boundToast": "{code} датчигі «{addr}» алаңына байланды",
+      "capabilitiesSection": "Құрылғы жабдықталуы",
+      "maintenanceSection": "Қызмет көрсету",
+      "requestReading": "Жаңа өлшем сұрау",
+      "pingSuccess": "{code} датчигі: байланыс расталды",
+      "reportTech": "Техникке өтінім жіберу",
+      "techSuccess": "{code} датчигі бойынша өтінім техникке берілді"
+    }
+  },
+  "driversPage": {
+    "title": "Жүргізушілер және бағыттар",
+    "subtitle": "Желідегі экипаждар, айналым барысы және бағыттарды түзету",
+    "openDriverMode": "Жүргізуші режимі",
+    "crewsTitle": "Ауысымдағы экипаждар ({count})",
+    "onLineBadge": "Желіде: {count}",
+    "stopsProgress": "{total} нүктенің {done}",
+    "noRoute": "Бағыт жоқ",
+    "zoneAndPhone": "Аймақ: {zone} · Телефон: {phone}",
+    "contact": "Байланысу",
+    "contactToast": "Жүргізушімен байланыс сұранысы ({phone})",
+    "addDetour": "Жоспардан тыс кіру",
+    "metrics": {
+      "progress": "Бағыт барысы",
+      "stopsSlash": "{done} / {total} нүкте",
+      "distance": "Бағыт қашықтығы",
+      "distanceVal": "{km} км",
+      "eta": "Аяқталуына қалды",
+      "etaHoursMin": "{h} сағ {m} мин",
+      "etaMin": "{m} мин",
+      "waiting": "Тапсырма күтуде"
+    },
+    "mapEmpty": "Экипажда белсенді бағыт жоқ — ауысымды бастау үшін нүкте қосыңыз",
+    "stopsTitle": "Ретімен бағыт нүктелері",
+    "stopsEmpty": "Аялдамалар тізімі бос",
+    "addedByDispatcher": "Диспетчер қосқан",
+    "remove": "Алып тастау",
+    "detourRemoved": "Жоспардан тыс нүкте алынды, бағыт қайта есептелді",
+    "detourAdded": "Жоспардан тыс кіру қосылды: {address}",
+    "crewStatus": {
+      "OnRoute": "Жолда",
+      "Cleaning": "Түсіруде",
+      "Free": "Бос",
+      "Maintenance": "Қызмет көрсетуде"
+    },
+    "stopStatus": {
+      "Completed": "Шығарылды",
+      "Cleaning": "Түсірілуде",
+      "Issue": "Мәселе",
+      "Detour": "Жоспардан тыс"
+    },
+    "modal": {
+      "title": "Жоспардан тыс кіру қосу",
+      "fillLevel": "Толу деңгейі {pct}%",
+      "add": "Қосу",
+      "allIncluded": "Барлық шұғыл алаңдар бағытқа қосылған"
+    }
+  },
+  "driverModePage": {
+    "title": "Жүргізуші режимі",
+    "subtitle": "{driver} · {truck} · {district}",
+    "completedPill": "Орындалды: {total} ішінен {done}",
+    "crewSelectLabel": "Экипаж",
+    "cleaningBadge": "Контейнер түсірілуде",
+    "stopOf": "{total} аялдаманың {current}",
+    "stats": {
+      "fillLevel": "Толу деңгейі",
+      "volume": "Бак көлемі",
+      "pointStatus": "Нүкте мәртебесі",
+      "unloading": "Түсірілуде",
+      "waiting": "Күтуде"
+    },
+    "cleaningBannerTitle": "Контейнер түсіру мәртебесіне ауыстырылды",
+    "cleaningBannerSub": "Аяқталған соң «Шығаруды растау» түймесін басыңыз",
+    "notePlaceholder": "Шығаруға түсініктеме (міндетті емес)…",
+    "defaultHint": "Алаңға штаттық кіру",
+    "startCleaning": "Түсіруді бастау",
+    "confirmPickup": "Шығаруды растау",
+    "navigation": "Навигация",
+    "navigationToast": "«{address}» мекенжайына навигация ашылуда",
+    "reportIssue": "Мәселе туралы хабарлау",
+    "queueTitle": "Аялдамалар кезегі",
+    "remainingBadge": "Қалды: {count}",
+    "status": {
+      "Completed": "Шығарылды",
+      "Issue": "Мәселе",
+      "Cleaning": "Түсіру",
+      "Current": "Ағымдағы"
+    },
+    "doneTitle": "Бағыт толық орындалды",
+    "doneDesc": "Барлық {count} контейнерлік алаң шығарылып, расталды. Базаға оралуға немесе жаңа тапсырма сұрауға болады.",
+    "backToDrivers": "Бағыттар тізіміне",
+    "noStopsTitle": "Тағайындалған нүктелер жоқ",
+    "noStopsDesc": "Диспетчерден жаңа тапсырма күтіңіз немесе басқа белсенді экипажды таңдаңыз.",
+    "toasts": {
+      "cleaningStarted": "Контейнер мәртебесі «Түсірілуде» болып өзгертілді",
+      "pickupConfirmed": "Шығару расталды · Алаң ескертулері жабылды",
+      "issueReported": "Мәселе тіркеліп, диспетчерге жіберілді"
+    },
+    "issueModal": {
+      "title": "Алаңдағы мәселе туралы хабарлау",
+      "blocked": "Алаңға өту жолы жабық",
+      "parkedCars": "Тұрақтағы көліктер кедергі келтіруде",
+      "damaged": "Контейнер бүлінген, жөндеу қажет",
+      "bulky": "Алаң жанында ірі габаритті қоқыс бар"
+    }
+  },
+  "sensorTelemetry": {
+    "sectionTitle": "Датчик көрсеткіштері",
+    "fillSection": "Ультрадыбыстық датчик",
+    "fillState": {
+      "ok": "Қалыпты",
+      "warn": "Жуырда толады",
+      "full": "Шығару қажет",
+      "error": "Датчик қатесі"
+    },
+    "distance": "Қоқысқа дейінгі қашықтық",
+    "distanceUnit": "см",
+    "smokeSection": "Түтін және газ датчигі",
+    "smokeState": {
+      "warmup": "Қызуда",
+      "ok": "Қалыпты",
+      "warn": "Жоғары деңгей",
+      "alarm": "Түтін / Өрт!"
+    },
+    "warmupLeft": "Қызуда · {sec} с",
+    "smokeValue": "Ағымдағы мән",
+    "smokeBaseline": "Базалық деңгей",
+    "uptime": "Жұмыс уақыты",
+    "clients": "Қосылған клиенттер",
+    "uptimeDays": "{d} к {h} сағ",
+    "uptimeHours": "{h} сағ {m} мин",
+    "uptimeMins": "{m} мин",
+    "uptimeSecs": "{s} с",
+    "smokeBadgeShort": "Түтін!"
   }
 }
