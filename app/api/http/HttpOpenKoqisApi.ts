@@ -8,6 +8,7 @@ import type {
   BinStatus,
   BinTelemetryDto,
   ConfirmPickupRequest,
+  CreateIituDemoRequest,
   CreateRoleRequest,
   CreateRootAdminRequest,
   CreateRootAdminResponse,
@@ -15,9 +16,13 @@ import type {
   CreateUserResponse,
   CurrentUserResponse,
   DashboardSummaryDto,
+  DemoBinDetailsResponse,
+  DemoBinResponse,
+  DemoTelemetrySnapshotResponse,
   DeviceDto,
   DriverCrewDto,
   EmailCodeChallengeResponse,
+  FillSensorState,
   FinishEmailCodeSignInRequest,
   FinishPasskeyRegistrationRequest,
   FinishPasskeySignInRequest,
@@ -43,6 +48,7 @@ import type {
   RootSetupStatusResponse,
   SetPasswordRequest,
   SignInRequest,
+  SmokeSensorState,
   StartEmailCodeSignInRequest,
   UnboundBinOptionDto,
   UpdateRoleRequest,
@@ -572,21 +578,40 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
 
   // Proposed v1 endpoints below (see docs/API_REQUIREMENTS.md)
   bins = {
-    getAll: (params?: GetBinsParams) =>
-      this.request<BinDto[]>('/api/v1/bins', {
-        query: params
-          ? {
-              status: params.status,
-              district: params.district,
-              minFillLevel: params.minFillLevel
-            }
-          : undefined
-      }),
+    getAll: async (params?: GetBinsParams) => {
+      const demoBins = await this.demo.getBins()
+      const perSiteCounter = new Map<string, number>()
+      let mapped = demoBins.map(demoBin => {
+        const siteKey = demoBin.address || demoBin.id
+        const nextNum = (perSiteCounter.get(siteKey) ?? 0) + 1
+        perSiteCounter.set(siteKey, nextNum)
+        return this.mapDemoBinToBinDto(demoBin, nextNum)
+      })
 
-    getById: (id: string) => this.request<BinDto>(`/api/v1/bins/${id}`),
+      if (params?.status) {
+        mapped = mapped.filter(b => b.status === params.status)
+      }
+      if (params?.district) {
+        mapped = mapped.filter(b => b.district === params.district)
+      }
+      if (params?.minFillLevel != null) {
+        mapped = mapped.filter(b => b.fillLevelPct >= params.minFillLevel!)
+      }
+      return mapped
+    },
 
-    getTelemetryHistory: (id: string) =>
-      this.request<BinTelemetryDto[]>(`/api/v1/bins/${id}/telemetry`),
+    getById: async (id: string) => {
+      const details = await this.demo.getBinById(id)
+      return this.mapDemoBinToBinDto(details, 1)
+    },
+
+    getTelemetryHistory: async (id: string) => {
+      const details = await this.demo.getBinById(id, { limit: 30 })
+      const sorted = [...details.history].sort(
+        (a, b) => Date.parse(b.recordedAt) - Date.parse(a.recordedAt)
+      )
+      return sorted.map(snap => this.mapDemoTelemetryToDto(details.id, snap))
+    },
 
     updateStatus: (id: string, status: BinStatus) =>
       this.request<BinDto>(`/api/v1/bins/${id}/status`, {
@@ -714,6 +739,166 @@ export class HttpOpenKoqisApi implements IOpenKoqisApi {
               district: params.district
             }
           : undefined
+      })
+  }
+
+  private normalizeFillState = (
+    raw: string | null | undefined,
+    fillPercent: number
+  ): FillSensorState => {
+    const s = (raw ?? '').trim().toLowerCase()
+    if (s === 'ok' || s === 'warn' || s === 'full' || s === 'error') return s
+    if (fillPercent >= 90) return 'full'
+    if (fillPercent >= 70) return 'warn'
+    return 'ok'
+  }
+
+  private normalizeSmokeState = (raw: string | null | undefined): SmokeSensorState => {
+    const s = (raw ?? '').trim().toLowerCase()
+    if (s === 'warmup' || s === 'ok' || s === 'warn' || s === 'alarm') return s
+    return 'ok'
+  }
+
+  private mapDemoTelemetryToDto = (
+    binId: string,
+    snap: DemoTelemetrySnapshotResponse
+  ): BinTelemetryDto => {
+    const fillLevelPct = Math.max(0, Math.min(100, Math.round(snap.fillPercent)))
+    const fillState = this.normalizeFillState(snap.fillState, fillLevelPct)
+    const smokeState = this.normalizeSmokeState(snap.smokeState)
+    return {
+      binId,
+      ts: snap.recordedAt,
+      fillLevelPct,
+      fillState,
+      distanceCm: snap.distanceCm,
+      tempC: 20,
+      isSmokeDetected: smokeState === 'alarm',
+      smokeLevel: snap.smokeRaw,
+      smokeBaseline: snap.smokeBaseline,
+      smokeState,
+      smokeWarmupLeftSec: snap.warmupLeftSeconds,
+      uptimeSec: snap.uptimeSeconds,
+      connectedClients: null,
+      isOverloaded: fillLevelPct >= 95,
+      isFault: fillState === 'error',
+      batteryV: 3.95
+    }
+  }
+
+  private mapDemoBinToBinDto = (demoBin: DemoBinResponse, binNumber: number): BinDto => {
+    const lastTelemetry: BinTelemetryDto = demoBin.latestTelemetry
+      ? this.mapDemoTelemetryToDto(demoBin.id, demoBin.latestTelemetry)
+      : {
+          binId: demoBin.id,
+          ts: demoBin.createdAt,
+          fillLevelPct: 0,
+          fillState: 'ok',
+          distanceCm: null,
+          tempC: 20,
+          isSmokeDetected: false,
+          smokeLevel: null,
+          smokeBaseline: null,
+          smokeState: 'warmup',
+          smokeWarmupLeftSec: 0,
+          uptimeSec: null,
+          connectedClients: null,
+          isOverloaded: false,
+          isFault: false,
+          batteryV: 3.95
+        }
+
+    const lastSeenAt = demoBin.device?.lastSeenAt ?? demoBin.latestTelemetry?.recordedAt ?? null
+    const isOnline = lastSeenAt !== null && Date.now() - Date.parse(lastSeenAt) < 5 * 60 * 1000
+
+    return {
+      id: demoBin.id,
+      name: demoBin.name,
+      siteId: demoBin.address || demoBin.id,
+      binNumber,
+      address: demoBin.address,
+      district: 'Бостандыкский район',
+      type: 'Public',
+      lat: demoBin.latitude,
+      lon: demoBin.longitude,
+      volumeM3: 1.1,
+      status: 'Working',
+      cleaningStartedAt: null,
+      lastCleanedAt: null,
+      fillLevelPct: lastTelemetry.fillLevelPct,
+      tempC: lastTelemetry.tempC,
+      isSmokeDetected: lastTelemetry.isSmokeDetected,
+      isOverloaded: lastTelemetry.isOverloaded,
+      sensor: {
+        deviceId: demoBin.device?.id ?? demoBin.id,
+        barcode: demoBin.device?.deviceKey ?? demoBin.name,
+        firmware: 'ESP32',
+        batteryV: 3.95,
+        batteryPct: 100,
+        isOnline,
+        signalBars: isOnline ? 4 : 0,
+        modemType: 'Wi-Fi / MQTT',
+        lastRssiDbm: isOnline ? -58 : -110,
+        lastSeenAt: lastSeenAt ?? undefined
+      },
+      lastTelemetry
+    }
+  }
+
+  private normalizeDemoTelemetry = (
+    raw: DemoTelemetrySnapshotResponse
+  ): DemoTelemetrySnapshotResponse => ({
+    ...raw,
+    fillPercent: Number(raw.fillPercent),
+    distanceCm: Number(raw.distanceCm),
+    smokeRaw: Number(raw.smokeRaw),
+    smokeBaseline: Number(raw.smokeBaseline),
+    warmupLeftSeconds: Number(raw.warmupLeftSeconds),
+    uptimeSeconds: Number(raw.uptimeSeconds)
+  })
+
+  private normalizeDemoBin = (raw: DemoBinResponse): DemoBinResponse => ({
+    ...raw,
+    latitude: Number(raw.latitude),
+    longitude: Number(raw.longitude),
+    latestTelemetry: raw.latestTelemetry ? this.normalizeDemoTelemetry(raw.latestTelemetry) : null
+  })
+
+  demo = {
+    createIituBin: async (req?: CreateIituDemoRequest | null) => {
+      const res = await this.request<DemoBinResponse>('/api/v1/demo/iitu', {
+        method: 'POST',
+        body: req ?? {}
+      })
+      return this.normalizeDemoBin(res)
+    },
+
+    getBins: async () => {
+      const res = await this.request<DemoBinResponse[]>('/api/v1/demo/bins')
+      return res.map(this.normalizeDemoBin)
+    },
+
+    getBinById: async (id: string, params?: { limit?: number }) => {
+      const res = await this.request<DemoBinDetailsResponse>(
+        `/api/v1/demo/bins/${encodeURIComponent(id)}`,
+        {
+          query: params?.limit != null ? { limit: params.limit } : undefined
+        }
+      )
+      return {
+        ...this.normalizeDemoBin(res),
+        history: (res.history ?? []).map(this.normalizeDemoTelemetry)
+      }
+    },
+
+    deleteBin: (id: string) =>
+      this.request<void>(`/api/v1/demo/bins/${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      }),
+
+    reset: () =>
+      this.request<void>('/api/v1/demo/reset', {
+        method: 'DELETE'
       })
   }
 }

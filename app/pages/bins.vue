@@ -15,15 +15,26 @@
             </p>
           </div>
 
-          <button
-            type="button"
-            class="btn btn-secondary"
-            :disabled="isLoading"
-            @click="loadBins"
-          >
-            <RefreshCw :size="15" :class="{ 'is-spinning': isLoading }" />
-            <span>{{ t('binsPage.refresh') }}</span>
-          </button>
+          <div class="header-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              :disabled="isLoading"
+              @click="loadBins()"
+            >
+              <RefreshCw :size="15" :class="{ 'is-spinning': isLoading }" />
+              <span>{{ t('binsPage.refresh') }}</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              :disabled="isAddingBin"
+              @click="handleAddBin"
+            >
+              <Plus :size="15" />
+              <span>{{ isAddingBin ? t('binsPage.addingBin') : t('binsPage.addBin') }}</span>
+            </button>
+          </div>
         </div>
 
         <!-- Toolbar -->
@@ -294,6 +305,16 @@
           <Trash2 :size="26" class="empty-ico" />
           <div class="empty-title">{{ t('binsPage.emptyTitle') }}</div>
           <p class="empty-desc">{{ t('binsPage.emptyDesc') }}</p>
+          <button
+            v-if="bins.length === 0"
+            type="button"
+            class="btn btn-primary empty-cta"
+            :disabled="isAddingBin"
+            @click="handleAddBin"
+          >
+            <Plus :size="15" />
+            <span>{{ isAddingBin ? t('binsPage.addingBin') : t('binsPage.addBin') }}</span>
+          </button>
         </div>
 
         <!-- Pagination -->
@@ -533,9 +554,34 @@
               </button>
             </div>
           </div>
+
+          <div class="pop-danger-zone">
+            <button
+              type="button"
+              class="btn btn-danger-ghost btn-xs"
+              @click="openDeleteModal(selectedBin)"
+            >
+              <Trash2 :size="13" />
+              <span>{{ t('binsPage.drawer.deleteBin') }}</span>
+            </button>
+          </div>
         </div>
       </aside>
     </Transition>
+
+    <UsersConfirmActionModal
+      :open="Boolean(binPendingDelete)"
+      :dark="isDark"
+      tone="danger"
+      :title="t('binsPage.drawer.deleteTitle')"
+      :description="t('binsPage.drawer.deleteDesc', { name: binPendingDelete?.name || binPendingDelete?.address || '' })"
+      :confirm-label="t('binsPage.drawer.deleteConfirm')"
+      :loading-label="t('binsPage.drawer.deleting')"
+      :loading="isDeletingBin"
+      :error="deleteError"
+      @close="closeDeleteModal"
+      @confirm="confirmDeleteBin"
+    />
   </div>
 </template>
 
@@ -549,6 +595,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Flame,
+  Plus,
   RefreshCw,
   Search,
   Trash2,
@@ -557,6 +604,7 @@ import {
 import type { BinDto, BinStatus, BinTelemetryDto } from '~/api/types'
 import { useApi } from '~/composables/useApi'
 import { useAuth } from '~/composables/useAuth'
+import { useTheme } from '~/composables/useTheme'
 import { useToast } from '~/composables/useToast'
 
 definePageMeta({
@@ -581,12 +629,18 @@ const { t } = useI18n()
 const route = useRoute()
 const api = useApi()
 const { hasAccess } = useAuth()
+const { isDark } = useTheme()
 const toast = useToast()
 
 const bins = ref<BinDto[]>([])
 const hasLoaded = ref(false)
 const isLoading = ref(false)
+const isAddingBin = ref(false)
 const isUpdatingStatus = ref(false)
+const binPendingDelete = ref<BinDto | null>(null)
+const isDeletingBin = ref(false)
+const deleteError = ref<string | null>(null)
+let pollTimer: ReturnType<typeof setInterval> | null = null
 
 const searchQuery = ref('')
 const districtFilter = ref('all')
@@ -924,16 +978,100 @@ const changeBinStatus = async (binId: string, status: BinStatus) => {
   }
 }
 
-const loadBins = async () => {
-  isLoading.value = true
+const loadBins = async (options?: { silent?: boolean }) => {
+  if (!options?.silent) {
+    isLoading.value = true
+  }
   try {
     bins.value = await api.bins.getAll()
     if (!hasLoaded.value && allGroups.value.length > 0) {
       expandedSites.value = new Set([allGroups.value[0]!.siteId])
     }
+    if (selectedBinId.value) {
+      if (bins.value.some(b => b.id === selectedBinId.value)) {
+        try {
+          telemetryHistory.value = await api.bins.getTelemetryHistory(selectedBinId.value)
+        } catch {
+          // Keep last telemetry snapshot during background refresh
+        }
+      } else {
+        closePopover()
+      }
+    }
+  } catch {
+    if (!options?.silent) {
+      toast.push({
+        tone: 'danger',
+        title: t('binsPage.loadFailed'),
+        autoHideMs: 3500
+      })
+    }
   } finally {
-    isLoading.value = false
+    if (!options?.silent) {
+      isLoading.value = false
+    }
     hasLoaded.value = true
+  }
+}
+
+const handleAddBin = async () => {
+  if (isAddingBin.value) return
+  isAddingBin.value = true
+  try {
+    const created = await api.demo.createIituBin()
+    await loadBins({ silent: true })
+    const siteKey = created.address || created.id
+    const next = new Set(expandedSites.value)
+    next.add(siteKey)
+    expandedSites.value = next
+    toast.push({
+      tone: 'green',
+      title: t('binsPage.binAdded', { name: created.name || created.address }),
+      autoHideMs: 3500
+    })
+  } catch {
+    toast.push({
+      tone: 'danger',
+      title: t('binsPage.binAddFailed'),
+      autoHideMs: 3500
+    })
+  } finally {
+    isAddingBin.value = false
+  }
+}
+
+const openDeleteModal = (bin: BinDto) => {
+  deleteError.value = null
+  binPendingDelete.value = bin
+}
+
+const closeDeleteModal = () => {
+  if (isDeletingBin.value) return
+  binPendingDelete.value = null
+  deleteError.value = null
+}
+
+const confirmDeleteBin = async () => {
+  const target = binPendingDelete.value
+  if (!target || isDeletingBin.value) return
+  isDeletingBin.value = true
+  deleteError.value = null
+  try {
+    await api.demo.deleteBin(target.id)
+    binPendingDelete.value = null
+    if (selectedBinId.value === target.id) {
+      closePopover()
+    }
+    await loadBins({ silent: true })
+    toast.push({
+      tone: 'green',
+      title: t('binsPage.drawer.binDeleted'),
+      autoHideMs: 3200
+    })
+  } catch (err: unknown) {
+    deleteError.value = err instanceof Error ? err.message : t('binsPage.drawer.deleteFailed')
+  } finally {
+    isDeletingBin.value = false
   }
 }
 
@@ -953,9 +1091,18 @@ onMounted(async () => {
   if (typeof route.query.binId === 'string' && route.query.binId) {
     void openPopover(route.query.binId)
   }
+  if (import.meta.client) {
+    pollTimer = setInterval(() => {
+      void loadBins({ silent: true })
+    }, 5000)
+  }
 })
 
 onUnmounted(() => {
+  if (pollTimer) {
+    clearInterval(pollTimer)
+    pollTimer = null
+  }
   if (import.meta.client) {
     document.removeEventListener('keydown', handleKeydown)
     window.removeEventListener('resize', handleViewportChange)
@@ -1004,6 +1151,13 @@ onUnmounted(() => {
   color: var(--text-3);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1036,6 +1190,38 @@ onUnmounted(() => {
 .btn-secondary:hover:not(:disabled) {
   background: var(--bg-hover);
   color: var(--text-1);
+}
+
+.btn-primary {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--border);
+}
+
+.btn-danger-ghost:hover:not(:disabled) {
+  background: var(--badge-danger-bg);
+  border-color: var(--danger);
+}
+
+.empty-cta {
+  margin-top: 12px;
+}
+
+.pop-danger-zone {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
 }
 
 .btn-xs {

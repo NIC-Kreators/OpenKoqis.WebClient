@@ -7,6 +7,7 @@ import type {
   BinStatus,
   BinTelemetryDto,
   ConfirmPickupRequest,
+  CreateIituDemoRequest,
   CreateRoleRequest,
   CreateRootAdminRequest,
   CreateRootAdminResponse,
@@ -14,6 +15,8 @@ import type {
   CreateUserResponse,
   CurrentUserResponse,
   DashboardSummaryDto,
+  DemoBinDetailsResponse,
+  DemoBinResponse,
   DeviceDto,
   DriverCrewDto,
   EmailCodeChallengeResponse,
@@ -152,6 +155,14 @@ export interface IMetricsApi {
   getOverview(params?: { period?: MetricsPeriod; district?: string }): Promise<MetricsOverviewDto>
 }
 
+export interface IDemoApi {
+  createIituBin(req?: CreateIituDemoRequest | null): Promise<DemoBinResponse>
+  getBins(): Promise<DemoBinResponse[]>
+  getBinById(id: string, params?: { limit?: number }): Promise<DemoBinDetailsResponse>
+  deleteBin(id: string): Promise<void>
+  reset(): Promise<void>
+}
+
 export interface IOpenKoqisApi {
   auth: IAuthApi
   users: IUsersApi
@@ -167,4 +178,5 @@ export interface IOpenKoqisApi {
   system: ISystemApi
   forecasts: IForecastsApi
   metrics: IMetricsApi
+  demo: IDemoApi
 }

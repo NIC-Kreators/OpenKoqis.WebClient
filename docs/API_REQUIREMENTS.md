@@ -64,6 +64,20 @@ These endpoints exist in `OpenKoqis.Humans.HttpApi` (`/openapi/v1.json`) and are
 
 ---
 
+## 1.5 Demo Module (`OpenKoqis.Api` — Implemented v1)
+
+Live demo endpoints for provisioning and reading real ESP32-connected bins (e.g., IITU Almaty). In `HttpOpenKoqisApi`, `bins.getAll`, `bins.getById`, and `bins.getTelemetryHistory` map `/api/v1/demo/bins` and `/api/v1/demo/bins/{id}` into canonical `BinDto` / `BinTelemetryDto` models so they render seamlessly on `/bins`.
+
+| Method | Route | Auth | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/demo/iitu` | Anonymous / Cookie | 1-click create IITU demo bin & linked ESP32 device (`CreateIituDemoRequest?`) → `DemoBinResponse` (`200`/`201`) |
+| `GET` | `/api/v1/demo/bins` | Bearer / Cookie | List all demo bins with coordinates, linked device, and latest telemetry (`DemoBinResponse[]`) |
+| `GET` | `/api/v1/demo/bins/{id}?limit=` | Bearer / Cookie | Get demo bin details, linked device, latest telemetry, and recent telemetry history (`DemoBinDetailsResponse`) |
+| `DELETE` | `/api/v1/demo/bins/{id}` | Bearer / Cookie | Delete demo bin, linked device, and telemetry history → `204` |
+| `DELETE` | `/api/v1/demo/reset` | Anonymous / Cookie | Delete all demo bins, devices, and telemetry readings → `204` |
+
+---
+
 ## 2. Proposed Reworked v1 Modules (Replacing Obsolete Host Controllers)
 
 Legacy Host controllers (`/api/bins`, `/api/alerts`, `/api/cleaninglogs`, `/api/shiftlogs`) are obsolete and will be reworked. Below is the clean `/api/v1/...` contract expected by `openkoqis-webclient`, following the `Humans` module conventions (UUIDv7/GUID IDs, `ProblemDetails` errors, `resource:permission` access checks, `PageResponse<T>` where paginated).

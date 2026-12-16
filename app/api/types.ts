@@ -543,3 +543,52 @@ export interface MetricsOverviewDto {
   series: MetricsSeriesPointDto[]
   districts: DistrictMetricDto[]
 }
+
+// ============================================================================
+// Demo Module (OpenKoqis.Api v1 — /api/v1/demo/*)
+// ============================================================================
+
+export interface CreateIituDemoRequest {
+  name?: string | null
+  deviceKey?: string | null
+  deviceName?: string | null
+  address?: string | null
+  latitude?: number | null
+  longitude?: number | null
+}
+
+export interface DemoDeviceResponse {
+  id: string
+  deviceKey: string
+  name: string
+  mqttTopic: string
+  lastSeenAt: string | null
+  createdAt: string
+}
+
+export interface DemoTelemetrySnapshotResponse {
+  fillPercent: number
+  distanceCm: number
+  fillState: string
+  smokeRaw: number
+  smokeBaseline: number
+  smokeState: string
+  warmupLeftSeconds: number
+  uptimeSeconds: number
+  recordedAt: string
+}
+
+export interface DemoBinResponse {
+  id: string
+  name: string
+  address: string
+  latitude: number
+  longitude: number
+  device: DemoDeviceResponse | null
+  latestTelemetry: DemoTelemetrySnapshotResponse | null
+  createdAt: string
+}
+
+export interface DemoBinDetailsResponse extends DemoBinResponse {
+  history: DemoTelemetrySnapshotResponse[]
+}

@@ -772,6 +772,11 @@
     "title": "Containers",
     "subtitle": "{sites} sites · {bins} containers · routes are planned by total site fullness",
     "refresh": "Refresh",
+    "addBin": "Add container",
+    "addingBin": "Adding…",
+    "binAdded": "Container “{name}” added",
+    "binAddFailed": "Failed to add container",
+    "loadFailed": "Failed to load containers",
     "searchPlaceholder": "Search by address, district, or sensor barcode…",
     "allDistricts": "All districts",
     "pills": {
@@ -819,7 +824,14 @@
       "cleaningNotice": "This container is currently being emptied by a crew. Confirm pickup in Driver Mode.",
       "openDriverMode": "Open Driver Mode",
       "statusUpdated": "Container status updated: \"{status}\"",
-      "statusFailed": "Failed to update container status"
+      "statusFailed": "Failed to update container status",
+      "deleteBin": "Delete container",
+      "deleteTitle": "Delete container?",
+      "deleteDesc": "Container “{name}”, its linked sensor, and telemetry history will be deleted.",
+      "deleteConfirm": "Delete",
+      "deleting": "Deleting…",
+      "binDeleted": "Container deleted",
+      "deleteFailed": "Failed to delete container"
     }
   },
   "devicesPage": {

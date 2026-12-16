@@ -10,6 +10,7 @@ import type {
   BinStatus,
   BinTelemetryDto,
   ConfirmPickupRequest,
+  CreateIituDemoRequest,
   CreateRoleRequest,
   CreateRootAdminRequest,
   CreateRootAdminResponse,
@@ -17,6 +18,9 @@ import type {
   CreateUserResponse,
   CurrentUserResponse,
   DashboardSummaryDto,
+  DemoBinDetailsResponse,
+  DemoBinResponse,
+  DemoTelemetrySnapshotResponse,
   DeviceCapabilityDto,
   DeviceDto,
   DistrictMetricDto,
@@ -2387,6 +2391,86 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
         series,
         districts
       }
+    }
+  }
+
+  private demoBinsData: DemoBinDetailsResponse[] = []
+
+  demo = {
+    createIituBin: async (req?: CreateIituDemoRequest | null): Promise<DemoBinResponse> => {
+      const deviceKey = req?.deviceKey?.trim() || 'iitu-esp32-01'
+      const existing = this.demoBinsData.find(b => b.device?.deviceKey === deviceKey)
+      if (existing) {
+        const { history: _history, ...summary } = existing
+        return structuredClone(summary)
+      }
+
+      const now = new Date().toISOString()
+      const binId = `demo-bin-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+      const devId = `demo-dev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+      const initialTelemetry: DemoTelemetrySnapshotResponse = {
+        fillPercent: 42,
+        distanceCm: 34.8,
+        fillState: 'ok',
+        smokeRaw: 388,
+        smokeBaseline: 380,
+        smokeState: 'ok',
+        warmupLeftSeconds: 0,
+        uptimeSeconds: 1840,
+        recordedAt: now
+      }
+      const created: DemoBinDetailsResponse = {
+        id: binId,
+        name: req?.name?.trim() || 'IITU Main Entrance Bin',
+        address: req?.address?.trim() || 'ул. Манаса, 34/1 (МУИТ)',
+        latitude: req?.latitude ?? 43.235146,
+        longitude: req?.longitude ?? 76.909746,
+        device: {
+          id: devId,
+          deviceKey,
+          name: req?.deviceName?.trim() || 'IITU ESP32 Sensor',
+          mqttTopic: `openkoqis/devices/${deviceKey}/telemetry`,
+          lastSeenAt: now,
+          createdAt: now
+        },
+        latestTelemetry: initialTelemetry,
+        history: [initialTelemetry],
+        createdAt: now
+      }
+      this.demoBinsData.unshift(created)
+      const { history: _history, ...summary } = created
+      return structuredClone(summary)
+    },
+
+    getBins: async (): Promise<DemoBinResponse[]> => {
+      return this.demoBinsData.map(({ history: _history, ...summary }) => structuredClone(summary))
+    },
+
+    getBinById: async (
+      id: string,
+      params?: { limit?: number }
+    ): Promise<DemoBinDetailsResponse> => {
+      const found = this.demoBinsData.find(b => b.id === id)
+      if (!found) {
+        throw new ApiError('Demo bin not found', { status: 404, title: 'Not Found' }, 404)
+      }
+      const limit = params?.limit && params.limit > 0 ? params.limit : found.history.length
+      return structuredClone({
+        ...found,
+        history: found.history.slice(0, limit)
+      })
+    },
+
+    deleteBin: async (id: string): Promise<void> => {
+      const idx = this.demoBinsData.findIndex(b => b.id === id)
+      if (idx === -1) {
+        throw new ApiError('Demo bin not found', { status: 404, title: 'Not Found' }, 404)
+      }
+      this.demoBinsData.splice(idx, 1)
+    },
+
+    reset: async (): Promise<void> => {
+      this.demoBinsData = []
     }
   }
 }
