@@ -194,22 +194,15 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  Activity,
-  AlertTriangle,
-  BarChart3,
   Bell,
   Check,
   ChevronsLeft,
   Cpu,
   Home,
   LayoutDashboard,
-  Map as MapIcon,
   Moon,
   Navigation,
-  Play,
-  Route as RouteIcon,
   Settings,
-  Smartphone,
   Sun,
   Trash2,
   Truck,
@@ -280,18 +273,6 @@ const navSections = computed<Array<{ label: string; items: NavItem[] }>>(() => [
     items: [
       { id: 'users', label: t('nav.items.users'), to: '/users', icon: Users },
       { id: 'settings', label: t('nav.items.settings'), icon: Settings }
-    ]
-  },
-  {
-    label: t('nav.sections.development'),
-    items: [
-      { id: 'dev-map', label: 'Карта (legacy)', to: '/dev/legacy', query: { tab: 'map' }, icon: MapIcon },
-      { id: 'dev-routes', label: 'Маршруты (legacy)', to: '/dev/legacy', query: { tab: 'truckbrain' }, icon: RouteIcon },
-      { id: 'dev-driver', label: 'Водитель (legacy)', to: '/dev/legacy', query: { tab: 'driver' }, icon: Smartphone },
-      { id: 'dev-alerts', label: 'Алерты (legacy)', to: '/dev/legacy', query: { tab: 'alerts' }, icon: AlertTriangle },
-      { id: 'dev-telemetry', label: 'Телеметрия (legacy)', to: '/dev/legacy', query: { tab: 'telemetry' }, icon: Activity },
-      { id: 'dev-ml', label: 'Прогноз (legacy)', to: '/dev/legacy', query: { tab: 'ml' }, icon: BarChart3 },
-      { id: 'dev-splash', label: 'Заставка (/)', to: '/', icon: Play }
     ]
   }
 ])
