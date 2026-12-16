@@ -254,7 +254,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import {
   ArrowLeft,
   Check,
@@ -368,8 +368,22 @@ const formatTime = (iso: string) => {
   })
 }
 
+let pollTimer: ReturnType<typeof setInterval> | null = null
+
 onMounted(async () => {
   await loadDashboardData()
+  if (import.meta.client) {
+    pollTimer = setInterval(() => {
+      void loadDashboardData({ silent: true, silentErrorToast: true })
+    }, 5000)
+  }
+})
+
+onUnmounted(() => {
+  if (pollTimer) {
+    clearInterval(pollTimer)
+    pollTimer = null
+  }
 })
 </script>
 

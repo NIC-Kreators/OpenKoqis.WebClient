@@ -51,47 +51,65 @@ export function useWasteStore() {
   const activeAlerts = computed(() => alerts.value.filter(a => !a.isResolved))
   const manualDetourBinIds = computed(() => currentRoute.value?.manualDetourBinIds ?? [])
 
-  const loadDashboardData = async (options?: { silentErrorToast?: boolean }) => {
-    isLoading.value = true
+  const loadDashboardData = async (options?: { silentErrorToast?: boolean; silent?: boolean }) => {
+    if (!options?.silent) {
+      isLoading.value = true
+    }
     lastError.value = null
     try {
-      const [binsRes, alertsRes, routeRes, summaryRes, forecastRes] = await Promise.all([
+      const [binsRes, alertsRes, routeRes, summaryRes, forecastRes] = await Promise.allSettled([
         api.bins.getAll(),
         api.alerts.getAll({ isResolved: false }),
         api.routes.getCurrentRoute(),
         api.system.getDashboardSummary(),
         api.forecasts.getOverview()
       ])
-      containers.value = binsRes
-      alerts.value = alertsRes
-      currentRoute.value = routeRes
-      summary.value = summaryRes
-      forecastOverview.value = forecastRes
+
+      if (binsRes.status === 'fulfilled') {
+        containers.value = binsRes.value
+      } else {
+        throw binsRes.reason
+      }
+
+      alerts.value = alertsRes.status === 'fulfilled' ? alertsRes.value : []
+      currentRoute.value = routeRes.status === 'fulfilled' ? routeRes.value : null
+      summary.value = summaryRes.status === 'fulfilled' ? summaryRes.value : null
+      forecastOverview.value = forecastRes.status === 'fulfilled' ? forecastRes.value : null
     } catch (err: unknown) {
       lastError.value = err instanceof Error ? err.message : tr('waste.loadFailed')
-      if (!options?.silentErrorToast && isNetworkError(err)) {
+      if (!options?.silentErrorToast && !options?.silent && isNetworkError(err)) {
         useToast().showNetworkError(err, {
           actionLabel: tr('waste.refreshData'),
           onRetry: () => loadDashboardData()
         })
       }
     } finally {
-      isLoading.value = false
+      if (!options?.silent) {
+        isLoading.value = false
+      }
       hasLoaded.value = true
     }
   }
 
   const refreshOperationalState = async () => {
-    const [binsRes, alertsRes, routeRes, summaryRes] = await Promise.all([
+    const [binsRes, alertsRes, routeRes, summaryRes] = await Promise.allSettled([
       api.bins.getAll(),
       api.alerts.getAll({ isResolved: false }),
       api.routes.getCurrentRoute(),
       api.system.getDashboardSummary()
     ])
-    containers.value = binsRes
-    alerts.value = alertsRes
-    currentRoute.value = routeRes
-    summary.value = summaryRes
+    if (binsRes.status === 'fulfilled') {
+      containers.value = binsRes.value
+    }
+    if (alertsRes.status === 'fulfilled') {
+      alerts.value = alertsRes.value
+    }
+    if (routeRes.status === 'fulfilled') {
+      currentRoute.value = routeRes.value
+    }
+    if (summaryRes.status === 'fulfilled') {
+      summary.value = summaryRes.value
+    }
   }
 
   const toggleContainerStatus = async (binId: string) => {
