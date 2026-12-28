@@ -1280,6 +1280,10 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
     }
   }
 
+  private getDefaultMockUser(): UserResponse {
+    return this.usersData.find(u => u.isRoot) ?? this.usersData[0]!
+  }
+
   private getEffectiveAccessForUser(user: UserResponse): string[] {
     if (user.isRoot) return ['*:*']
     const role = this.rolesData.find(r => r.id === user.roleId)
@@ -1417,7 +1421,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
           u =>
             u.login.toLowerCase() === login ||
             (u.email && u.email.toLowerCase() === login)
-        ) ?? this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
+        ) ?? this.getDefaultMockUser()
 
       this.activeUserId = matched.id
 
@@ -1435,7 +1439,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
     },
 
     finishPasskeySignIn: async (_req: FinishPasskeySignInRequest): Promise<AuthSessionResponse> => {
-      const user = this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
+      const user = this.getDefaultMockUser()
       this.activeUserId = user.id
       return {
         identityId: user.identityId,
@@ -1462,7 +1466,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
           u =>
             u.login.toLowerCase() === login ||
             (u.email && u.email.toLowerCase() === login)
-        ) ?? this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
+        ) ?? this.getDefaultMockUser()
       this.activeUserId = user.id
       return {
         identityId: user.identityId,
@@ -1478,7 +1482,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
       if (!code) {
         throw new Error('Отсутствует код авторизации.')
       }
-      const user = this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
+      const user = this.getDefaultMockUser()
       this.activeUserId = user.id
       return {
         identityId: user.identityId,
@@ -1490,7 +1494,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
       if (!req.idToken) {
         throw new Error('Отсутствует ID токен.')
       }
-      const user = this.usersData.find(u => !u.isRoot) ?? this.usersData[0]!
+      const user = this.getDefaultMockUser()
       this.activeUserId = user.id
       return {
         identityId: user.identityId,
@@ -1504,8 +1508,7 @@ export class MockOpenKoqisApi implements IOpenKoqisApi {
       }
       const user =
         this.usersData.find(u => u.id === this.pendingInviteUserId) ??
-        this.usersData.find(u => !u.isRoot) ??
-        this.usersData[0]!
+        this.getDefaultMockUser()
       this.activeUserId = user.id
       this.pendingInviteUserId = null
       return {
