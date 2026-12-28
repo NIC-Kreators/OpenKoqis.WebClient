@@ -437,7 +437,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   ArrowRight,
@@ -453,6 +453,7 @@ import {
 import type { DeviceDto, DeviceFilterMode, UnboundBinOptionDto } from '~/api/types'
 import { useApi } from '~/composables/useApi'
 import { useAuth } from '~/composables/useAuth'
+import { isMilduraMockMode, useMilduraData } from '~/composables/useMilduraData'
 import { useToast } from '~/composables/useToast'
 
 definePageMeta({
@@ -466,6 +467,8 @@ const route = useRoute()
 const api = useApi()
 const { hasAccess } = useAuth()
 const toast = useToast()
+const isMockMode = isMilduraMockMode()
+const mildura = useMilduraData()
 
 const hasLoaded = ref(false)
 const isCheckingAll = ref(false)
@@ -548,15 +551,57 @@ const cardStateClass = (d: DeviceDto) => {
 }
 
 const formatLastSeen = (iso: string) => {
-  const diffMs = Math.max(0, Date.now() - new Date(iso).getTime())
+  const refNow = isMockMode && mildura.currentFrameAt.value
+    ? new Date(mildura.currentFrameAt.value).getTime()
+    : Date.now()
+  const diffMs = Math.max(0, refNow - new Date(iso).getTime())
   const mins = Math.floor(diffMs / 60000)
   if (mins < 1) return t('devicesPage.timeAgo.justNow')
   if (mins < 60) return t('devicesPage.timeAgo.minutes', { count: mins })
   const hours = Math.floor(mins / 60)
-  return t('devicesPage.timeAgo.hours', { count: hours })
+  if (hours < 24) return t('devicesPage.timeAgo.hours', { count: hours })
+  const days = Math.floor(hours / 24)
+  return `${days}d ${hours % 24}h ago`
+}
+
+const syncMilduraDevices = () => {
+  const list = mildura.milduraDevices.value
+  allFleetDevices.value = list
+  unboundBins.value = mildura.milduraUnboundBins.value
+
+  const q = searchQuery.value.trim().toLowerCase()
+  const filtered = list.filter(d => {
+    if (q) {
+      const hit =
+        d.barcode.toLowerCase().includes(q) ||
+        d.controller.toLowerCase().includes(q) ||
+        (d.binAddress && d.binAddress.toLowerCase().includes(q))
+      if (!hit) return false
+    }
+    if (filterMode.value === 'offline' && d.isOnline) return false
+    if (filterMode.value === 'low' && d.batteryPct > 25) return false
+    if (filterMode.value === 'free' && d.binId !== null) return false
+    return true
+  })
+
+  pagesAvailable.value = Math.max(1, Math.ceil(filtered.length / pageSize.value))
+  const safePage = Math.min(page.value, pagesAvailable.value)
+  page.value = safePage
+  const start = (safePage - 1) * pageSize.value
+  devices.value = filtered.slice(start, start + pageSize.value)
+
+  if (selectedDevice.value) {
+    selectedDevice.value = list.find(d => d.id === selectedDevice.value?.id) ?? null
+  }
+  hasLoaded.value = mildura.hasLoaded.value
 }
 
 const loadDevices = async () => {
+  if (isMockMode) {
+    await mildura.loadMilduraData()
+    syncMilduraDevices()
+    return
+  }
   const [pagedRes, fleetRes] = await Promise.all([
     api.devices.getDevices({
       search: searchQuery.value.trim() || undefined,
@@ -598,6 +643,10 @@ const openDrawer = async (dev: DeviceDto) => {
   selectedDevice.value = dev
   bindTargetBinId.value = ''
   if (!dev.binAddress) {
+    if (isMockMode) {
+      unboundBins.value = mildura.milduraUnboundBins.value
+      return
+    }
     try {
       unboundBins.value = await api.devices.getUnboundBins()
     } catch {
@@ -613,6 +662,17 @@ const closeDrawer = () => {
 const handleUnbind = async (dev: DeviceDto) => {
   isMutating.value = true
   try {
+    if (isMockMode) {
+      const updated = mildura.unbindMilduraDevice(dev.id)
+      selectedDevice.value = updated
+      syncMilduraDevices()
+      toast.push({
+        tone: 'green',
+        title: t('devicesPage.drawer.unboundToast', { code: dev.barcode }),
+        autoHideMs: 3200
+      })
+      return
+    }
     const updated = await api.devices.unbindFromBin(dev.id)
     selectedDevice.value = updated
     unboundBins.value = await api.devices.getUnboundBins()
@@ -631,6 +691,21 @@ const handleBind = async (dev: DeviceDto) => {
   if (!bindTargetBinId.value) return
   isMutating.value = true
   try {
+    if (isMockMode) {
+      const updated = mildura.bindMilduraDevice(dev.id, bindTargetBinId.value)
+      selectedDevice.value = updated
+      bindTargetBinId.value = ''
+      syncMilduraDevices()
+      toast.push({
+        tone: 'green',
+        title: t('devicesPage.drawer.boundToast', {
+          code: dev.barcode,
+          addr: updated?.binAddress ?? ''
+        }),
+        autoHideMs: 3200
+      })
+      return
+    }
     const updated = await api.devices.bindToBin(dev.id, bindTargetBinId.value)
     selectedDevice.value = updated
     bindTargetBinId.value = ''
@@ -651,6 +726,17 @@ const handleBind = async (dev: DeviceDto) => {
 const handlePing = async (dev: DeviceDto) => {
   isMutating.value = true
   try {
+    if (isMockMode) {
+      const updated = mildura.pingMilduraDevice(dev.id)
+      selectedDevice.value = updated
+      syncMilduraDevices()
+      toast.push({
+        tone: 'green',
+        title: t('devicesPage.drawer.pingSuccess', { code: dev.barcode }),
+        autoHideMs: 3000
+      })
+      return
+    }
     const updated = await api.devices.requestReading(dev.id)
     selectedDevice.value = updated
     await loadDevices()
@@ -667,7 +753,9 @@ const handlePing = async (dev: DeviceDto) => {
 const handleMaintenanceTicket = async (dev: DeviceDto) => {
   isMutating.value = true
   try {
-    await api.devices.reportMaintenance(dev.id)
+    if (!isMockMode) {
+      await api.devices.reportMaintenance(dev.id)
+    }
     toast.push({
       tone: 'green',
       title: t('devicesPage.drawer.techSuccess', { code: dev.barcode }),
@@ -712,6 +800,17 @@ const handleKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Escape' && selectedDevice.value) {
     closeDrawer()
   }
+}
+
+if (isMockMode) {
+  watch(
+    () => mildura.milduraDevices.value,
+    () => {
+      if (mildura.hasLoaded.value) {
+        syncMilduraDevices()
+      }
+    }
+  )
 }
 
 onMounted(async () => {

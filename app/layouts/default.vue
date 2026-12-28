@@ -86,6 +86,8 @@
         </div>
 
         <div class="topbar-right">
+          <DemoTimeControl v-if="isMockMode" />
+
           <!-- Compact offline status pill when connection drops mid-session -->
           <div
             v-if="isOffline && !bootstrapOffline"
@@ -178,6 +180,9 @@
       <!-- WORKSPACE -->
       <main class="workspace">
         <slot />
+        <footer v-if="isMockMode" class="mildura-credit">
+          Mildura RRC sensor data (CC BY 3.0 AU)
+        </footer>
       </main>
     </div>
 
@@ -209,6 +214,7 @@ import {
   Users
 } from 'lucide-vue-next'
 import { useConnectivity } from '~/composables/useConnectivity'
+import { isMilduraMockMode } from '~/composables/useMilduraData'
 import { useTheme } from '~/composables/useTheme'
 import { useToast } from '~/composables/useToast'
 import { useWasteStore } from '~/composables/useWasteStore'
@@ -229,6 +235,8 @@ const router = useRouter()
 const { status: connectivityStatus, isOffline, bootstrapOffline } = useConnectivity()
 const { isDark, initTheme, toggleTheme } = useTheme()
 const { alerts, resolveAlert, loadDashboardData } = useWasteStore()
+
+const isMockMode = isMilduraMockMode()
 
 const handleOfflineRetry = async () => {
   await loadDashboardData({ silentErrorToast: true })
@@ -1162,6 +1170,14 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 22px;
   min-height: calc(100vh - 56px);
+}
+
+.mildura-credit {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 11.5px;
+  color: var(--text-4);
+  text-align: right;
 }
 
 /* Toast */

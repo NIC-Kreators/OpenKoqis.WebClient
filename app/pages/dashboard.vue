@@ -1,7 +1,263 @@
 <template>
   <div class="home-page-root">
     <Transition name="ok-fade" mode="out-in">
-      <div v-if="!hasLoaded" key="dashboard-loading" class="home-loader">
+      <!-- MILDURA OPERATOR HOME (Mock Mode) -->
+      <div v-if="isMockMode && !mildura.hasLoaded.value" key="mildura-loading" class="home-loader">
+        <AppLoader size="md" />
+      </div>
+
+      <div v-else-if="isMockMode" key="mildura-ready" class="home-page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Home</h1>
+            <p class="page-subtitle">Mildura waste collection overview · 5 sites across Mildura RRC</p>
+          </div>
+        </div>
+
+        <!-- 4 Operator KPI Summary Cards -->
+        <section class="kpi-grid" aria-label="Mildura collection summary">
+          <div class="kpi-card">
+            <div class="kpi-label">Total bins</div>
+            <div class="kpi-value tabular-nums">{{ mildura.summary.value.totalBins }}</div>
+            <div class="kpi-hint">5 sites · Mildura RRC</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">
+              <span class="dot dot-amber" />
+              <span>Collect today</span>
+            </div>
+            <div class="kpi-value tabular-nums">{{ mildura.summary.value.collectTodayCount }}</div>
+            <div class="kpi-hint">
+              {{
+                mildura.hygieneRuleEnabled.value
+                  ? 'Forecast ≥ 50% or 72h+ since emptied'
+                  : '24h forecast ≥ 50%'
+              }}
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">
+              <span class="dot dot-blue" />
+              <span>Average fill</span>
+            </div>
+            <div class="kpi-value tabular-nums">
+              {{ mildura.summary.value.averageFillPct !== null ? `${mildura.summary.value.averageFillPct}%` : '—' }}
+            </div>
+            <div class="kpi-hint">
+              Across {{ mildura.summary.value.reportingCount }} reporting bins
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">
+              <span class="dot" :class="(mildura.summary.value.highestForecast24hPct ?? 0) >= 60 ? 'dot-danger' : 'dot-green'" />
+              <span>Highest 24h forecast</span>
+            </div>
+            <div class="kpi-value tabular-nums">
+              {{ mildura.summary.value.highestForecast24hPct !== null ? `${mildura.summary.value.highestForecast24hPct}%` : '—' }}
+            </div>
+            <div class="kpi-hint">Peak expected in next 24h</div>
+          </div>
+        </section>
+
+        <!-- Main Split: Map + Bin Detail Inspector -->
+        <section class="overview-split mildura-split">
+          <div class="map-pane">
+            <ClientOnly>
+              <AlmatyMap
+                :containers="mildura.mapContainers.value"
+                :selected-bin="selectedMilduraMapContainer"
+                :dark="isDark"
+                :auto-fit-bounds="true"
+                :operator-mode="true"
+                :collect-today-ids="mildura.collectTodayIds.value"
+                :no-reading-ids="mildura.noReadingIds.value"
+                :forecast-by-bin-id="mildura.forecastByBinId.value"
+                :last-emptied-by-bin-id="mildura.lastEmptiedByBinId.value"
+                @select="onSelectMilduraMapBin"
+              />
+              <template #fallback>
+                <div class="map-fallback">Loading map…</div>
+              </template>
+            </ClientOnly>
+          </div>
+
+          <aside class="side-card">
+            <Transition name="ok-slide-up" mode="out-in">
+              <!-- Selected Bin Detail Inspector -->
+              <div v-if="selectedMilduraBin" :key="`mbin-${selectedMilduraBin.binId}`" class="side-card-inner">
+                <div class="side-card-head">
+                  <button
+                    type="button"
+                    class="back-btn"
+                    @click="selectedMilduraBinId = null"
+                  >
+                    <ArrowLeft :size="15" />
+                    <span>All bins</span>
+                  </button>
+
+                  <span class="op-status-pill" :class="milduraStatusClass(selectedMilduraBin.statusLabel)">
+                    {{ selectedMilduraBin.statusLabel }}
+                  </span>
+                </div>
+
+                <div class="inspector-body m-inspector-body">
+                  <div class="m-insp-head-row">
+                    <div>
+                      <h2 class="inspector-address">{{ selectedMilduraBin.binId }}</h2>
+                      <p class="inspector-district">{{ selectedMilduraBin.siteLabel }}</p>
+                    </div>
+                    <NuxtLink
+                      :to="{ path: '/bins', query: { binId: selectedMilduraBin.binId } }"
+                      class="m-detail-link"
+                    >
+                      Open bin
+                    </NuxtLink>
+                  </div>
+
+                  <div v-if="selectedMilduraBin.hasReading" class="m-stat-row">
+                    <div class="m-stat-box">
+                      <span class="m-stat-lbl">Current fill</span>
+                      <span class="m-stat-val tabular-nums">{{ selectedMilduraBin.currentFillPct }}%</span>
+                    </div>
+                    <div class="m-stat-box">
+                      <span class="m-stat-lbl">24h forecast</span>
+                      <span
+                        class="m-stat-val tabular-nums"
+                        :class="{ 'is-collect-text': selectedMilduraBin.collectToday }"
+                      >
+                        {{ selectedMilduraBin.forecast24hPct }}%
+                      </span>
+                    </div>
+                    <div class="m-stat-box">
+                      <span class="m-stat-lbl">Last emptied</span>
+                      <span class="m-stat-val is-sm">{{ selectedMilduraBin.lastEmptiedLabel }}</span>
+                    </div>
+                  </div>
+                  <div v-else class="m-no-reading-note">
+                    No recent reading for this bin right now.
+                  </div>
+
+                  <BinForecastChart
+                    v-if="selectedMilduraHistory"
+                    :data="selectedMilduraHistory"
+                    compact
+                  />
+
+                  <div v-if="selectedMilduraHistory && selectedMilduraHistory.recentRows.length > 0" class="m-recent-wrap">
+                    <div class="m-recent-title">Recent readings &amp; forecast</div>
+                    <div class="m-recent-list">
+                      <div
+                        v-for="(row, idx) in selectedMilduraHistory.recentRows.slice(0, 5)"
+                        :key="`rr-${idx}`"
+                        class="m-recent-row"
+                        :class="{ 'is-fc': row.isForecast }"
+                      >
+                        <div class="m-recent-left">
+                          <span class="m-recent-label">{{ row.label }}</span>
+                          <span class="m-recent-sub">{{ row.isForecast ? row.time : `Emptied ${row.lastEmptied}` }}</span>
+                        </div>
+                        <span class="m-recent-val tabular-nums">{{ row.fillPct }}%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Default Priority List -->
+              <div v-else key="mildura-list" class="side-card-inner">
+                <div class="side-card-head">
+                  <h2 class="card-title">Bins by priority</h2>
+                  <span class="count-pill">{{ sortedMilduraBins.length }}</span>
+                </div>
+
+                <div class="attention-list m-priority-list">
+                  <button
+                    v-for="bin in sortedMilduraBins"
+                    :key="bin.binId"
+                    type="button"
+                    class="attention-row"
+                    @click="selectedMilduraBinId = bin.binId"
+                  >
+                    <div class="attention-info">
+                      <div class="attention-addr">{{ bin.binId }} · {{ bin.siteLabel }}</div>
+                      <div class="attention-sub tabular-nums">
+                        <template v-if="bin.hasReading">
+                          Fill {{ bin.currentFillPct }}% → 24h forecast {{ bin.forecast24hPct }}% · Emptied {{ bin.lastEmptiedLabel }}
+                        </template>
+                        <template v-else>
+                          No recent reading
+                        </template>
+                      </div>
+                    </div>
+                    <span class="op-status-pill" :class="milduraStatusClass(bin.statusLabel)">
+                      {{ bin.statusLabel }}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </Transition>
+          </aside>
+        </section>
+
+        <!-- Bottom Clean All-Bins Table -->
+        <section class="panel-card">
+          <div class="panel-head">
+            <div class="panel-head-left">
+              <h2 class="card-title">All bins</h2>
+              <span class="count-pill">{{ mildura.bins.value.length }}</span>
+            </div>
+            <span class="route-driver-tag">Click a bin to view its 7-day fill history &amp; 24h forecast</span>
+          </div>
+
+          <div class="m-table-scroll">
+            <table class="m-table">
+              <thead>
+                <tr>
+                  <th>Bin</th>
+                  <th>Site</th>
+                  <th class="is-num">Current fill</th>
+                  <th class="is-num">24h forecast</th>
+                  <th>Last emptied</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="bin in mildura.bins.value"
+                  :key="`tbl-${bin.binId}`"
+                  class="m-tr"
+                  :class="{ 'is-selected': selectedMilduraBinId === bin.binId }"
+                  @click="selectedMilduraBinId = bin.binId"
+                >
+                  <td class="m-td-bin">{{ bin.binId }}</td>
+                  <td>{{ bin.siteLabel }}</td>
+                  <template v-if="bin.hasReading">
+                    <td class="is-num tabular-nums">{{ bin.currentFillPct }}%</td>
+                    <td class="is-num tabular-nums">
+                      <strong :class="{ 'is-collect-text': bin.collectToday }">{{ bin.forecast24hPct }}%</strong>
+                    </td>
+                    <td>{{ bin.lastEmptiedLabel }}</td>
+                  </template>
+                  <template v-else>
+                    <td colspan="3" class="m-td-empty">No recent reading</td>
+                  </template>
+                  <td>
+                    <span class="op-status-pill" :class="milduraStatusClass(bin.statusLabel)">
+                      {{ bin.statusLabel }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- LIVE API HOME (Non-Mock Mode) -->
+      <div v-else-if="!hasLoaded" key="dashboard-loading" class="home-loader">
         <AppLoader size="md" />
       </div>
 
@@ -262,6 +518,11 @@ import {
   RefreshCw
 } from 'lucide-vue-next'
 import type { AlertSeverity, BinType, Container } from '~/types/waste'
+import {
+  isMilduraMockMode,
+  useMilduraData,
+  type OperatorBinStatus
+} from '~/composables/useMilduraData'
 import { useTheme } from '~/composables/useTheme'
 import { useWasteStore } from '~/composables/useWasteStore'
 
@@ -271,6 +532,42 @@ definePageMeta({
 
 const { t, localeProperties } = useI18n()
 const { isDark } = useTheme()
+const isMockMode = isMilduraMockMode()
+const mildura = useMilduraData()
+const selectedMilduraBinId = ref<string | null>(null)
+
+const selectedMilduraBin = computed(() => {
+  if (!selectedMilduraBinId.value) return null
+  return mildura.bins.value.find(b => b.binId === selectedMilduraBinId.value) ?? null
+})
+
+const selectedMilduraMapContainer = computed(() => {
+  if (!selectedMilduraBinId.value) return null
+  return mildura.mapContainers.value.find(c => c.id === selectedMilduraBinId.value) ?? null
+})
+
+const selectedMilduraHistory = computed(() => {
+  if (!selectedMilduraBinId.value) return null
+  return mildura.getBinHistoryForecast(selectedMilduraBinId.value)
+})
+
+const sortedMilduraBins = computed(() =>
+  [...mildura.bins.value].sort((a, b) => {
+    if (a.collectToday !== b.collectToday) return a.collectToday ? -1 : 1
+    if (a.hasReading !== b.hasReading) return a.hasReading ? -1 : 1
+    return (b.forecast24hPct ?? -1) - (a.forecast24hPct ?? -1)
+  })
+)
+
+const onSelectMilduraMapBin = (bin: Container) => {
+  selectedMilduraBinId.value = bin.id
+}
+
+const milduraStatusClass = (status: OperatorBinStatus) => {
+  if (status === 'Collect today') return 'is-collect'
+  if (status === 'OK') return 'is-ok'
+  return 'is-none'
+}
 const {
   containers,
   alerts,
@@ -371,6 +668,10 @@ const formatTime = (iso: string) => {
 let pollTimer: ReturnType<typeof setInterval> | null = null
 
 onMounted(async () => {
+  if (isMockMode) {
+    await mildura.loadMilduraData()
+    return
+  }
   await loadDashboardData()
   if (import.meta.client) {
     pollTimer = setInterval(() => {
@@ -426,6 +727,239 @@ onUnmounted(() => {
   margin: 4px 0 0;
   font-size: 13px;
   color: var(--text-3);
+}
+
+.mildura-split {
+  grid-template-columns: minmax(0, 1fr) 410px;
+}
+
+.m-inspector-body {
+  padding: 14px 16px 16px;
+  gap: 12px;
+}
+
+.m-insp-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.m-detail-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface-2);
+  white-space: nowrap;
+}
+
+.m-detail-link:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.m-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-stat-box {
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.m-stat-lbl {
+  font-size: 10.5px;
+  color: var(--text-4);
+}
+
+.m-stat-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.m-stat-val.is-sm {
+  font-size: 13.5px;
+  padding-top: 2px;
+}
+
+.is-collect-text {
+  color: #B45309;
+}
+
+:global(.theme-dark) .is-collect-text {
+  color: #FCD34D;
+}
+
+.m-no-reading-note {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-strong);
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.m-recent-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.m-recent-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-4);
+}
+
+.m-recent-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.m-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 11px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.m-recent-row:last-child {
+  border-bottom: none;
+}
+
+.m-recent-row.is-fc {
+  background: var(--badge-amber-bg);
+}
+
+.m-recent-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.m-recent-label {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.m-recent-sub {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.m-recent-val {
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.m-priority-list {
+  max-height: 490px;
+}
+
+.op-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+
+.op-status-pill.is-collect {
+  background: var(--badge-amber-bg);
+  color: var(--badge-amber-ink);
+}
+
+.op-status-pill.is-ok {
+  background: var(--badge-green-bg);
+  color: var(--badge-green-ink);
+}
+
+.op-status-pill.is-none {
+  background: var(--badge-muted-bg);
+  color: var(--badge-muted-ink);
+}
+
+.m-table-scroll {
+  overflow-x: auto;
+}
+
+.m-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.m-table th {
+  text-align: left;
+  padding: 10px 16px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface-2);
+  white-space: nowrap;
+}
+
+.m-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.m-table th.is-num,
+.m-table td.is-num {
+  text-align: right;
+}
+
+.m-tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.m-tr:last-child td {
+  border-bottom: none;
+}
+
+.m-tr:hover {
+  background: var(--bg-hover);
+}
+
+.m-tr.is-selected {
+  background: rgba(76, 209, 55, 0.08);
+}
+
+.m-td-bin {
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.m-td-empty {
+  text-align: center;
+  color: var(--text-4);
+  font-style: italic;
 }
 
 /* Buttons */

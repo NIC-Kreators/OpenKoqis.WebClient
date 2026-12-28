@@ -1,7 +1,198 @@
 <template>
   <div class="bins-page-root">
     <Transition name="ok-fade" mode="out-in">
-      <div v-if="!hasLoaded" key="bins-loading" class="page-loader">
+      <!-- MILDURA CONTAINERS (Mock Mode) -->
+      <div v-if="isMockMode && !mildura.hasLoaded.value" key="m-bins-loading" class="page-loader">
+        <AppLoader size="md" />
+      </div>
+
+      <div v-else-if="isMockMode" key="m-bins-ready" class="bins-page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Containers</h1>
+            <p class="page-subtitle">
+              {{ mildura.siteGroups.value.length }} sites · {{ mildura.bins.value.length }} bins across Mildura RRC
+            </p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <Search :size="15" class="search-ico" />
+            <input
+              v-model="searchQuery"
+              type="text"
+              class="search-input"
+              placeholder="Search site or bin ID…"
+            />
+            <button
+              v-if="searchQuery"
+              type="button"
+              class="search-clear"
+              aria-label="Clear search"
+              @click="searchQuery = ''"
+            >
+              <X :size="14" />
+            </button>
+          </div>
+
+          <div class="quick-pills">
+            <button
+              type="button"
+              class="q-pill"
+              :class="{ active: milduraFilter === 'all' }"
+              @click="milduraFilter = 'all'"
+            >
+              All ({{ mildura.siteGroups.value.length }})
+            </button>
+            <button
+              type="button"
+              class="q-pill"
+              :class="{ active: milduraFilter === 'collect' }"
+              @click="milduraFilter = 'collect'"
+            >
+              <span class="q-dot is-amber" />
+              <span>Collect today ({{ milduraCollectSitesCount }})</span>
+            </button>
+          </div>
+        </div>
+
+        <div v-if="filteredMilduraGroups.length > 0" class="group-list">
+          <div
+            v-for="group in filteredMilduraGroups"
+            :key="group.siteId"
+            class="group-card"
+            :class="group.collectToday ? 'sev-warn' : 'sev-ok'"
+          >
+            <div
+              class="group-head"
+              role="button"
+              tabindex="0"
+              @click="toggleExpand(group.siteId)"
+              @keydown.enter.prevent="toggleExpand(group.siteId)"
+            >
+              <div class="total-ring-wrap">
+                <svg viewBox="0 0 64 64" width="64" height="64">
+                  <circle cx="32" cy="32" r="25" fill="none" stroke="var(--border)" stroke-width="5.5" />
+                  <circle
+                    v-if="group.avgFillPct !== null"
+                    cx="32"
+                    cy="32"
+                    r="25"
+                    fill="none"
+                    :stroke="group.collectToday ? 'var(--amber)' : 'var(--green)'"
+                    stroke-width="5.5"
+                    stroke-linecap="round"
+                    :stroke-dasharray="GROUP_RING_CIRC"
+                    :stroke-dashoffset="GROUP_RING_CIRC * (1 - group.avgFillPct / 100)"
+                    transform="rotate(-90 32 32)"
+                  />
+                </svg>
+                <div class="total-ring-inner">
+                  <span class="total-ring-pct tabular-nums">
+                    {{ group.avgFillPct !== null ? `${group.avgFillPct}%` : '—' }}
+                  </span>
+                  <span class="total-ring-lbl">Avg</span>
+                </div>
+              </div>
+
+              <div class="group-info">
+                <div class="g-addr">{{ group.siteLabel }}</div>
+                <div class="g-sub">
+                  <span>Mildura RRC</span>
+                  <span>·</span>
+                  <span>{{ group.bins.length === 1 ? '1 bin' : `${group.bins.length} bins` }}</span>
+                  <template v-if="group.maxForecast24hPct !== null">
+                    <span>·</span>
+                    <span>24h peak {{ group.maxForecast24hPct }}%</span>
+                  </template>
+                </div>
+              </div>
+
+              <div class="bin-tiles">
+                <button
+                  v-for="bin in group.bins"
+                  :key="bin.binId"
+                  type="button"
+                  class="bin-tile"
+                  :class="{ selected: selectedMilduraBinId === bin.binId }"
+                  :data-bin-tile="bin.binId"
+                  :title="`${bin.binId} · Current fill ${bin.currentFillPct ?? '—'}%`"
+                  @click.stop="openMilduraPopover(bin.binId, $event)"
+                >
+                  <div
+                    v-if="bin.currentFillPct !== null"
+                    class="bin-tile-level"
+                    :style="{
+                      height: `${bin.currentFillPct}%`,
+                      background: bin.collectToday ? 'var(--amber)' : 'var(--green)'
+                    }"
+                  />
+                  <div
+                    class="bin-tile-bar"
+                    :style="{ background: bin.hasReading ? (bin.collectToday ? 'var(--amber)' : 'var(--green)') : 'var(--border-strong)' }"
+                  />
+                  <span class="bin-tile-pct tabular-nums">
+                    {{ bin.currentFillPct !== null ? `${bin.currentFillPct}%` : '—' }}
+                  </span>
+                  <span class="bin-tile-idx">B{{ bin.binNumber }}</span>
+                </button>
+              </div>
+
+              <div class="group-right">
+                <span class="pill" :class="group.collectToday ? 'amber' : 'green'">
+                  {{ group.collectToday ? 'Collect today' : 'OK' }}
+                </span>
+                <ChevronDown
+                  :size="16"
+                  class="expand-chevron"
+                  :class="{ open: expandedSites.has(group.siteId) }"
+                />
+              </div>
+            </div>
+
+            <div v-if="expandedSites.has(group.siteId)" class="group-bins">
+              <div
+                v-for="bin in group.bins"
+                :key="bin.binId"
+                class="m-gbin-row"
+                :class="{ selected: selectedMilduraBinId === bin.binId }"
+                role="button"
+                tabindex="0"
+                @click="openMilduraPopover(bin.binId, $event)"
+                @keydown.enter.prevent="openMilduraPopover(bin.binId, $event)"
+              >
+                <strong class="gbin-name">{{ bin.binId }}</strong>
+                <div class="m-gbin-cell tabular-nums">
+                  <span class="m-gbin-lbl">Current fill</span>
+                  <strong>{{ bin.currentFillPct !== null ? `${bin.currentFillPct}%` : 'No reading' }}</strong>
+                </div>
+                <div class="m-gbin-cell tabular-nums">
+                  <span class="m-gbin-lbl">24h forecast</span>
+                  <strong>{{ bin.forecast24hPct !== null ? `${bin.forecast24hPct}%` : '—' }}</strong>
+                </div>
+                <div class="m-gbin-cell">
+                  <span class="m-gbin-lbl">Last emptied</span>
+                  <strong>{{ bin.lastEmptiedLabel }}</strong>
+                </div>
+                <span class="pill" :class="bin.statusLabel === 'Collect today' ? 'amber' : bin.statusLabel === 'OK' ? 'green' : 'muted'">
+                  {{ bin.statusLabel }}
+                </span>
+                <ChevronRight :size="15" class="row-arrow" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="empty-card">
+          <Trash2 :size="26" class="empty-ico" />
+          <div class="empty-title">No matching bins</div>
+          <p class="empty-desc">Try adjusting your search or filter.</p>
+        </div>
+      </div>
+
+      <!-- LIVE API CONTAINERS (Non-Mock Mode) -->
+      <div v-else-if="!hasLoaded" key="bins-loading" class="page-loader">
         <AppLoader size="md" />
       </div>
 
@@ -365,14 +556,112 @@
 
     <!-- Anchored Popover from Bin Button -->
     <div
-      v-if="selectedBin && selectedGroup"
+      v-if="(isMockMode && selectedMilduraBin) || (selectedBin && selectedGroup)"
       class="popover-clickaway"
       @click="closePopover"
     />
 
+    <!-- Mildura Bin Detail Popover (Mock Mode) -->
     <Transition name="bin-pop">
       <aside
-        v-if="selectedBin && selectedGroup"
+        v-if="isMockMode && selectedMilduraBin"
+        :key="`mpop-${selectedMilduraBin.binId}`"
+        class="bin-popover"
+        :class="popoverLayout.placement === 'top' ? 'is-top' : 'is-bottom'"
+        :style="popoverStyle"
+        role="dialog"
+        aria-modal="false"
+      >
+        <span
+          v-if="popoverLayout.showArrow"
+          class="pop-arrow"
+          :style="{ left: `${popoverLayout.arrowLeft}px` }"
+          aria-hidden="true"
+        />
+
+        <div class="pop-head">
+          <div class="pop-head-title-wrap">
+            <h3 class="drawer-title">
+              {{ selectedMilduraBin.binId }} · {{ selectedMilduraBin.siteLabel }}
+            </h3>
+            <p class="drawer-sub">
+              Mildura RRC · depth {{ Math.round(selectedMilduraBin.estimatedDepthMm) }} mm
+            </p>
+          </div>
+          <button
+            type="button"
+            class="icon-close-btn"
+            aria-label="Close"
+            @click="closePopover"
+          >
+            <X :size="17" />
+          </button>
+        </div>
+
+        <div class="pop-body">
+          <div v-if="selectedMilduraBin.hasReading" class="m-pop-stats">
+            <div class="m-pop-stat">
+              <span class="m-pop-lbl">Current fill</span>
+              <span class="m-pop-val tabular-nums">{{ selectedMilduraBin.currentFillPct }}%</span>
+            </div>
+            <div class="m-pop-stat">
+              <span class="m-pop-lbl">24h forecast</span>
+              <span class="m-pop-val tabular-nums">{{ selectedMilduraBin.forecast24hPct }}%</span>
+            </div>
+            <div class="m-pop-stat">
+              <span class="m-pop-lbl">Last emptied</span>
+              <span class="m-pop-val is-sm">{{ selectedMilduraBin.lastEmptiedLabel }}</span>
+            </div>
+            <div class="m-pop-stat is-center">
+              <span class="pill" :class="selectedMilduraBin.collectToday ? 'amber' : 'green'">
+                {{ selectedMilduraBin.statusLabel }}
+              </span>
+            </div>
+          </div>
+          <div v-else class="m-pop-empty">
+            No recent reading for {{ selectedMilduraBin.binId }}.
+          </div>
+
+          <BinForecastChart
+            v-if="selectedMilduraHistory"
+            :data="selectedMilduraHistory"
+          />
+
+          <div v-if="selectedMilduraHistory && selectedMilduraHistory.recentRows.length > 0">
+            <div class="sec-lbl">Recent readings &amp; next 24h forecast</div>
+            <table class="m-hist-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th class="is-num">Fill</th>
+                  <th>Last emptied</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(row, idx) in selectedMilduraHistory.recentRows"
+                  :key="`hrow-${idx}`"
+                  :class="{ 'is-forecast-row': row.isForecast }"
+                >
+                  <td>
+                    <span class="m-h-main">{{ row.label }}</span>
+                    <span v-if="row.isForecast" class="pill m-h-pill" :class="row.statusLabel === 'Collect today' ? 'amber' : 'green'">
+                      {{ row.statusLabel }}
+                    </span>
+                  </td>
+                  <td class="is-num tabular-nums"><strong>{{ row.fillPct }}%</strong></td>
+                  <td>{{ row.lastEmptied }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </aside>
+    </Transition>
+
+    <Transition name="bin-pop">
+      <aside
+        v-if="!isMockMode && selectedBin && selectedGroup"
         :key="`pop-${selectedBin.id}`"
         class="bin-popover"
         :class="popoverLayout.placement === 'top' ? 'is-top' : 'is-bottom'"
@@ -604,6 +893,7 @@ import {
 import type { BinDto, BinStatus, BinTelemetryDto } from '~/api/types'
 import { useApi } from '~/composables/useApi'
 import { useAuth } from '~/composables/useAuth'
+import { isMilduraMockMode, useMilduraData } from '~/composables/useMilduraData'
 import { useTheme } from '~/composables/useTheme'
 import { useToast } from '~/composables/useToast'
 
@@ -631,6 +921,53 @@ const api = useApi()
 const { hasAccess } = useAuth()
 const { isDark } = useTheme()
 const toast = useToast()
+const isMockMode = isMilduraMockMode()
+const mildura = useMilduraData()
+const milduraFilter = ref<'all' | 'collect'>('all')
+const selectedMilduraBinId = ref<string | null>(null)
+
+const milduraCollectSitesCount = computed(
+  () => mildura.siteGroups.value.filter(g => g.collectToday).length
+)
+
+const filteredMilduraGroups = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  return mildura.siteGroups.value.filter(g => {
+    if (milduraFilter.value === 'collect' && !g.collectToday) return false
+    if (q) {
+      const hitSite = g.siteLabel.toLowerCase().includes(q)
+      const hitBin = g.bins.some(b => b.binId.toLowerCase().includes(q))
+      if (!hitSite && !hitBin) return false
+    }
+    return true
+  })
+})
+
+const selectedMilduraBin = computed(() => {
+  if (!selectedMilduraBinId.value) return null
+  return mildura.bins.value.find(b => b.binId === selectedMilduraBinId.value) ?? null
+})
+
+const selectedMilduraHistory = computed(() => {
+  if (!selectedMilduraBinId.value) return null
+  return mildura.getBinHistoryForecast(selectedMilduraBinId.value)
+})
+
+const openMilduraPopover = async (binId: string, event?: Event) => {
+  if (selectedMilduraBinId.value === binId) {
+    closePopover()
+    return
+  }
+  const trigger = (event?.currentTarget as HTMLElement | null) ?? null
+  if (trigger) {
+    anchorEl.value = trigger
+  } else if (import.meta.client) {
+    await nextTick()
+    anchorEl.value = document.querySelector<HTMLElement>(`[data-bin-tile="${binId}"]`)
+  }
+  selectedMilduraBinId.value = binId
+  updatePopoverPosition()
+}
 
 const bins = ref<BinDto[]>([])
 const hasLoaded = ref(false)
@@ -947,11 +1284,12 @@ const openPopover = async (binId: string, event?: Event) => {
 
 const closePopover = () => {
   selectedBinId.value = null
+  selectedMilduraBinId.value = null
   anchorEl.value = null
 }
 
 const handleViewportChange = () => {
-  if (selectedBinId.value) {
+  if (selectedBinId.value || selectedMilduraBinId.value) {
     updatePopoverPosition()
   }
 }
@@ -1076,7 +1414,7 @@ const confirmDeleteBin = async () => {
 }
 
 const handleKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Escape' && selectedBinId.value) {
+  if (e.key === 'Escape' && (selectedBinId.value || selectedMilduraBinId.value)) {
     closePopover()
   }
 }
@@ -1086,6 +1424,16 @@ onMounted(async () => {
     document.addEventListener('keydown', handleKeydown)
     window.addEventListener('resize', handleViewportChange)
     window.addEventListener('scroll', handleViewportChange, true)
+  }
+  if (isMockMode) {
+    await mildura.loadMilduraData()
+    if (mildura.siteGroups.value.length > 0) {
+      expandedSites.value = new Set(mildura.siteGroups.value.map(g => g.siteId))
+    }
+    if (typeof route.query.binId === 'string' && route.query.binId) {
+      void openMilduraPopover(route.query.binId)
+    }
+    return
   }
   await loadBins()
   if (typeof route.query.binId === 'string' && route.query.binId) {
@@ -2061,5 +2409,129 @@ onUnmounted(() => {
   .gbin-row > :nth-child(5) {
     display: none;
   }
+}
+
+.m-gbin-row {
+  display: grid;
+  grid-template-columns: 110px repeat(3, minmax(0, 1fr)) auto 20px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.m-gbin-row:hover,
+.m-gbin-row.selected {
+  background: var(--bg-hover);
+}
+
+.m-gbin-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.m-gbin-lbl {
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.m-pop-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-pop-stat {
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.m-pop-stat.is-center {
+  align-items: center;
+  justify-content: center;
+}
+
+.m-pop-lbl {
+  font-size: 10.5px;
+  color: var(--text-4);
+}
+
+.m-pop-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.m-pop-val.is-sm {
+  font-size: 12.5px;
+  padding-top: 3px;
+}
+
+.m-pop-empty {
+  padding: 12px;
+  border-radius: 9px;
+  border: 1px dashed var(--border-strong);
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.m-hist-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.m-hist-table th {
+  text-align: left;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-4);
+  background: var(--bg-surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.m-hist-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+}
+
+.m-hist-table tr:last-child td {
+  border-bottom: none;
+}
+
+.m-hist-table tr.is-forecast-row td {
+  background: var(--badge-amber-bg);
+  color: var(--text-1);
+}
+
+.m-hist-table .is-num {
+  text-align: right;
+}
+
+.m-h-main {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.m-h-pill {
+  margin-left: 6px;
+  font-size: 10px;
+  padding: 1px 6px;
 }
 </style>

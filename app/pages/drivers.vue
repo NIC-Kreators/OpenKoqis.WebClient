@@ -157,6 +157,8 @@
                   :stops="selectedCrew.stops"
                   :dark="isDark"
                   :empty-text="t('driversPage.mapEmpty')"
+                  :default-center="isMockMode ? [-34.80, 141.90] : [43.2389, 76.925]"
+                  :default-zoom="isMockMode ? 8 : 12"
                 />
               </ClientOnly>
             </div>
@@ -248,7 +250,12 @@
                 <div class="detour-info">
                   <div class="detour-addr">{{ bin.address }}</div>
                   <div class="detour-sub">
-                    {{ bin.district }} · {{ t('driversPage.modal.fillLevel', { pct: Math.round(bin.fillLevelPct) }) }}
+                    <template v-if="isMockMode">
+                      {{ detourBinMeta(bin) }}
+                    </template>
+                    <template v-else>
+                      {{ bin.district }} · {{ t('driversPage.modal.fillLevel', { pct: Math.round(bin.fillLevelPct) }) }}
+                    </template>
                   </div>
                 </div>
                 <button
@@ -272,7 +279,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { ArrowRight, Check, Navigation, Phone, Plus, X } from 'lucide-vue-next'
 import type {
   BinDto,
@@ -282,6 +289,7 @@ import type {
 } from '~/api/types'
 import { useApi } from '~/composables/useApi'
 import { useAuth } from '~/composables/useAuth'
+import { isMilduraMockMode, useMilduraData } from '~/composables/useMilduraData'
 import { useTheme } from '~/composables/useTheme'
 import { useToast } from '~/composables/useToast'
 import { getAvatarTone, getUserInitials } from '~/utils/access'
@@ -295,6 +303,8 @@ const api = useApi()
 const { hasAccess } = useAuth()
 const { isDark } = useTheme()
 const toast = useToast()
+const isMockMode = isMilduraMockMode()
+const mildura = useMilduraData()
 
 const hasLoaded = ref(false)
 const isMutating = ref(false)
@@ -316,6 +326,12 @@ const activeCrewsCount = computed(
 
 const availableDetourBins = computed(() => {
   if (!selectedCrew.value) return []
+  if (isMockMode) {
+    const existingIds = new Set(selectedCrew.value.stops.map(s => s.binId))
+    return allBins.value
+      .filter(b => !existingIds.has(b.id))
+      .sort((a, b) => (mildura.forecastByBinId.value[b.id] ?? -1) - (mildura.forecastByBinId.value[a.id] ?? -1))
+  }
   const existingAddresses = new Set(selectedCrew.value.stops.map(s => s.address))
   // Pick the fullest bin per site address not yet on the crew's route
   const byAddr = new Map<string, BinDto>()
@@ -330,6 +346,12 @@ const availableDetourBins = computed(() => {
     .sort((a, b) => b.fillLevelPct - a.fillLevelPct)
     .slice(0, 6)
 })
+
+const detourBinMeta = (bin: BinDto) => {
+  const state = mildura.bins.value.find(b => b.binId === bin.id)
+  if (!state || !state.hasReading) return `${bin.address} · No recent reading`
+  return `${bin.address} · Fill ${state.currentFillPct}% · 24h forecast ${state.forecast24hPct}%`
+}
 
 const avatarStyle = (name: string) => {
   const tone = getAvatarTone(name, isDark.value)
@@ -369,6 +391,9 @@ const stopBadge = (stop: DriverRouteStopDto) => {
   if (stop.isManualDetour) {
     return { label: t('driversPage.stopStatus.Detour'), cls: 'amber' }
   }
+  if (isMockMode) {
+    return { label: 'Collect today', cls: 'amber' }
+  }
   return { label: `${Math.round(stop.fillLevelPct)}%`, cls: 'danger' }
 }
 
@@ -380,7 +405,24 @@ const formatEta = (minutes: number | null) => {
   return t('driversPage.metrics.etaMin', { m })
 }
 
+const syncMilduraDrivers = () => {
+  crews.value = mildura.milduraCrews.value
+  allBins.value = mildura.mapContainers.value.map(c => ({
+    ...c,
+    address: `${c.id} · ${c.address}`
+  }))
+  if (!selectedCrewId.value && crews.value.length > 0) {
+    selectedCrewId.value = crews.value[0]!.id
+  }
+  hasLoaded.value = mildura.hasLoaded.value
+}
+
 const loadData = async () => {
+  if (isMockMode) {
+    await mildura.loadMilduraData()
+    syncMilduraDrivers()
+    return
+  }
   const [crewsRes, binsRes] = await Promise.all([
     api.drivers.getCrews(),
     api.bins.getAll()
@@ -409,6 +451,17 @@ const handleAddDetour = async (bin: BinDto) => {
   if (!selectedCrew.value) return
   isMutating.value = true
   try {
+    if (isMockMode) {
+      mildura.addMilduraDetour(selectedCrew.value.id, bin.id)
+      syncMilduraDrivers()
+      detourModalOpen.value = false
+      toast.push({
+        tone: 'green',
+        title: t('driversPage.detourAdded', { address: bin.address }),
+        autoHideMs: 3200
+      })
+      return
+    }
     const updated = await api.drivers.addCrewDetour(selectedCrew.value.id, bin.id)
     crews.value = crews.value.map(c => (c.id === updated.id ? updated : c))
     detourModalOpen.value = false
@@ -425,6 +478,16 @@ const handleAddDetour = async (bin: BinDto) => {
 const handleRemoveDetour = async (crewId: string, binId: string) => {
   isMutating.value = true
   try {
+    if (isMockMode) {
+      mildura.removeMilduraDetour(crewId, binId)
+      syncMilduraDrivers()
+      toast.push({
+        tone: 'green',
+        title: t('driversPage.detourRemoved'),
+        autoHideMs: 3000
+      })
+      return
+    }
     const updated = await api.drivers.removeCrewDetour(crewId, binId)
     crews.value = crews.value.map(c => (c.id === updated.id ? updated : c))
     toast.push({
@@ -435,6 +498,17 @@ const handleRemoveDetour = async (crewId: string, binId: string) => {
   } finally {
     isMutating.value = false
   }
+}
+
+if (isMockMode) {
+  watch(
+    () => mildura.milduraCrews.value,
+    () => {
+      if (mildura.hasLoaded.value) {
+        syncMilduraDrivers()
+      }
+    }
+  )
 }
 
 const handleKeydown = (e: KeyboardEvent) => {

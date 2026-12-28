@@ -2,29 +2,57 @@
   <div class="almaty-map-wrapper" :class="[dark ? 'is-dark-theme' : 'is-light-theme']">
     <!-- Clean Minimal Toolbar -->
     <div class="map-toolbar">
-      <div class="districts-filter">
-        <button
-          v-for="dist in districts"
-          :key="dist.id"
-          type="button"
-          class="dist-btn"
-          :class="{ 'is-active': isDistrictActive(dist.id) }"
-          @click="toggleDistrict(dist.id)"
-        >
-          {{ dist.name }}
-        </button>
-      </div>
+      <template v-if="operatorMode">
+        <div class="op-legend" aria-label="Bin status legend">
+          <span class="op-legend-item">
+            <span class="op-legend-dot is-collect" />
+            <span>Collect today</span>
+          </span>
+          <span class="op-legend-item">
+            <span class="op-legend-dot is-ok" />
+            <span>OK</span>
+          </span>
+          <span class="op-legend-item">
+            <span class="op-legend-dot is-none" />
+            <span>No recent reading</span>
+          </span>
+        </div>
 
-      <button
-        v-if="route"
-        type="button"
-        class="route-toggle-btn"
-        :class="{ 'is-active': showRoutePolyline }"
-        @click="toggleRoute"
-      >
-        <RouteIcon :size="14" />
-        <span>{{ t('map.route') }}</span>
-      </button>
+        <button
+          type="button"
+          class="route-toggle-btn"
+          @click="fitAllContainers"
+        >
+          <Maximize2 :size="13" />
+          <span>Fit all bins</span>
+        </button>
+      </template>
+
+      <template v-else>
+        <div class="districts-filter">
+          <button
+            v-for="dist in districts"
+            :key="dist.id"
+            type="button"
+            class="dist-btn"
+            :class="{ 'is-active': isDistrictActive(dist.id) }"
+            @click="toggleDistrict(dist.id)"
+          >
+            {{ dist.name }}
+          </button>
+        </div>
+
+        <button
+          v-if="route"
+          type="button"
+          class="route-toggle-btn"
+          :class="{ 'is-active': showRoutePolyline }"
+          @click="toggleRoute"
+        >
+          <RouteIcon :size="14" />
+          <span>{{ t('map.route') }}</span>
+        </button>
+      </template>
     </div>
 
     <!-- Map Canvas -->
@@ -38,7 +66,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { Route as RouteIcon } from 'lucide-vue-next'
+import { Maximize2, Route as RouteIcon } from 'lucide-vue-next'
 import type { Container, WasteRoute } from '~/types/waste'
 
 const props = withDefaults(
@@ -48,12 +76,24 @@ const props = withDefaults(
     selectedBin?: Container | null
     dark?: boolean
     manualDetourBinIds?: string[]
+    autoFitBounds?: boolean
+    operatorMode?: boolean
+    collectTodayIds?: string[]
+    noReadingIds?: string[]
+    forecastByBinId?: Record<string, number | null>
+    lastEmptiedByBinId?: Record<string, string>
   }>(),
   {
     route: null,
     selectedBin: null,
     dark: false,
-    manualDetourBinIds: () => []
+    manualDetourBinIds: () => [],
+    autoFitBounds: false,
+    operatorMode: false,
+    collectTodayIds: () => [],
+    noReadingIds: () => [],
+    forecastByBinId: () => ({}),
+    lastEmptiedByBinId: () => ({})
   }
 )
 
@@ -73,6 +113,8 @@ let tileLayerInstance: any = null
 let markersLayer: any = null
 let routePolylineLayer: any = null
 let depotMarker: any = null
+let hasAutoFitted = false
+let resizeTimer: ReturnType<typeof setTimeout> | null = null
 
 const districts = computed(() => {
   const unique = Array.from(new Set(props.containers.map(c => c.district))).sort()
@@ -125,18 +167,38 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  if (resizeTimer) {
+    clearTimeout(resizeTimer)
+    resizeTimer = null
+  }
   if (mapInstance) {
     mapInstance.remove()
     mapInstance = null
   }
 })
 
+const fitAllContainers = () => {
+  if (!mapInstance || !L || props.containers.length === 0) return
+  const bounds = L.latLngBounds(props.containers.map(c => [c.lat, c.lon]))
+  if (bounds.isValid()) {
+    mapInstance.fitBounds(bounds, {
+      padding: [52, 52],
+      maxZoom: 12,
+      animate: hasAutoFitted
+    })
+    hasAutoFitted = true
+  }
+}
+
 const initMap = () => {
   if (!mapContainerRef.value || !L) return
 
+  const initialCenter: [number, number] = props.autoFitBounds ? [-34.80, 141.90] : [43.2389, 76.9200]
+  const initialZoom = props.autoFitBounds ? 9 : 13
+
   mapInstance = L.map(mapContainerRef.value, {
-    center: [43.2389, 76.9200],
-    zoom: 13,
+    center: initialCenter,
+    zoom: initialZoom,
     zoomControl: false,
     attributionControl: false
   })
@@ -145,12 +207,33 @@ const initMap = () => {
 
   tileLayerInstance = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19
-  }).addTo(mapInstance)
+  })
+  tileLayerInstance.on('tileerror', () => {
+    // Keep silent when offline
+  })
+  tileLayerInstance.addTo(mapInstance)
 
   markersLayer = L.layerGroup().addTo(mapInstance)
 
+  if (props.operatorMode) {
+    mapInstance.on('zoomend', () => {
+      renderMarkers()
+    })
+  }
+
   addDepotMarker()
   renderMarkers()
+
+  if (props.autoFitBounds && props.containers.length > 0 && !hasAutoFitted) {
+    fitAllContainers()
+  }
+
+  resizeTimer = setTimeout(() => {
+    mapInstance?.invalidateSize()
+    if (props.autoFitBounds && props.containers.length > 0 && !hasAutoFitted) {
+      fitAllContainers()
+    }
+  }, 140)
 
   if (showRoutePolyline.value) {
     drawRoute()
@@ -191,8 +274,134 @@ const addDepotMarker = () => {
     .addTo(mapInstance)
 }
 
+const renderOperatorMarkers = () => {
+  if (!markersLayer || !L) return
+  markersLayer.clearLayers()
+  if (props.containers.length === 0) return
+
+  const bySite = new Map<string, Container[]>()
+  for (const bin of props.containers) {
+    const key = bin.siteId ?? bin.address
+    const list = bySite.get(key) ?? []
+    list.push(bin)
+    bySite.set(key, list)
+  }
+
+  const collectSet = new Set(props.collectTodayIds)
+  const noReadSet = new Set(props.noReadingIds)
+
+  for (const siteBins of bySite.values()) {
+    const sorted = [...siteBins].sort((a, b) => (a.binNumber ?? 1) - (b.binNumber ?? 1))
+
+    if (sorted.length > 1) {
+      const avgLat = sorted.reduce((acc, b) => acc + b.lat, 0) / sorted.length
+      const avgLon = sorted.reduce((acc, b) => acc + b.lon, 0) / sorted.length
+      L.circleMarker([avgLat, avgLon], {
+        radius: 4,
+        color: props.dark ? '#F2F5F1' : '#111827',
+        weight: 1.5,
+        fillColor: props.dark ? '#131815' : '#FFFFFF',
+        fillOpacity: 1,
+        interactive: false
+      }).addTo(markersLayer)
+    }
+
+    sorted.forEach((bin, idx) => {
+      const isNoRead = noReadSet.has(bin.id)
+      const isCollect = !isNoRead && collectSet.has(bin.id)
+      const forecast = props.forecastByBinId[bin.id] ?? null
+      const lastEmptied = props.lastEmptiedByBinId[bin.id] ?? '—'
+      const isSel = props.selectedBin?.id === bin.id
+
+      let colorClass = 'pin-normal'
+      if (isNoRead) colorClass = 'pin-noreading'
+      else if (isCollect && forecast !== null && forecast >= 60) colorClass = 'pin-critical'
+      else if (isCollect) colorClass = 'pin-warning'
+
+      const shortId = `B${bin.binNumber ?? idx + 1}`
+      const valText = isNoRead ? '—' : `${Math.round(bin.fillLevelPct)}%`
+
+      let iconAnchor: [number, number] = [23, 21]
+      if (sorted.length === 2) {
+        iconAnchor = idx === 0 ? [50, 21] : [-4, 21]
+      } else if (sorted.length > 2) {
+        const offset = (idx - (sorted.length - 1) / 2) * 52
+        iconAnchor = [23 - offset, 21]
+      } else if (bin.id === 'mil-bin06' || bin.id === 'mil-bin07') {
+        const b6 = props.containers.find(c => c.id === 'mil-bin06')
+        const b7 = props.containers.find(c => c.id === 'mil-bin07')
+        if (b6 && b7 && mapInstance) {
+          const p6 = mapInstance.latLngToContainerPoint([b6.lat, b6.lon])
+          const p7 = mapInstance.latLngToContainerPoint([b7.lat, b7.lon])
+          const dx = Math.abs(p7.x - p6.x)
+          const dy = Math.abs(p7.y - p6.y)
+          if (dx < 54 && dy < 42) {
+            const extra = Math.ceil((54 - dx) / 2)
+            iconAnchor = bin.id === 'mil-bin06' ? [23 + extra, 21] : [23 - extra, 21]
+          }
+        }
+      }
+
+      const iconHtml = `
+        <div class="ok-op-pin ${colorClass} ${isSel ? 'is-selected' : ''}" data-bin="${bin.id}">
+          <div class="op-pin-core">
+            <span class="op-pin-id">${shortId}</span>
+            <span class="op-pin-val">${valText}</span>
+          </div>
+        </div>
+      `
+
+      const icon = L.divIcon({
+        className: 'custom-bin-div-icon',
+        html: iconHtml,
+        iconSize: [46, 42],
+        iconAnchor
+      })
+
+      const marker = L.marker([bin.lat, bin.lon], {
+        icon,
+        zIndexOffset: isSel ? 900 : isCollect ? 400 : 100
+      })
+
+      marker.on('click', () => {
+        emit('select', bin)
+      })
+
+      const statusText = isNoRead ? 'No recent reading' : isCollect ? 'Collect today' : 'OK'
+      const statusColor = isNoRead ? '#6B7280' : isCollect ? '#B45309' : '#166534'
+
+      const tooltipHtml = isNoRead
+        ? `<div style="font-family:Inter,sans-serif;font-size:12px;line-height:1.45;color:#111827;">
+            <div style="font-weight:700;">${bin.id} <span style="font-weight:500;color:#6B7280;">· ${bin.address}</span></div>
+            <div style="color:#6B7280;font-style:italic;margin-top:2px;">No recent reading</div>
+          </div>`
+        : `<div style="font-family:Inter,sans-serif;font-size:12px;line-height:1.45;color:#111827;">
+            <div style="font-weight:700;">${bin.id} <span style="font-weight:500;color:#6B7280;">· ${bin.address}</span></div>
+            <div style="font-weight:700;color:${statusColor};margin-bottom:3px;">${statusText}</div>
+            <div>Current fill: <strong>${Math.round(bin.fillLevelPct)}%</strong></div>
+            <div>24h forecast: <strong>${forecast !== null ? `${forecast}%` : '—'}</strong></div>
+            <div>Last emptied: <strong>${lastEmptied}</strong></div>
+          </div>`
+
+      marker.bindTooltip(tooltipHtml, {
+        direction: 'top',
+        offset: [0, -22],
+        opacity: 0.98,
+        className: 'ok-op-tooltip'
+      })
+
+      markersLayer.addLayer(marker)
+    })
+  }
+}
+
 const renderMarkers = () => {
   if (!markersLayer || !L) return
+
+  if (props.operatorMode) {
+    renderOperatorMarkers()
+    return
+  }
 
   markersLayer.clearLayers()
 
@@ -299,9 +508,22 @@ const toggleRoute = () => {
 
 watch(
   () => props.containers,
-  () => {
+  newContainers => {
     renderMarkers()
+    if (props.autoFitBounds && newContainers.length > 0 && !hasAutoFitted) {
+      fitAllContainers()
+    }
     if (showRoutePolyline.value) drawRoute()
+  },
+  { deep: true }
+)
+
+watch(
+  () => [props.collectTodayIds, props.noReadingIds, props.forecastByBinId, props.lastEmptiedByBinId],
+  () => {
+    if (props.operatorMode) {
+      renderMarkers()
+    }
   },
   { deep: true }
 )
@@ -459,11 +681,103 @@ watch(locale, () => {
   color: #7FE06C;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
 }
+
+.ok-op-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 42px;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.ok-op-pin:hover,
+.ok-op-pin.is-selected {
+  transform: scale(1.12);
+}
+
+.op-pin-core {
+  width: 44px;
+  height: 40px;
+  border-radius: 11px;
+  border: 2.5px solid #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.almaty-map-wrapper.is-dark-theme .op-pin-core {
+  border-color: #0E1210;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+}
+
+.op-pin-id {
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.op-pin-val {
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ok-op-pin.pin-critical .op-pin-core {
+  background: #E04F40;
+  color: #FFFFFF;
+}
+
+.ok-op-pin.pin-warning .op-pin-core {
+  background: #F2A93B;
+  color: #1F1604;
+}
+
+.ok-op-pin.pin-normal .op-pin-core {
+  background: #4CD137;
+  color: #0F290A;
+}
+
+.ok-op-pin.pin-noreading .op-pin-core {
+  background: rgba(243, 244, 246, 0.92);
+  color: #6B7280;
+  border-style: dashed;
+  border-color: #9CA3AF;
+}
+
+.almaty-map-wrapper.is-dark-theme .ok-op-pin.pin-noreading .op-pin-core {
+  background: rgba(23, 29, 25, 0.92);
+  color: #8F9990;
+  border-style: dashed;
+  border-color: #667067;
+}
+
+.ok-op-pin.is-selected .op-pin-core {
+  box-shadow: 0 0 0 3px #111827, 0 5px 14px rgba(15, 23, 42, 0.36);
+}
+
+.almaty-map-wrapper.is-dark-theme .ok-op-pin.is-selected .op-pin-core {
+  box-shadow: 0 0 0 3px #F2F5F1, 0 5px 14px rgba(0, 0, 0, 0.65);
+}
+
+.ok-op-tooltip {
+  border-radius: 9px !important;
+  border: 1px solid #E2E5EC !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16) !important;
+  padding: 8px 10px !important;
+}
 </style>
 
 <style scoped>
 .almaty-map-wrapper {
   position: relative;
+  isolation: isolate;
+  z-index: 0;
   width: 100%;
   height: 100%;
   min-height: 480px;
@@ -550,6 +864,47 @@ watch(locale, () => {
   flex: 1;
   width: 100%;
   min-height: 430px;
-  background: var(--bg-surface-2);
+  background-color: var(--bg-surface-2);
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.op-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.op-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.op-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.op-legend-dot.is-collect {
+  background: #F2A93B;
+}
+
+.op-legend-dot.is-ok {
+  background: #4CD137;
+}
+
+.op-legend-dot.is-none {
+  background: transparent;
+  border: 1.5px dashed var(--text-4);
 }
 </style>

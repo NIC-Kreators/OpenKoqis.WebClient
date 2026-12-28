@@ -124,9 +124,14 @@
                 </div>
               </div>
               <div class="hstat">
-                <div class="hstat-lbl">{{ t('driverModePage.stats.volume') }}</div>
+                <div class="hstat-lbl">{{ isMockMode ? '24h forecast' : t('driverModePage.stats.volume') }}</div>
                 <div class="hstat-val tabular-nums">
-                  {{ currentStop.volumeM3 }} {{ t('dashboard.volumeUnit') }}
+                  <template v-if="isMockMode">
+                    {{ currentStopForecastLabel }}
+                  </template>
+                  <template v-else>
+                    {{ currentStop.volumeM3 }} {{ t('dashboard.volumeUnit') }}
+                  </template>
                 </div>
               </div>
               <div class="hstat">
@@ -225,6 +230,8 @@
                   :stops="stops"
                   :active-bin-id="currentStop?.binId ?? null"
                   :dark="isDark"
+                  :default-center="isMockMode ? [-34.80, 141.90] : [43.2389, 76.925]"
+                  :default-zoom="isMockMode ? 8 : 12"
                   @select="handleMapSelect"
                 />
               </ClientOnly>
@@ -313,7 +320,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import {
   AlertTriangle,
   Ban,
@@ -330,6 +337,7 @@ import {
 } from 'lucide-vue-next'
 import type { BinType, DriverCrewDto, DriverRouteStopDto } from '~/api/types'
 import { useApi } from '~/composables/useApi'
+import { isMilduraMockMode, useMilduraData } from '~/composables/useMilduraData'
 import { useTheme } from '~/composables/useTheme'
 import { useToast } from '~/composables/useToast'
 import { useWasteStore } from '~/composables/useWasteStore'
@@ -343,6 +351,8 @@ const api = useApi()
 const { isDark } = useTheme()
 const toast = useToast()
 const { loadDashboardData } = useWasteStore()
+const isMockMode = isMilduraMockMode()
+const mildura = useMilduraData()
 
 const hasLoaded = ref(false)
 const isSubmitting = ref(false)
@@ -379,6 +389,13 @@ const currentStop = computed<DriverRouteStopDto | null>(() => {
 })
 
 const isCleaning = computed(() => currentStop.value?.status === 'Cleaning')
+
+const currentStopForecastLabel = computed(() => {
+  const stop = currentStop.value
+  if (!stop) return '—'
+  const val = mildura.forecastByBinId.value[stop.binId]
+  return val !== null && val !== undefined ? `${val}%` : '—'
+})
 
 const formattedTimer = computed(() => {
   const m = String(Math.floor(elapsedSec.value / 60)).padStart(2, '0')
@@ -466,7 +483,23 @@ const onCrewSwitch = () => {
   syncActiveStopIndex()
 }
 
+const syncMilduraCrews = () => {
+  const list = mildura.milduraCrews.value
+  crews.value = list
+  if (!selectedCrewId.value || !list.some(c => c.id === selectedCrewId.value)) {
+    const active = list.find(c => c.stops.some(s => s.status === 'Cleaning' || s.status === 'Pending'))
+    selectedCrewId.value = (active ?? list[0])?.id ?? ''
+  }
+  syncActiveStopIndex()
+  hasLoaded.value = mildura.hasLoaded.value
+}
+
 const loadCrews = async () => {
+  if (isMockMode) {
+    await mildura.loadMilduraData()
+    syncMilduraCrews()
+    return
+  }
   const list = await api.drivers.getCrews()
   crews.value = list
   if (!selectedCrewId.value && list.length > 0) {
@@ -481,6 +514,16 @@ const handleStartCleaning = async () => {
   if (!currentStop.value || isSubmitting.value) return
   isSubmitting.value = true
   try {
+    if (isMockMode) {
+      mildura.setMilduraStopStatus(currentStop.value.binId, 'Cleaning')
+      syncMilduraCrews()
+      toast.push({
+        tone: 'green',
+        title: t('driverModePage.toasts.cleaningStarted'),
+        autoHideMs: 3000
+      })
+      return
+    }
     await api.bins.updateStatus(currentStop.value.binId, 'Cleaning')
     await loadCrews()
     void loadDashboardData({ silentErrorToast: true })
@@ -498,6 +541,18 @@ const handleConfirmPickup = async () => {
   if (!currentStop.value || isSubmitting.value) return
   isSubmitting.value = true
   try {
+    if (isMockMode) {
+      mildura.setMilduraStopStatus(currentStop.value.binId, 'Completed')
+      pickupNote.value = ''
+      stopTimer()
+      syncMilduraCrews()
+      toast.push({
+        tone: 'green',
+        title: t('driverModePage.toasts.pickupConfirmed'),
+        autoHideMs: 3500
+      })
+      return
+    }
     await api.pickups.confirmPickup({
       binId: currentStop.value.binId,
       notes: pickupNote.value.trim() || undefined
@@ -520,6 +575,19 @@ const handleReportIssue = async (reason: string) => {
   if (!currentStop.value || isSubmitting.value) return
   isSubmitting.value = true
   try {
+    if (isMockMode) {
+      mildura.setMilduraStopStatus(currentStop.value.binId, 'Issue', reason)
+      issueModalOpen.value = false
+      stopTimer()
+      syncMilduraCrews()
+      toast.push({
+        tone: 'amber',
+        title: t('driverModePage.toasts.issueReported'),
+        message: reason,
+        autoHideMs: 3500
+      })
+      return
+    }
     await api.drivers.reportStopIssue({
       binId: currentStop.value.binId,
       reason
@@ -537,6 +605,17 @@ const handleReportIssue = async (reason: string) => {
   } finally {
     isSubmitting.value = false
   }
+}
+
+if (isMockMode) {
+  watch(
+    () => mildura.milduraCrews.value,
+    () => {
+      if (mildura.hasLoaded.value) {
+        syncMilduraCrews()
+      }
+    }
+  )
 }
 
 const handleOpenNavigation = (stop: DriverRouteStopDto) => {

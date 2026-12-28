@@ -1,7 +1,243 @@
 <template>
   <div class="metrics-page-root">
     <Transition name="ok-fade" mode="out-in">
-      <div v-if="!hasLoaded" key="metrics-loading" class="page-loader">
+      <!-- MILDURA DASHBOARD OVERVIEW (Mock Mode) -->
+      <div v-if="isMockMode && !mildura.hasLoaded.value" key="m-metrics-loading" class="page-loader">
+        <AppLoader size="md" />
+      </div>
+
+      <div v-else-if="isMockMode" key="m-metrics-ready" class="metrics-page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Metrics</h1>
+            <p class="page-subtitle">Mildura collection overview · 5 sites · 7 bins</p>
+          </div>
+        </div>
+
+        <!-- 4 Operator KPI Cards -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Total bins</span>
+            </div>
+            <div class="kpi-val tabular-nums">{{ mildura.summary.value.totalBins }}</div>
+            <div class="kpi-sub">Across 5 Mildura RRC sites</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Collect today</span>
+              <span class="trend" :class="mildura.summary.value.collectTodayCount > 0 ? 'warn' : 'good'">
+                {{ mildura.hygieneRuleEnabled.value ? 'Forecast + 72h' : 'Next 24h' }}
+              </span>
+            </div>
+            <div class="kpi-val tabular-nums">{{ mildura.summary.value.collectTodayCount }}</div>
+            <div class="kpi-sub">Bins flagged for pickup</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Average fill</span>
+            </div>
+            <div class="kpi-val tabular-nums">
+              {{ mildura.summary.value.averageFillPct !== null ? `${mildura.summary.value.averageFillPct}%` : '—' }}
+            </div>
+            <div class="kpi-sub">{{ mildura.summary.value.reportingCount }} reporting bins</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Highest 24h forecast</span>
+              <span class="trend" :class="(mildura.summary.value.highestForecast24hPct ?? 0) >= 60 ? 'warn' : 'good'">
+                Next 24h
+              </span>
+            </div>
+            <div class="kpi-val tabular-nums">
+              {{ mildura.summary.value.highestForecast24hPct !== null ? `${mildura.summary.value.highestForecast24hPct}%` : '—' }}
+            </div>
+            <div class="kpi-sub">Peak expected fill level</div>
+          </div>
+        </section>
+
+        <!-- Fleet 7-day trend + Site breakdown -->
+        <section class="grid-2-wide">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Average fill level (last 7 days)</h2>
+                <p class="panel-sub">Fleet average across reporting Mildura bins</p>
+              </div>
+              <div class="legend">
+                <span class="legend-item">
+                  <span class="legend-dot is-blue" />
+                  <span>Avg fill %</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <svg
+                v-if="milduraFleetChartPoints.length > 0"
+                class="chart-svg"
+                :viewBox="`0 0 ${SVG_W} ${SVG_H}`"
+              >
+                <g v-for="tick in [0, 25, 50, 75, 100]" :key="`mt-${tick}`">
+                  <line
+                    :x1="PAD_L"
+                    :y1="yForFill(tick)"
+                    :x2="SVG_W - PAD_R"
+                    :y2="yForFill(tick)"
+                    stroke="var(--border)"
+                    stroke-width="1"
+                    opacity="0.7"
+                  />
+                  <text
+                    :x="PAD_L - 8"
+                    :y="yForFill(tick) + 4"
+                    text-anchor="end"
+                    font-size="10.5"
+                    fill="var(--text-4)"
+                  >
+                    {{ tick }}%
+                  </text>
+                </g>
+
+                <line
+                  :x1="PAD_L"
+                  :y1="yForFill(60)"
+                  :x2="SVG_W - PAD_R"
+                  :y2="yForFill(60)"
+                  stroke="var(--text-3)"
+                  stroke-width="1.2"
+                  stroke-dasharray="4 4"
+                  opacity="0.65"
+                />
+
+                <polyline
+                  fill="none"
+                  stroke="var(--blue)"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  :points="milduraFleetPolyline"
+                />
+
+                <circle
+                  v-if="milduraFleetLastPoint"
+                  :cx="milduraFleetLastPoint.x"
+                  :cy="milduraFleetLastPoint.y"
+                  r="4.5"
+                  fill="var(--blue)"
+                  stroke="var(--bg-surface)"
+                  stroke-width="2"
+                />
+
+                <text
+                  :x="PAD_L"
+                  :y="SVG_H - 8"
+                  text-anchor="start"
+                  font-size="10.5"
+                  fill="var(--text-4)"
+                >
+                  {{ milduraFleetChartPoints[0]?.label }}
+                </text>
+                <text
+                  :x="SVG_W - PAD_R"
+                  :y="SVG_H - 8"
+                  text-anchor="end"
+                  font-size="10.5"
+                  font-weight="600"
+                  fill="var(--text-3)"
+                >
+                  Now
+                </text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Sites overview</h2>
+                <p class="panel-sub">Average fill and peak 24h forecast per site</p>
+              </div>
+            </div>
+
+            <div class="dist-list">
+              <div
+                v-for="site in mildura.siteGroups.value"
+                :key="site.siteId"
+                class="dist-row"
+              >
+                <div class="dist-top">
+                  <span class="dist-name">{{ site.siteLabel }}</span>
+                  <span class="dist-meta tabular-nums">
+                    <strong>{{ site.avgFillPct !== null ? `${site.avgFillPct}%` : '—' }}</strong>
+                    <span> · {{ site.bins.length }} {{ site.bins.length === 1 ? 'bin' : 'bins' }}</span>
+                    <template v-if="site.maxForecast24hPct !== null">
+                      <span> · 24h peak {{ site.maxForecast24hPct }}%</span>
+                    </template>
+                  </span>
+                </div>
+                <div class="bar-track">
+                  <div
+                    class="bar-fill"
+                    :style="{
+                      width: `${site.avgFillPct ?? 0}%`,
+                      background: site.collectToday ? 'var(--amber)' : 'var(--green)'
+                    }"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 24h Collection Forecast -->
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">24h collection forecast</h2>
+              <p class="panel-sub">Click any bin to open its fill history &amp; forecast chart</p>
+            </div>
+            <span class="pill muted">Target: 60%</span>
+          </div>
+
+          <div class="forecast-list">
+            <NuxtLink
+              v-for="bin in milduraSortedBins"
+              :key="bin.binId"
+              :to="{ path: '/bins', query: { binId: bin.binId } }"
+              class="fc-row m-fc-link"
+            >
+              <div class="fc-main">
+                <div class="fc-addr">{{ bin.binId }}</div>
+                <div class="fc-dist">{{ bin.siteLabel }} · Last emptied {{ bin.lastEmptiedLabel }}</div>
+              </div>
+              <div class="fc-nums tabular-nums">
+                <template v-if="bin.hasReading">
+                  <div class="fc-arrow">
+                    <span>{{ bin.currentFillPct }}% → </span>
+                    <strong :style="{ color: bin.collectToday ? 'var(--amber)' : 'var(--green)' }">
+                      {{ bin.forecast24hPct }}%
+                    </strong>
+                  </div>
+                  <div class="fc-range">Current → 24h forecast</div>
+                </template>
+                <div v-else class="fc-range">No recent reading</div>
+              </div>
+              <div>
+                <span class="pill" :class="bin.statusLabel === 'Collect today' ? 'amber' : bin.statusLabel === 'OK' ? 'green' : 'muted'">
+                  {{ bin.statusLabel }}
+                </span>
+              </div>
+            </NuxtLink>
+          </div>
+        </section>
+      </div>
+
+      <!-- LIVE API METRICS (Non-Mock Mode) -->
+      <div v-else-if="!hasLoaded" key="metrics-loading" class="page-loader">
         <AppLoader size="md" />
       </div>
 
@@ -424,6 +660,7 @@ import type {
   MetricsSeriesPointDto
 } from '~/types/waste'
 import { useApi } from '~/composables/useApi'
+import { isMilduraMockMode, useMilduraData } from '~/composables/useMilduraData'
 import { useToast } from '~/composables/useToast'
 
 definePageMeta({
@@ -443,6 +680,33 @@ const RING_CIRC = 2 * Math.PI * 36
 const { t } = useI18n()
 const api = useApi()
 const toast = useToast()
+const isMockMode = isMilduraMockMode()
+const mildura = useMilduraData()
+
+const milduraSortedBins = computed(() =>
+  [...mildura.bins.value].sort((a, b) => {
+    if (a.collectToday !== b.collectToday) return a.collectToday ? -1 : 1
+    return (b.forecast24hPct ?? -1) - (a.forecast24hPct ?? -1)
+  })
+)
+
+const milduraFleetChartPoints = computed(() => {
+  const pts = mildura.fleetHistory.value
+  if (pts.length === 0) return []
+  return pts.map((pt, i) => ({
+    ...pt,
+    x: pts.length <= 1 ? PAD_L + PLOT_W / 2 : PAD_L + (i / (pts.length - 1)) * PLOT_W,
+    y: yForFill(pt.avgFillPct)
+  }))
+})
+
+const milduraFleetPolyline = computed(() =>
+  milduraFleetChartPoints.value.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
+)
+
+const milduraFleetLastPoint = computed(
+  () => milduraFleetChartPoints.value[milduraFleetChartPoints.value.length - 1] ?? null
+)
 
 const hasLoaded = ref(false)
 const isLoading = ref(false)
@@ -654,6 +918,10 @@ const exportCsv = () => {
 }
 
 onMounted(() => {
+  if (isMockMode) {
+    void mildura.loadMilduraData()
+    return
+  }
   void loadMetrics()
 })
 </script>
@@ -1225,5 +1493,16 @@ onMounted(() => {
   .stat-mini-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.m-fc-link {
+  text-decoration: none;
+  color: inherit;
+  border-radius: 9px;
+  transition: background 0.12s ease;
+}
+
+.m-fc-link:hover {
+  background: var(--bg-hover);
 }
 </style>
