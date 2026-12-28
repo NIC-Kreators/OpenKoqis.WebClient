@@ -50,7 +50,8 @@ interface RawMilduraDataset {
   frames: RawFrame[]
 }
 
-export type OperatorBinStatus = 'Collect today' | 'OK' | 'No recent reading'
+export type OperatorBinStatusKey = 'collect' | 'ok' | 'noReading'
+export type OperatorBinStatus = string
 
 export interface MilduraBinState {
   binId: string
@@ -69,6 +70,7 @@ export interface MilduraBinState {
   cleanedAt: string | null
   gatheredAt: string | null
   collectToday: boolean
+  statusKey: OperatorBinStatusKey
   statusLabel: OperatorBinStatus
 }
 
@@ -103,7 +105,8 @@ export interface BinRecentRow {
   fillPct: number
   lastEmptied: string
   isForecast?: boolean
-  statusLabel?: 'Collect today' | 'OK'
+  statusKey?: OperatorBinStatusKey
+  statusLabel?: string
 }
 
 export interface BinHistoryForecast {
@@ -132,49 +135,77 @@ const HYGIENE_MAX_HOURS = 72
 const TARGET_FILL_PCT = 60
 const DEFAULT_FRAME_INDEX = 44 // 17 Feb 2023, 11:00 AEDT — daytime, 7/7 reporting, full 7-day history
 
-const melbourneFullFormatter = new Intl.DateTimeFormat('en-AU', {
-  timeZone: 'Australia/Melbourne',
-  year: 'numeric',
-  month: 'short',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-  timeZoneName: 'short'
-})
+const fullFormatterCache = new Map<string, Intl.DateTimeFormat>()
+const shortFormatterCache = new Map<string, Intl.DateTimeFormat>()
 
-const melbourneShortFormatter = new Intl.DateTimeFormat('en-AU', {
-  timeZone: 'Australia/Melbourne',
-  month: 'short',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false
-})
-
-export function formatMilduraDateTime(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return iso
-  return melbourneFullFormatter.format(d)
+function getFullFormatter(locale: string): Intl.DateTimeFormat {
+  const key = locale || 'en-AU'
+  let fmt = fullFormatterCache.get(key)
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(key, {
+      timeZone: 'Australia/Melbourne',
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZoneName: 'short'
+    })
+    fullFormatterCache.set(key, fmt)
+  }
+  return fmt
 }
 
-export function formatMilduraShort(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return iso
-  return melbourneShortFormatter.format(d)
+function getShortFormatter(locale: string): Intl.DateTimeFormat {
+  const key = locale || 'en-AU'
+  let fmt = shortFormatterCache.get(key)
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(key, {
+      timeZone: 'Australia/Melbourne',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    })
+    shortFormatterCache.set(key, fmt)
+  }
+  return fmt
 }
 
-export function formatLastEmptied(hours: number | null): string {
+export function formatMilduraDateTime(iso: string, locale = 'en-AU'): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  return getFullFormatter(locale).format(d)
+}
+
+export function formatMilduraShort(iso: string, locale = 'en-AU'): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  return getShortFormatter(locale).format(d)
+}
+
+export function formatLastEmptied(
+  hours: number | null,
+  tr?: (key: string, params?: Record<string, unknown>) => string
+): string {
   if (hours === null || !Number.isFinite(hours) || hours < 0) return '—'
-  if (hours < 1) return '<1h ago'
-  if (hours < 24) return `${Math.round(hours)}h ago`
+  if (hours < 1) return tr ? tr('forecastUi.timeAgo.lessThanHour') : '<1h ago'
+  if (hours < 24) {
+    const h = Math.round(hours)
+    return tr ? tr('forecastUi.timeAgo.hours', { h }) : `${h}h ago`
+  }
   let days = Math.floor(hours / 24)
   let rem = Math.round(hours % 24)
   if (rem === 24) {
     days += 1
     rem = 0
   }
-  return rem === 0 ? `${days}d ago` : `${days}d ${rem}h ago`
+  if (rem === 0) {
+    return tr ? tr('forecastUi.timeAgo.days', { d: days }) : `${days}d ago`
+  }
+  return tr ? tr('forecastUi.timeAgo.daysHours', { d: days, h: rem }) : `${days}d ${rem}h ago`
 }
 
 export function formatSiteLabel(siteId: string): string {
@@ -321,6 +352,31 @@ function isCollectToday(forecast24hPct: number, hoursSinceCleaned: number, useHy
 }
 
 export function useMilduraData() {
+  const getI18n = () => {
+    try {
+      return useNuxtApp().$i18n as {
+        t?: (k: string, p?: Record<string, unknown>) => string
+        locale?: { value?: string }
+        localeProperties?: { value?: { language?: string } }
+      } | undefined
+    } catch {
+      return undefined
+    }
+  }
+
+  const tr = (key: string, params?: Record<string, unknown>): string => {
+    const i18n = getI18n()
+    // Read locale ref so computed properties re-run cleanly on language switch
+    void i18n?.locale?.value
+    return i18n?.t ? i18n.t(key, params) : key
+  }
+
+  const activeLocaleTag = (): string => {
+    const i18n = getI18n()
+    void i18n?.locale?.value
+    return i18n?.localeProperties?.value?.language || 'en-AU'
+  }
+
   const loadMilduraData = async (force = false): Promise<void> => {
     if (!import.meta.client) return
     if (!force && rawDataset.value) return
@@ -402,12 +458,14 @@ export function useMilduraData() {
           cleanedAt: null,
           gatheredAt: null,
           collectToday: false,
-          statusLabel: 'No recent reading'
+          statusKey: 'noReading' as OperatorBinStatusKey,
+          statusLabel: tr('forecastUi.status.noReading')
         }
       }
 
       const forecast24hPct = Math.round(reading.predictions.gradient_boosting)
       const shouldCollect = isCollectToday(forecast24hPct, reading.hours_since_cleaned, useHygiene)
+      const statusKey: OperatorBinStatusKey = shouldCollect ? 'collect' : 'ok'
 
       return {
         binId: meta.bin_id,
@@ -422,11 +480,12 @@ export function useMilduraData() {
         currentFillPct: reading.fill_level,
         forecast24hPct,
         hoursSinceCleaned: reading.hours_since_cleaned,
-        lastEmptiedLabel: formatLastEmptied(reading.hours_since_cleaned),
+        lastEmptiedLabel: formatLastEmptied(reading.hours_since_cleaned, tr),
         cleanedAt: reading.cleaned_at,
         gatheredAt: reading.gathered_at,
         collectToday: shouldCollect,
-        statusLabel: shouldCollect ? 'Collect today' : 'OK'
+        statusKey,
+        statusLabel: shouldCollect ? tr('forecastUi.status.collect') : tr('forecastUi.status.ok')
       }
     })
   })
@@ -579,16 +638,18 @@ export function useMilduraData() {
 
     const forecastDate = new Date(new Date(frame.frame_at).getTime() + 24 * 60 * 60 * 1000)
     const forecastAt = Number.isNaN(forecastDate.getTime()) ? frame.frame_at : forecastDate.toISOString()
+    const langTag = activeLocaleTag()
 
     const recentRows: BinRecentRow[] = []
     if (binState.hasReading && binState.forecast24hPct !== null) {
       recentRows.push({
-        label: 'Next 24h (Forecast)',
-        time: formatMilduraShort(forecastAt),
+        label: tr('forecastUi.chart.next24hForecastRow'),
+        time: formatMilduraShort(forecastAt, langTag),
         fillPct: binState.forecast24hPct,
-        lastEmptied: 'Projected peak',
+        lastEmptied: tr('forecastUi.chart.projectedPeak'),
         isForecast: true,
-        statusLabel: binState.collectToday ? 'Collect today' : 'OK'
+        statusKey: binState.collectToday ? 'collect' : 'ok',
+        statusLabel: binState.collectToday ? tr('forecastUi.status.collect') : tr('forecastUi.status.ok')
       })
     }
 
@@ -599,10 +660,10 @@ export function useMilduraData() {
 
     realReadings.forEach((pt, idx) => {
       recentRows.push({
-        label: idx === 0 && pt.frameIdx === endIdx ? 'Now' : formatMilduraShort(pt.frameAt),
-        time: formatMilduraShort(pt.frameAt),
+        label: idx === 0 && pt.frameIdx === endIdx ? tr('forecastUi.chart.now') : formatMilduraShort(pt.frameAt, langTag),
+        time: formatMilduraShort(pt.frameAt, langTag),
         fillPct: pt.fillLevelPct,
-        lastEmptied: formatLastEmptied(pt.hoursSinceCleaned)
+        lastEmptied: formatLastEmptied(pt.hoursSinceCleaned, tr)
       })
     })
 
@@ -641,7 +702,7 @@ export function useMilduraData() {
       points.push({
         frameIdx: i,
         frameAt: f.frame_at,
-        label: formatMilduraShort(f.frame_at),
+        label: formatMilduraShort(f.frame_at, activeLocaleTag()),
         avgFillPct,
         collectTodayCount
       })
@@ -676,19 +737,27 @@ export function useMilduraData() {
         binAddress: isUnbound ? null : `${b.binId} · ${b.siteLabel}`,
         binPositionLabel: isUnbound ? null : 'Mildura RRC',
         binFillLevelPct: isUnbound ? null : b.currentFillPct,
-        tags: [`${b.medianIntervalH}h cadence`, `${Math.round(b.estimatedDepthMm)} mm`],
+        tags: [
+          tr('forecastUi.devices.cadenceTag', { h: b.medianIntervalH }),
+          `${Math.round(b.estimatedDepthMm)} mm`
+        ],
         capabilities: [
-          { category: 'Bin depth', value: `${Math.round(b.estimatedDepthMm)} mm` },
-          { category: 'Reporting cadence', value: `Every ${b.medianIntervalH}h` },
+          { category: tr('forecastUi.devices.capDepth'), value: `${Math.round(b.estimatedDepthMm)} mm` },
           {
-            category: 'Current fill',
-            value: b.hasReading && b.currentFillPct !== null ? `${b.currentFillPct}%` : 'No recent reading'
+            category: tr('forecastUi.devices.capCadence'),
+            value: tr('forecastUi.devices.capCadenceVal', { h: b.medianIntervalH })
           },
           {
-            category: '24h forecast',
+            category: tr('forecastUi.devices.capCurrentFill'),
+            value: b.hasReading && b.currentFillPct !== null
+              ? `${b.currentFillPct}%`
+              : tr('forecastUi.status.noReading')
+          },
+          {
+            category: tr('forecastUi.devices.capForecast24h'),
             value: b.hasReading && b.forecast24hPct !== null ? `${b.forecast24hPct}%` : '—'
           },
-          { category: 'Last emptied', value: b.lastEmptiedLabel }
+          { category: tr('forecastUi.devices.capLastEmptied'), value: b.lastEmptiedLabel }
         ]
       }
     })
@@ -735,10 +804,16 @@ export function useMilduraData() {
     const status = stopStatusByFrameBin.value[key] ?? 'Pending'
     const issueReason = stopIssueReasonByFrameBin.value[key] ?? null
     const accessHint = b.hasReading
-      ? `Current fill ${b.currentFillPct}% · 24h forecast ${b.forecast24hPct}% · Last emptied ${b.lastEmptiedLabel}`
-      : 'No recent reading'
+      ? tr('forecastUi.drivers.stopHint', {
+          fill: b.currentFillPct,
+          fc: b.forecast24hPct,
+          ago: b.lastEmptiedLabel
+        })
+      : tr('forecastUi.status.noReading')
     const distanceHint =
-      b.hasReading && b.forecast24hPct !== null ? `24h forecast ${b.forecast24hPct}%` : null
+      b.hasReading && b.forecast24hPct !== null
+        ? tr('forecastUi.drivers.forecastHint', { fc: b.forecast24hPct })
+        : null
 
     return {
       binId: b.binId,

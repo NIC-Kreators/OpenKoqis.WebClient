@@ -1015,5 +1015,134 @@
     "uptimeMins": "{m} мин",
     "uptimeSecs": "{s} с",
     "smokeBadgeShort": "Дым!"
+  },
+  "forecastUi": {
+    "credit": "Данные датчиков Mildura RRC (CC BY 3.0 AU)",
+    "status": {
+      "collect": "Вывезти сегодня",
+      "ok": "В норме",
+      "noReading": "Нет свежих данных"
+    },
+    "fields": {
+      "currentFill": "Текущее заполнение",
+      "forecast24h": "Прогноз на 24ч",
+      "lastEmptied": "Последний вывоз",
+      "status": "Статус",
+      "bin": "Контейнер",
+      "site": "Площадка",
+      "time": "Время",
+      "fill": "Заполнение",
+      "avgShort": "Средн.",
+      "noReadingShort": "Нет данных"
+    },
+    "timeAgo": {
+      "lessThanHour": "<1 ч назад",
+      "hours": "{h} ч назад",
+      "days": "{d} д назад",
+      "daysHours": "{d} д {h} ч назад"
+    },
+    "kpi": {
+      "totalBins": "Всего контейнеров",
+      "totalBinsHint": "{sites} площадок · Mildura RRC",
+      "collectToday": "Вывезти сегодня",
+      "collectHintForecast": "Прогноз на 24ч ≥ 50%",
+      "collectHintHygiene": "Прогноз ≥ 50% или 72ч+ без вывоза",
+      "averageFill": "Среднее заполнение",
+      "reportingHint": "По {count} активным контейнерам",
+      "highestForecast": "Макс. прогноз на 24ч",
+      "highestForecastHint": "Ожидаемый пик в ближайшие 24ч"
+    },
+    "home": {
+      "subtitle": "Сводка по вывозу в Mildura · {sites} площадок Mildura RRC",
+      "allBins": "Все контейнеры",
+      "openBin": "Открыть контейнер",
+      "noRecentBinNote": "Для этого контейнера сейчас нет свежих данных.",
+      "recentTitle": "Последние показания и прогноз",
+      "emptiedMeta": "Вывезен {ago}",
+      "priorityTitle": "Контейнеры по приоритету",
+      "priorityMeta": "Заполнение {fill}% → прогноз 24ч {fc}% · Вывезен {ago}",
+      "tableHint": "Нажмите на контейнер, чтобы открыть историю за 7 дней и прогноз на 24ч"
+    },
+    "chart": {
+      "title": "История заполнения и прогноз на 24ч",
+      "subtitle": "{count} показаний · последние 7 дней",
+      "legendFill": "Заполнение",
+      "legendForecast": "Прогноз 24ч",
+      "legendTarget": "Цель {pct}%",
+      "now": "Сейчас",
+      "plus24h": "+24ч",
+      "next24h": "Следующие 24ч",
+      "next24hForecastRow": "Следующие 24ч (прогноз)",
+      "projectedPeak": "Ожидаемый пик",
+      "tooltipFill": "Заполнение:",
+      "tooltipForecast": "Прогноз 24ч:",
+      "ariaLabel": "История заполнения за 7 дней и прогноз на 24 часа для {bin}"
+    },
+    "map": {
+      "legendAria": "Обозначения статусов контейнеров",
+      "fitAllBins": "Показать все"
+    },
+    "bins": {
+      "subtitle": "{sites} площадок · {bins} контейнеров в Mildura RRC",
+      "searchPlaceholder": "Поиск по площадке или ID контейнера…",
+      "filterAll": "Все ({count})",
+      "filterCollect": "Вывезти сегодня ({count})",
+      "singleBin": "1 контейнер",
+      "multiBins": "{count} контейнера",
+      "peak24h": "пик 24ч {pct}%",
+      "emptyTitle": "Контейнеры не найдены",
+      "emptyDesc": "Попробуйте изменить поиск или фильтр.",
+      "depthMeta": "Mildura RRC · глубина {mm} мм",
+      "noRecentForBin": "Нет свежих данных для {bin}.",
+      "historyTableTitle": "Последние показания и прогноз на 24ч"
+    },
+    "metrics": {
+      "subtitle": "Сводка по вывозу в Mildura · {sites} площадок · {bins} контейнеров",
+      "acrossSites": "На {sites} площадках Mildura RRC",
+      "trendForecastHygiene": "Прогноз + 72ч",
+      "trendNext24h": "На 24ч",
+      "flaggedForPickup": "Запланировано к вывозу",
+      "reportingCount": "{count} на связи",
+      "peakExpected": "Ожидаемый пик заполнения",
+      "fleetChartTitle": "Среднее заполнение (последние 7 дней)",
+      "fleetChartSub": "Среднее по передающим контейнерам Mildura",
+      "fleetAvgLegend": "Средн. заполнение %",
+      "sitesTitle": "Обзор площадок",
+      "sitesSub": "Среднее заполнение и пик прогноза на 24ч",
+      "forecastTitle": "Прогноз вывоза на 24ч",
+      "forecastSub": "Нажмите на контейнер, чтобы открыть историю и прогноз",
+      "targetPill": "Цель: {pct}%",
+      "lastEmptiedMeta": "Последний вывоз {ago}",
+      "currentToForecast": "Сейчас → прогноз 24ч"
+    },
+    "devices": {
+      "cadenceTag": "интервал {h}ч",
+      "capDepth": "Глубина бака",
+      "capCadence": "Периодичность",
+      "capCadenceVal": "Каждые {h} ч",
+      "capCurrentFill": "Текущее заполнение",
+      "capForecast24h": "Прогноз на 24ч",
+      "capLastEmptied": "Последний вывоз",
+      "daysHoursAgo": "{d} д {h} ч назад"
+    },
+    "drivers": {
+      "detourMeta": "{site} · Заполнение {fill}% · Прогноз 24ч {fc}%",
+      "detourNoReading": "{site} · Нет свежих данных",
+      "stopHint": "Заполнение {fill}% · Прогноз 24ч {fc}% · Последний вывоз {ago}",
+      "forecastHint": "Прогноз 24ч {fc}%"
+    },
+    "demoTime": {
+      "badge": "DEV · ДЕМО",
+      "badgeTitle": "Демо-машина времени — только для разработки и презентации",
+      "groupAria": "Демо дата и время",
+      "prevTitle": "Предыдущее показание (-6ч)",
+      "nextTitle": "Следующее показание (+6ч)",
+      "play": "Старт",
+      "pause": "Пауза",
+      "sliderAria": "Выберите дату и время",
+      "localTimeTitle": "Местное время Mildura (Australia/Melbourne)",
+      "hygiene": "Гигиена 72ч",
+      "hygieneTitle": "Также отмечать контейнеры без вывоза 72ч+"
+    }
   }
 }

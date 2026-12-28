@@ -1,12 +1,19 @@
 <template>
-  <div v-if="hasLoaded && currentFrameAt" class="dtc-bar" role="group" aria-label="Demo date and time">
+  <div v-if="hasLoaded && currentFrameAt" class="dtc-bar" role="group" :aria-label="t('forecastUi.demoTime.groupAria')">
+    <span class="dtc-dev-badge" :title="t('forecastUi.demoTime.badgeTitle')">
+      <span class="dtc-dev-dot" />
+      <span>{{ t('forecastUi.demoTime.badge') }}</span>
+    </span>
+
+    <span class="dtc-sep" aria-hidden="true" />
+
     <div class="dtc-btns">
       <button
         type="button"
         class="dtc-btn"
         :disabled="frameIndex <= 0"
-        title="Previous reading (-6h)"
-        aria-label="Previous time step"
+        :title="t('forecastUi.demoTime.prevTitle')"
+        :aria-label="t('forecastUi.demoTime.prevTitle')"
         @click="stepFrame(-1)"
       >
         <ChevronLeft :size="14" />
@@ -16,8 +23,8 @@
         type="button"
         class="dtc-btn is-play"
         :class="{ 'is-active': isPlaying }"
-        :title="isPlaying ? 'Pause' : 'Play'"
-        :aria-label="isPlaying ? 'Pause time replay' : 'Play time replay'"
+        :title="isPlaying ? t('forecastUi.demoTime.pause') : t('forecastUi.demoTime.play')"
+        :aria-label="isPlaying ? t('forecastUi.demoTime.pause') : t('forecastUi.demoTime.play')"
         @click="togglePlayback"
       >
         <Pause v-if="isPlaying" :size="13" />
@@ -28,8 +35,8 @@
         type="button"
         class="dtc-btn"
         :disabled="frameIndex >= frameCount - 1"
-        title="Next reading (+6h)"
-        aria-label="Next time step"
+        :title="t('forecastUi.demoTime.nextTitle')"
+        :aria-label="t('forecastUi.demoTime.nextTitle')"
         @click="stepFrame(1)"
       >
         <ChevronRight :size="14" />
@@ -43,12 +50,12 @@
       :max="Math.max(0, frameCount - 1)"
       :step="1"
       :value="frameIndex"
-      aria-label="Select date and time"
+      :aria-label="t('forecastUi.demoTime.sliderAria')"
       @input="onScrub"
     >
 
-    <span class="dtc-time tabular-nums" :title="`Mildura local time (Australia/Melbourne)`">
-      {{ formatMilduraDateTime(currentFrameAt) }}
+    <span class="dtc-time tabular-nums" :title="t('forecastUi.demoTime.localTimeTitle')">
+      {{ formatMilduraDateTime(currentFrameAt, localeProperties.language || 'en-AU') }}
     </span>
 
     <button
@@ -56,10 +63,10 @@
       class="dtc-hygiene"
       :class="{ 'is-on': hygieneRuleEnabled }"
       :aria-pressed="hygieneRuleEnabled"
-      title="Also flag bins not emptied for 72h+"
+      :title="t('forecastUi.demoTime.hygieneTitle')"
       @click="hygieneRuleEnabled = !hygieneRuleEnabled"
     >
-      72h hygiene
+      {{ t('forecastUi.demoTime.hygiene') }}
     </button>
   </div>
 </template>
@@ -71,6 +78,8 @@ import {
   formatMilduraDateTime,
   useMilduraData
 } from '~/composables/useMilduraData'
+
+const { t, localeProperties } = useI18n()
 
 const {
   hasLoaded,
@@ -105,13 +114,46 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 8px 4px 5px;
+  padding: 4px 8px 4px 6px;
   border-radius: 10px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
+  background: rgba(242, 169, 59, 0.08);
+  border: 1px dashed rgba(242, 169, 59, 0.58);
   max-width: 100%;
   flex-shrink: 1;
   min-width: 0;
+}
+
+.dtc-dev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--badge-amber-bg);
+  color: var(--badge-amber-ink);
+  border: 1px solid rgba(242, 169, 59, 0.35);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex: none;
+  cursor: help;
+}
+
+.dtc-dev-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #F2A93B;
+  flex: none;
+}
+
+.dtc-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(242, 169, 59, 0.35);
+  flex: none;
 }
 
 .dtc-btns {

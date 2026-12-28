@@ -1015,5 +1015,134 @@
     "uptimeMins": "{m} мин",
     "uptimeSecs": "{s} с",
     "smokeBadgeShort": "Түтін!"
+  },
+  "forecastUi": {
+    "credit": "Mildura RRC датчик деректері (CC BY 3.0 AU)",
+    "status": {
+      "collect": "Бүгін шығару",
+      "ok": "Қалыпты",
+      "noReading": "Жаңа дерек жоқ"
+    },
+    "fields": {
+      "currentFill": "Ағымдағы толуы",
+      "forecast24h": "24 сағ болжам",
+      "lastEmptied": "Соңғы шығару",
+      "status": "Мәртебе",
+      "bin": "Контейнер",
+      "site": "Алаң",
+      "time": "Уақыт",
+      "fill": "Толуы",
+      "avgShort": "Орт.",
+      "noReadingShort": "Дерек жоқ"
+    },
+    "timeAgo": {
+      "lessThanHour": "<1 сағ бұрын",
+      "hours": "{h} сағ бұрын",
+      "days": "{d} к бұрын",
+      "daysHours": "{d} к {h} сағ бұрын"
+    },
+    "kpi": {
+      "totalBins": "Барлық контейнер",
+      "totalBinsHint": "{sites} алаң · Mildura RRC",
+      "collectToday": "Бүгін шығару",
+      "collectHintForecast": "24 сағ болжам ≥ 50%",
+      "collectHintHygiene": "Болжам ≥ 50% немесе 72 сағ+ шығарылмаған",
+      "averageFill": "Орташа толуы",
+      "reportingHint": "{count} белсенді контейнер бойынша",
+      "highestForecast": "Макс. 24 сағ болжам",
+      "highestForecastHint": "Алдағы 24 сағаттағы күтілетін шек"
+    },
+    "home": {
+      "subtitle": "Mildura шығару шолуы · Mildura RRC бойынша {sites} алаң",
+      "allBins": "Барлық контейнер",
+      "openBin": "Контейнерді ашу",
+      "noRecentBinNote": "Бұл контейнер үшін жаңа дерек жоқ.",
+      "recentTitle": "Соңғы көрсеткіштер мен болжам",
+      "emptiedMeta": "Шығарылған: {ago}",
+      "priorityTitle": "Басымдық бойынша",
+      "priorityMeta": "Толуы {fill}% → 24 сағ болжам {fc}% · {ago}",
+      "tableHint": "7 күндік тарих пен 24 сағ болжамды көру үшін контейнерді таңдаңыз"
+    },
+    "chart": {
+      "title": "Толу тарихы және 24 сағ болжам",
+      "subtitle": "{count} көрсеткіш · соңғы 7 күн",
+      "legendFill": "Толуы",
+      "legendForecast": "24 сағ болжам",
+      "legendTarget": "Мақсат {pct}%",
+      "now": "Қазір",
+      "plus24h": "+24 сағ",
+      "next24h": "Алдағы 24 сағ",
+      "next24hForecastRow": "Алдағы 24 сағ (болжам)",
+      "projectedPeak": "Күтілетін шек",
+      "tooltipFill": "Толуы:",
+      "tooltipForecast": "24 сағ болжам:",
+      "ariaLabel": "{bin} үшін 7 күндік толу тарихы және 24 сағаттық болжам"
+    },
+    "map": {
+      "legendAria": "Контейнер мәртебесінің шартты белгілері",
+      "fitAllBins": "Барлығын көрсету"
+    },
+    "bins": {
+      "subtitle": "{sites} алаң · Mildura RRC бойынша {bins} контейнер",
+      "searchPlaceholder": "Алаң немесе контейнер ID бойынша іздеу…",
+      "filterAll": "Барлығы ({count})",
+      "filterCollect": "Бүгін шығару ({count})",
+      "singleBin": "1 контейнер",
+      "multiBins": "{count} контейнер",
+      "peak24h": "24 сағ шегі {pct}%",
+      "emptyTitle": "Контейнерлер табылмады",
+      "emptyDesc": "Іздеуді немесе сүзгіні өзгертіп көріңіз.",
+      "depthMeta": "Mildura RRC · тереңдігі {mm} мм",
+      "noRecentForBin": "{bin} үшін жаңа дерек жоқ.",
+      "historyTableTitle": "Соңғы көрсеткіштер және 24 сағ болжам"
+    },
+    "metrics": {
+      "subtitle": "Mildura шығару шолуы · {sites} алаң · {bins} контейнер",
+      "acrossSites": "{sites} Mildura RRC алаңында",
+      "trendForecastHygiene": "Болжам + 72 сағ",
+      "trendNext24h": "24 сағ",
+      "flaggedForPickup": "Шығаруға белгіленген",
+      "reportingCount": "{count} байланыста",
+      "peakExpected": "Күтілетін ең жоғары толуы",
+      "fleetChartTitle": "Орташа толуы (соңғы 7 күн)",
+      "fleetChartSub": "Mildura белсенді контейнерлерінің орташа мәні",
+      "fleetAvgLegend": "Орт. толуы %",
+      "sitesTitle": "Алаңдар шолуы",
+      "sitesSub": "Орташа толуы және 24 сағ болжам шегі",
+      "forecastTitle": "24 сағ шығару болжамы",
+      "forecastSub": "Тарих пен болжамды ашу үшін контейнерді басыңыз",
+      "targetPill": "Мақсат: {pct}%",
+      "lastEmptiedMeta": "Соңғы шығару {ago}",
+      "currentToForecast": "Қазір → 24 сағ болжам"
+    },
+    "devices": {
+      "cadenceTag": "жиілік {h} сағ",
+      "capDepth": "Бак тереңдігі",
+      "capCadence": "Жіберу жиілігі",
+      "capCadenceVal": "Әр {h} сағ",
+      "capCurrentFill": "Ағымдағы толуы",
+      "capForecast24h": "24 сағ болжам",
+      "capLastEmptied": "Соңғы шығару",
+      "daysHoursAgo": "{d} к {h} сағ бұрын"
+    },
+    "drivers": {
+      "detourMeta": "{site} · Толуы {fill}% · 24 сағ болжам {fc}%",
+      "detourNoReading": "{site} · Жаңа дерек жоқ",
+      "stopHint": "Толуы {fill}% · 24 сағ болжам {fc}% · Соңғы шығару {ago}",
+      "forecastHint": "24 сағ болжам {fc}%"
+    },
+    "demoTime": {
+      "badge": "DEV · ДЕМО",
+      "badgeTitle": "Демо уақыт машинасы — тек әзірлеу және таныстыру үшін",
+      "groupAria": "Демо күн мен уақыт",
+      "prevTitle": "Алдыңғы көрсеткіш (-6 сағ)",
+      "nextTitle": "Келесі көрсеткіш (+6 сағ)",
+      "play": "Іске қосу",
+      "pause": "Кідірту",
+      "sliderAria": "Күн мен уақытты таңдау",
+      "localTimeTitle": "Mildura жергілікті уақыты (Australia/Melbourne)",
+      "hygiene": "72 сағ гигиена",
+      "hygieneTitle": "72 сағ+ шығарылмаған контейнерлерді де белгілеу"
+    }
   }
 }

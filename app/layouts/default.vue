@@ -181,7 +181,7 @@
       <main class="workspace">
         <slot />
         <footer v-if="isMockMode" class="mildura-credit">
-          Mildura RRC sensor data (CC BY 3.0 AU)
+          {{ t('forecastUi.credit') }}
         </footer>
       </main>
     </div>

@@ -9,30 +9,30 @@
       <div v-else-if="isMockMode" key="mildura-ready" class="home-page">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Home</h1>
-            <p class="page-subtitle">Mildura waste collection overview · 5 sites across Mildura RRC</p>
+            <h1 class="page-title">{{ t('dashboard.title') }}</h1>
+            <p class="page-subtitle">{{ t('forecastUi.home.subtitle', { sites: 5 }) }}</p>
           </div>
         </div>
 
         <!-- 4 Operator KPI Summary Cards -->
-        <section class="kpi-grid" aria-label="Mildura collection summary">
+        <section class="kpi-grid" :aria-label="t('dashboard.kpiAria')">
           <div class="kpi-card">
-            <div class="kpi-label">Total bins</div>
+            <div class="kpi-label">{{ t('forecastUi.kpi.totalBins') }}</div>
             <div class="kpi-value tabular-nums">{{ mildura.summary.value.totalBins }}</div>
-            <div class="kpi-hint">5 sites · Mildura RRC</div>
+            <div class="kpi-hint">{{ t('forecastUi.kpi.totalBinsHint', { sites: 5 }) }}</div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-label">
               <span class="dot dot-amber" />
-              <span>Collect today</span>
+              <span>{{ t('forecastUi.kpi.collectToday') }}</span>
             </div>
             <div class="kpi-value tabular-nums">{{ mildura.summary.value.collectTodayCount }}</div>
             <div class="kpi-hint">
               {{
                 mildura.hygieneRuleEnabled.value
-                  ? 'Forecast ≥ 50% or 72h+ since emptied'
-                  : '24h forecast ≥ 50%'
+                  ? t('forecastUi.kpi.collectHintHygiene')
+                  : t('forecastUi.kpi.collectHintForecast')
               }}
             </div>
           </div>
@@ -40,25 +40,25 @@
           <div class="kpi-card">
             <div class="kpi-label">
               <span class="dot dot-blue" />
-              <span>Average fill</span>
+              <span>{{ t('forecastUi.kpi.averageFill') }}</span>
             </div>
             <div class="kpi-value tabular-nums">
               {{ mildura.summary.value.averageFillPct !== null ? `${mildura.summary.value.averageFillPct}%` : '—' }}
             </div>
             <div class="kpi-hint">
-              Across {{ mildura.summary.value.reportingCount }} reporting bins
+              {{ t('forecastUi.kpi.reportingHint', { count: mildura.summary.value.reportingCount }) }}
             </div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-label">
               <span class="dot" :class="(mildura.summary.value.highestForecast24hPct ?? 0) >= 60 ? 'dot-danger' : 'dot-green'" />
-              <span>Highest 24h forecast</span>
+              <span>{{ t('forecastUi.kpi.highestForecast') }}</span>
             </div>
             <div class="kpi-value tabular-nums">
               {{ mildura.summary.value.highestForecast24hPct !== null ? `${mildura.summary.value.highestForecast24hPct}%` : '—' }}
             </div>
-            <div class="kpi-hint">Peak expected in next 24h</div>
+            <div class="kpi-hint">{{ t('forecastUi.kpi.highestForecastHint') }}</div>
           </div>
         </section>
 
@@ -79,7 +79,7 @@
                 @select="onSelectMilduraMapBin"
               />
               <template #fallback>
-                <div class="map-fallback">Loading map…</div>
+                <div class="map-fallback">{{ t('dashboard.mapLoading') }}</div>
               </template>
             </ClientOnly>
           </div>
@@ -95,10 +95,10 @@
                     @click="selectedMilduraBinId = null"
                   >
                     <ArrowLeft :size="15" />
-                    <span>All bins</span>
+                    <span>{{ t('forecastUi.home.allBins') }}</span>
                   </button>
 
-                  <span class="op-status-pill" :class="milduraStatusClass(selectedMilduraBin.statusLabel)">
+                  <span class="op-status-pill" :class="milduraStatusClass(selectedMilduraBin.statusKey)">
                     {{ selectedMilduraBin.statusLabel }}
                   </span>
                 </div>
@@ -113,17 +113,17 @@
                       :to="{ path: '/bins', query: { binId: selectedMilduraBin.binId } }"
                       class="m-detail-link"
                     >
-                      Open bin
+                      {{ t('forecastUi.home.openBin') }}
                     </NuxtLink>
                   </div>
 
                   <div v-if="selectedMilduraBin.hasReading" class="m-stat-row">
                     <div class="m-stat-box">
-                      <span class="m-stat-lbl">Current fill</span>
+                      <span class="m-stat-lbl">{{ t('forecastUi.fields.currentFill') }}</span>
                       <span class="m-stat-val tabular-nums">{{ selectedMilduraBin.currentFillPct }}%</span>
                     </div>
                     <div class="m-stat-box">
-                      <span class="m-stat-lbl">24h forecast</span>
+                      <span class="m-stat-lbl">{{ t('forecastUi.fields.forecast24h') }}</span>
                       <span
                         class="m-stat-val tabular-nums"
                         :class="{ 'is-collect-text': selectedMilduraBin.collectToday }"
@@ -132,12 +132,12 @@
                       </span>
                     </div>
                     <div class="m-stat-box">
-                      <span class="m-stat-lbl">Last emptied</span>
+                      <span class="m-stat-lbl">{{ t('forecastUi.fields.lastEmptied') }}</span>
                       <span class="m-stat-val is-sm">{{ selectedMilduraBin.lastEmptiedLabel }}</span>
                     </div>
                   </div>
                   <div v-else class="m-no-reading-note">
-                    No recent reading for this bin right now.
+                    {{ t('forecastUi.home.noRecentBinNote') }}
                   </div>
 
                   <BinForecastChart
@@ -147,7 +147,7 @@
                   />
 
                   <div v-if="selectedMilduraHistory && selectedMilduraHistory.recentRows.length > 0" class="m-recent-wrap">
-                    <div class="m-recent-title">Recent readings &amp; forecast</div>
+                    <div class="m-recent-title">{{ t('forecastUi.home.recentTitle') }}</div>
                     <div class="m-recent-list">
                       <div
                         v-for="(row, idx) in selectedMilduraHistory.recentRows.slice(0, 5)"
@@ -157,7 +157,9 @@
                       >
                         <div class="m-recent-left">
                           <span class="m-recent-label">{{ row.label }}</span>
-                          <span class="m-recent-sub">{{ row.isForecast ? row.time : `Emptied ${row.lastEmptied}` }}</span>
+                          <span class="m-recent-sub">
+                            {{ row.isForecast ? row.time : t('forecastUi.home.emptiedMeta', { ago: row.lastEmptied }) }}
+                          </span>
                         </div>
                         <span class="m-recent-val tabular-nums">{{ row.fillPct }}%</span>
                       </div>
@@ -169,7 +171,7 @@
               <!-- Default Priority List -->
               <div v-else key="mildura-list" class="side-card-inner">
                 <div class="side-card-head">
-                  <h2 class="card-title">Bins by priority</h2>
+                  <h2 class="card-title">{{ t('forecastUi.home.priorityTitle') }}</h2>
                   <span class="count-pill">{{ sortedMilduraBins.length }}</span>
                 </div>
 
@@ -185,14 +187,14 @@
                       <div class="attention-addr">{{ bin.binId }} · {{ bin.siteLabel }}</div>
                       <div class="attention-sub tabular-nums">
                         <template v-if="bin.hasReading">
-                          Fill {{ bin.currentFillPct }}% → 24h forecast {{ bin.forecast24hPct }}% · Emptied {{ bin.lastEmptiedLabel }}
+                          {{ t('forecastUi.home.priorityMeta', { fill: bin.currentFillPct, fc: bin.forecast24hPct, ago: bin.lastEmptiedLabel }) }}
                         </template>
                         <template v-else>
-                          No recent reading
+                          {{ t('forecastUi.status.noReading') }}
                         </template>
                       </div>
                     </div>
-                    <span class="op-status-pill" :class="milduraStatusClass(bin.statusLabel)">
+                    <span class="op-status-pill" :class="milduraStatusClass(bin.statusKey)">
                       {{ bin.statusLabel }}
                     </span>
                   </button>
@@ -206,22 +208,22 @@
         <section class="panel-card">
           <div class="panel-head">
             <div class="panel-head-left">
-              <h2 class="card-title">All bins</h2>
+              <h2 class="card-title">{{ t('forecastUi.home.allBins') }}</h2>
               <span class="count-pill">{{ mildura.bins.value.length }}</span>
             </div>
-            <span class="route-driver-tag">Click a bin to view its 7-day fill history &amp; 24h forecast</span>
+            <span class="route-driver-tag">{{ t('forecastUi.home.tableHint') }}</span>
           </div>
 
           <div class="m-table-scroll">
             <table class="m-table">
               <thead>
                 <tr>
-                  <th>Bin</th>
-                  <th>Site</th>
-                  <th class="is-num">Current fill</th>
-                  <th class="is-num">24h forecast</th>
-                  <th>Last emptied</th>
-                  <th>Status</th>
+                  <th>{{ t('forecastUi.fields.bin') }}</th>
+                  <th>{{ t('forecastUi.fields.site') }}</th>
+                  <th class="is-num">{{ t('forecastUi.fields.currentFill') }}</th>
+                  <th class="is-num">{{ t('forecastUi.fields.forecast24h') }}</th>
+                  <th>{{ t('forecastUi.fields.lastEmptied') }}</th>
+                  <th>{{ t('forecastUi.fields.status') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -242,10 +244,10 @@
                     <td>{{ bin.lastEmptiedLabel }}</td>
                   </template>
                   <template v-else>
-                    <td colspan="3" class="m-td-empty">No recent reading</td>
+                    <td colspan="3" class="m-td-empty">{{ t('forecastUi.status.noReading') }}</td>
                   </template>
                   <td>
-                    <span class="op-status-pill" :class="milduraStatusClass(bin.statusLabel)">
+                    <span class="op-status-pill" :class="milduraStatusClass(bin.statusKey)">
                       {{ bin.statusLabel }}
                     </span>
                   </td>
@@ -521,7 +523,7 @@ import type { AlertSeverity, BinType, Container } from '~/types/waste'
 import {
   isMilduraMockMode,
   useMilduraData,
-  type OperatorBinStatus
+  type OperatorBinStatusKey
 } from '~/composables/useMilduraData'
 import { useTheme } from '~/composables/useTheme'
 import { useWasteStore } from '~/composables/useWasteStore'
@@ -563,9 +565,9 @@ const onSelectMilduraMapBin = (bin: Container) => {
   selectedMilduraBinId.value = bin.id
 }
 
-const milduraStatusClass = (status: OperatorBinStatus) => {
-  if (status === 'Collect today') return 'is-collect'
-  if (status === 'OK') return 'is-ok'
+const milduraStatusClass = (statusKey: OperatorBinStatusKey) => {
+  if (statusKey === 'collect') return 'is-collect'
+  if (statusKey === 'ok') return 'is-ok'
   return 'is-none'
 }
 const {

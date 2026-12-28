@@ -9,9 +9,9 @@
       <div v-else-if="isMockMode" key="m-bins-ready" class="bins-page">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Containers</h1>
+            <h1 class="page-title">{{ t('binsPage.title') }}</h1>
             <p class="page-subtitle">
-              {{ mildura.siteGroups.value.length }} sites · {{ mildura.bins.value.length }} bins across Mildura RRC
+              {{ t('forecastUi.bins.subtitle', { sites: mildura.siteGroups.value.length, bins: mildura.bins.value.length }) }}
             </p>
           </div>
         </div>
@@ -23,13 +23,13 @@
               v-model="searchQuery"
               type="text"
               class="search-input"
-              placeholder="Search site or bin ID…"
+              :placeholder="t('forecastUi.bins.searchPlaceholder')"
             />
             <button
               v-if="searchQuery"
               type="button"
               class="search-clear"
-              aria-label="Clear search"
+              :aria-label="t('common.close')"
               @click="searchQuery = ''"
             >
               <X :size="14" />
@@ -43,7 +43,7 @@
               :class="{ active: milduraFilter === 'all' }"
               @click="milduraFilter = 'all'"
             >
-              All ({{ mildura.siteGroups.value.length }})
+              {{ t('forecastUi.bins.filterAll', { count: mildura.siteGroups.value.length }) }}
             </button>
             <button
               type="button"
@@ -52,7 +52,7 @@
               @click="milduraFilter = 'collect'"
             >
               <span class="q-dot is-amber" />
-              <span>Collect today ({{ milduraCollectSitesCount }})</span>
+              <span>{{ t('forecastUi.bins.filterCollect', { count: milduraCollectSitesCount }) }}</span>
             </button>
           </div>
         </div>
@@ -80,7 +80,7 @@
                     cy="32"
                     r="25"
                     fill="none"
-                    :stroke="group.collectToday ? 'var(--amber)' : 'var(--green)'"
+                    :stroke="fillColor(group.avgFillPct)"
                     stroke-width="5.5"
                     stroke-linecap="round"
                     :stroke-dasharray="GROUP_RING_CIRC"
@@ -89,10 +89,13 @@
                   />
                 </svg>
                 <div class="total-ring-inner">
-                  <span class="total-ring-pct tabular-nums">
+                  <span
+                    class="total-ring-pct tabular-nums"
+                    :style="{ color: group.avgFillPct !== null ? fillColor(group.avgFillPct) : 'var(--text-3)' }"
+                  >
                     {{ group.avgFillPct !== null ? `${group.avgFillPct}%` : '—' }}
                   </span>
-                  <span class="total-ring-lbl">Avg</span>
+                  <span class="total-ring-lbl">{{ t('forecastUi.fields.avgShort') }}</span>
                 </div>
               </div>
 
@@ -101,10 +104,12 @@
                 <div class="g-sub">
                   <span>Mildura RRC</span>
                   <span>·</span>
-                  <span>{{ group.bins.length === 1 ? '1 bin' : `${group.bins.length} bins` }}</span>
+                  <span>
+                    {{ group.bins.length === 1 ? t('forecastUi.bins.singleBin') : t('forecastUi.bins.multiBins', { count: group.bins.length }) }}
+                  </span>
                   <template v-if="group.maxForecast24hPct !== null">
                     <span>·</span>
-                    <span>24h peak {{ group.maxForecast24hPct }}%</span>
+                    <span>{{ t('forecastUi.bins.peak24h', { pct: group.maxForecast24hPct }) }}</span>
                   </template>
                 </div>
               </div>
@@ -117,7 +122,7 @@
                   class="bin-tile"
                   :class="{ selected: selectedMilduraBinId === bin.binId }"
                   :data-bin-tile="bin.binId"
-                  :title="`${bin.binId} · Current fill ${bin.currentFillPct ?? '—'}%`"
+                  :title="`${bin.binId} · ${t('forecastUi.fields.currentFill')} ${bin.currentFillPct ?? '—'}%`"
                   @click.stop="openMilduraPopover(bin.binId, $event)"
                 >
                   <div
@@ -125,14 +130,17 @@
                     class="bin-tile-level"
                     :style="{
                       height: `${bin.currentFillPct}%`,
-                      background: bin.collectToday ? 'var(--amber)' : 'var(--green)'
+                      background: fillColor(bin.currentFillPct)
                     }"
                   />
                   <div
                     class="bin-tile-bar"
-                    :style="{ background: bin.hasReading ? (bin.collectToday ? 'var(--amber)' : 'var(--green)') : 'var(--border-strong)' }"
+                    :style="{ background: bin.currentFillPct !== null ? fillColor(bin.currentFillPct) : 'var(--border-strong)' }"
                   />
-                  <span class="bin-tile-pct tabular-nums">
+                  <span
+                    class="bin-tile-pct tabular-nums"
+                    :style="{ color: bin.currentFillPct !== null ? fillColor(bin.currentFillPct) : 'var(--text-3)' }"
+                  >
                     {{ bin.currentFillPct !== null ? `${bin.currentFillPct}%` : '—' }}
                   </span>
                   <span class="bin-tile-idx">B{{ bin.binNumber }}</span>
@@ -141,7 +149,7 @@
 
               <div class="group-right">
                 <span class="pill" :class="group.collectToday ? 'amber' : 'green'">
-                  {{ group.collectToday ? 'Collect today' : 'OK' }}
+                  {{ group.collectToday ? t('forecastUi.status.collect') : t('forecastUi.status.ok') }}
                 </span>
                 <ChevronDown
                   :size="16"
@@ -164,18 +172,22 @@
               >
                 <strong class="gbin-name">{{ bin.binId }}</strong>
                 <div class="m-gbin-cell tabular-nums">
-                  <span class="m-gbin-lbl">Current fill</span>
-                  <strong>{{ bin.currentFillPct !== null ? `${bin.currentFillPct}%` : 'No reading' }}</strong>
+                  <span class="m-gbin-lbl">{{ t('forecastUi.fields.currentFill') }}</span>
+                  <strong :style="{ color: bin.currentFillPct !== null ? fillColor(bin.currentFillPct) : 'var(--text-3)' }">
+                    {{ bin.currentFillPct !== null ? `${bin.currentFillPct}%` : t('forecastUi.fields.noReadingShort') }}
+                  </strong>
                 </div>
                 <div class="m-gbin-cell tabular-nums">
-                  <span class="m-gbin-lbl">24h forecast</span>
-                  <strong>{{ bin.forecast24hPct !== null ? `${bin.forecast24hPct}%` : '—' }}</strong>
+                  <span class="m-gbin-lbl">{{ t('forecastUi.fields.forecast24h') }}</span>
+                  <strong :style="{ color: bin.forecast24hPct !== null ? (bin.collectToday ? 'var(--amber)' : fillColor(bin.forecast24hPct)) : 'var(--text-3)' }">
+                    {{ bin.forecast24hPct !== null ? `${bin.forecast24hPct}%` : '—' }}
+                  </strong>
                 </div>
                 <div class="m-gbin-cell">
-                  <span class="m-gbin-lbl">Last emptied</span>
+                  <span class="m-gbin-lbl">{{ t('forecastUi.fields.lastEmptied') }}</span>
                   <strong>{{ bin.lastEmptiedLabel }}</strong>
                 </div>
-                <span class="pill" :class="bin.statusLabel === 'Collect today' ? 'amber' : bin.statusLabel === 'OK' ? 'green' : 'muted'">
+                <span class="pill" :class="bin.statusKey === 'collect' ? 'amber' : bin.statusKey === 'ok' ? 'green' : 'muted'">
                   {{ bin.statusLabel }}
                 </span>
                 <ChevronRight :size="15" class="row-arrow" />
@@ -186,8 +198,8 @@
 
         <div v-else class="empty-card">
           <Trash2 :size="26" class="empty-ico" />
-          <div class="empty-title">No matching bins</div>
-          <p class="empty-desc">Try adjusting your search or filter.</p>
+          <div class="empty-title">{{ t('forecastUi.bins.emptyTitle') }}</div>
+          <p class="empty-desc">{{ t('forecastUi.bins.emptyDesc') }}</p>
         </div>
       </div>
 
@@ -585,13 +597,13 @@
               {{ selectedMilduraBin.binId }} · {{ selectedMilduraBin.siteLabel }}
             </h3>
             <p class="drawer-sub">
-              Mildura RRC · depth {{ Math.round(selectedMilduraBin.estimatedDepthMm) }} mm
+              {{ t('forecastUi.bins.depthMeta', { mm: Math.round(selectedMilduraBin.estimatedDepthMm) }) }}
             </p>
           </div>
           <button
             type="button"
             class="icon-close-btn"
-            aria-label="Close"
+            :aria-label="t('common.close')"
             @click="closePopover"
           >
             <X :size="17" />
@@ -601,15 +613,15 @@
         <div class="pop-body">
           <div v-if="selectedMilduraBin.hasReading" class="m-pop-stats">
             <div class="m-pop-stat">
-              <span class="m-pop-lbl">Current fill</span>
+              <span class="m-pop-lbl">{{ t('forecastUi.fields.currentFill') }}</span>
               <span class="m-pop-val tabular-nums">{{ selectedMilduraBin.currentFillPct }}%</span>
             </div>
             <div class="m-pop-stat">
-              <span class="m-pop-lbl">24h forecast</span>
+              <span class="m-pop-lbl">{{ t('forecastUi.fields.forecast24h') }}</span>
               <span class="m-pop-val tabular-nums">{{ selectedMilduraBin.forecast24hPct }}%</span>
             </div>
             <div class="m-pop-stat">
-              <span class="m-pop-lbl">Last emptied</span>
+              <span class="m-pop-lbl">{{ t('forecastUi.fields.lastEmptied') }}</span>
               <span class="m-pop-val is-sm">{{ selectedMilduraBin.lastEmptiedLabel }}</span>
             </div>
             <div class="m-pop-stat is-center">
@@ -619,7 +631,7 @@
             </div>
           </div>
           <div v-else class="m-pop-empty">
-            No recent reading for {{ selectedMilduraBin.binId }}.
+            {{ t('forecastUi.bins.noRecentForBin', { bin: selectedMilduraBin.binId }) }}
           </div>
 
           <BinForecastChart
@@ -628,13 +640,13 @@
           />
 
           <div v-if="selectedMilduraHistory && selectedMilduraHistory.recentRows.length > 0">
-            <div class="sec-lbl">Recent readings &amp; next 24h forecast</div>
+            <div class="sec-lbl">{{ t('forecastUi.bins.historyTableTitle') }}</div>
             <table class="m-hist-table">
               <thead>
                 <tr>
-                  <th>Time</th>
-                  <th class="is-num">Fill</th>
-                  <th>Last emptied</th>
+                  <th>{{ t('forecastUi.fields.time') }}</th>
+                  <th class="is-num">{{ t('forecastUi.fields.fill') }}</th>
+                  <th>{{ t('forecastUi.fields.lastEmptied') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -645,7 +657,7 @@
                 >
                   <td>
                     <span class="m-h-main">{{ row.label }}</span>
-                    <span v-if="row.isForecast" class="pill m-h-pill" :class="row.statusLabel === 'Collect today' ? 'amber' : 'green'">
+                    <span v-if="row.isForecast" class="pill m-h-pill" :class="row.statusKey === 'collect' ? 'amber' : 'green'">
                       {{ row.statusLabel }}
                     </span>
                   </td>
@@ -1769,6 +1781,7 @@ onUnmounted(() => {
 .total-ring-pct {
   font-size: 16px;
   font-weight: 800;
+  color: var(--text-1);
 }
 
 .total-ring-lbl {
@@ -1859,6 +1872,7 @@ onUnmounted(() => {
   font-size: 13px;
   font-weight: 700;
   line-height: 1;
+  color: var(--text-1);
 }
 
 .bin-tile-idx {

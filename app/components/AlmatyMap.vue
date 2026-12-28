@@ -3,18 +3,18 @@
     <!-- Clean Minimal Toolbar -->
     <div class="map-toolbar">
       <template v-if="operatorMode">
-        <div class="op-legend" aria-label="Bin status legend">
+        <div class="op-legend" :aria-label="t('forecastUi.map.legendAria')">
           <span class="op-legend-item">
             <span class="op-legend-dot is-collect" />
-            <span>Collect today</span>
+            <span>{{ t('forecastUi.status.collect') }}</span>
           </span>
           <span class="op-legend-item">
             <span class="op-legend-dot is-ok" />
-            <span>OK</span>
+            <span>{{ t('forecastUi.status.ok') }}</span>
           </span>
           <span class="op-legend-item">
             <span class="op-legend-dot is-none" />
-            <span>No recent reading</span>
+            <span>{{ t('forecastUi.status.noReading') }}</span>
           </span>
         </div>
 
@@ -24,7 +24,7 @@
           @click="fitAllContainers"
         >
           <Maximize2 :size="13" />
-          <span>Fit all bins</span>
+          <span>{{ t('forecastUi.map.fitAllBins') }}</span>
         </button>
       </template>
 
@@ -367,20 +367,24 @@ const renderOperatorMarkers = () => {
         emit('select', bin)
       })
 
-      const statusText = isNoRead ? 'No recent reading' : isCollect ? 'Collect today' : 'OK'
+      const statusText = isNoRead
+        ? t('forecastUi.status.noReading')
+        : isCollect
+          ? t('forecastUi.status.collect')
+          : t('forecastUi.status.ok')
       const statusColor = isNoRead ? '#6B7280' : isCollect ? '#B45309' : '#166534'
 
       const tooltipHtml = isNoRead
         ? `<div style="font-family:Inter,sans-serif;font-size:12px;line-height:1.45;color:#111827;">
             <div style="font-weight:700;">${bin.id} <span style="font-weight:500;color:#6B7280;">· ${bin.address}</span></div>
-            <div style="color:#6B7280;font-style:italic;margin-top:2px;">No recent reading</div>
+            <div style="color:#6B7280;font-style:italic;margin-top:2px;">${t('forecastUi.status.noReading')}</div>
           </div>`
         : `<div style="font-family:Inter,sans-serif;font-size:12px;line-height:1.45;color:#111827;">
             <div style="font-weight:700;">${bin.id} <span style="font-weight:500;color:#6B7280;">· ${bin.address}</span></div>
             <div style="font-weight:700;color:${statusColor};margin-bottom:3px;">${statusText}</div>
-            <div>Current fill: <strong>${Math.round(bin.fillLevelPct)}%</strong></div>
-            <div>24h forecast: <strong>${forecast !== null ? `${forecast}%` : '—'}</strong></div>
-            <div>Last emptied: <strong>${lastEmptied}</strong></div>
+            <div>${t('forecastUi.fields.currentFill')}: <strong>${Math.round(bin.fillLevelPct)}%</strong></div>
+            <div>${t('forecastUi.fields.forecast24h')}: <strong>${forecast !== null ? `${forecast}%` : '—'}</strong></div>
+            <div>${t('forecastUi.fields.lastEmptied')}: <strong>${lastEmptied}</strong></div>
           </div>`
 
       marker.bindTooltip(tooltipHtml, {

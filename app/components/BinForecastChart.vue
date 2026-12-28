@@ -2,22 +2,22 @@
   <div class="bfc-card" :class="{ 'is-compact': compact }">
     <div class="bfc-head">
       <div class="bfc-title-row">
-        <span class="bfc-title">Fill history &amp; 24h forecast</span>
-        <span class="bfc-sub">{{ data.history.length }} readings · last 7 days</span>
+        <span class="bfc-title">{{ t('forecastUi.chart.title') }}</span>
+        <span class="bfc-sub">{{ t('forecastUi.chart.subtitle', { count: data.history.length }) }}</span>
       </div>
 
       <div class="bfc-legend">
         <span class="bfc-leg-item">
           <span class="bfc-swatch is-history" />
-          <span>Fill level</span>
+          <span>{{ t('forecastUi.chart.legendFill') }}</span>
         </span>
         <span class="bfc-leg-item">
           <span class="bfc-swatch is-forecast" />
-          <span>24h forecast</span>
+          <span>{{ t('forecastUi.chart.legendForecast') }}</span>
         </span>
         <span class="bfc-leg-item">
           <span class="bfc-swatch is-target" />
-          <span>{{ data.targetPct }}% target</span>
+          <span>{{ t('forecastUi.chart.legendTarget', { pct: data.targetPct }) }}</span>
         </span>
       </div>
     </div>
@@ -31,7 +31,7 @@
         class="bfc-svg"
         :viewBox="`0 0 ${SVG_W} ${SVG_H}`"
         role="img"
-        :aria-label="`7-day fill history and 24-hour forecast for ${data.binId}`"
+        :aria-label="t('forecastUi.chart.ariaLabel', { bin: data.binId })"
       >
         <defs>
           <linearGradient :id="areaGradId" x1="0" y1="0" x2="0" y2="1">
@@ -92,7 +92,7 @@
           fill="var(--text-3)"
           style="paint-order: stroke; stroke: var(--bg-surface-2); stroke-width: 4px; stroke-linejoin: round;"
         >
-          {{ data.targetPct }}% target
+          {{ t('forecastUi.chart.legendTarget', { pct: data.targetPct }) }}
         </text>
 
         <!-- "Now" vertical divider -->
@@ -114,7 +114,7 @@
           font-weight="700"
           fill="var(--text-1)"
         >
-          Now
+          {{ t('forecastUi.chart.now') }}
         </text>
         <text
           :x="FORECAST_X"
@@ -124,7 +124,7 @@
           font-weight="600"
           :fill="forecastColor"
         >
-          +24h
+          {{ t('forecastUi.chart.plus24h') }}
         </text>
 
         <!-- Soft area fill under history -->
@@ -257,10 +257,10 @@
         <div class="bfc-tt-time">{{ hovered.title }}</div>
         <div v-if="hovered.fillPct !== null" class="bfc-tt-val tabular-nums">
           <span class="bfc-tt-dot" :style="{ background: hovered.isForecast ? forecastColor : '#3B82F6' }" />
-          <span>{{ hovered.isForecast ? '24h forecast:' : 'Fill level:' }}</span>
+          <span>{{ hovered.isForecast ? t('forecastUi.chart.tooltipForecast') : t('forecastUi.chart.tooltipFill') }}</span>
           <strong>{{ hovered.fillPct }}%</strong>
         </div>
-        <div v-else class="bfc-tt-empty">No recent reading</div>
+        <div v-else class="bfc-tt-empty">{{ t('forecastUi.status.noReading') }}</div>
       </div>
     </div>
   </div>
@@ -293,6 +293,9 @@ const NOW_X = PAD_L + HISTORY_W
 const FORECAST_X = NOW_X + (PLOT_W - HISTORY_W) * 0.56
 
 const areaGradId = computed(() => `bfc-grad-${props.data.binId.replace(/[^a-zA-Z0-9_-]/g, '')}`)
+
+const { t, localeProperties } = useI18n()
+const langTag = computed(() => localeProperties.value.language || 'en-AU')
 
 const wrapRef = ref<HTMLElement | null>(null)
 const tooltipPos = ref({ x: 8, y: 8 })
@@ -372,7 +375,7 @@ const lastKnownPoint = computed(() => {
 
 const startDateLabel = computed(() => {
   const first = props.data.history[0]
-  return first ? formatMilduraShort(first.frameAt) : ''
+  return first ? formatMilduraShort(first.frameAt, langTag.value) : ''
 })
 
 const positionTooltip = (event: MouseEvent) => {
@@ -391,7 +394,9 @@ const onHoverHistory = (event: MouseEvent, idx: number) => {
   if (!pt) return
   const isNow = idx === props.data.history.length - 1
   hovered.value = {
-    title: isNow ? `Now · ${formatMilduraShort(pt.frameAt)}` : formatMilduraShort(pt.frameAt),
+    title: isNow
+      ? `${t('forecastUi.chart.now')} · ${formatMilduraShort(pt.frameAt, langTag.value)}`
+      : formatMilduraShort(pt.frameAt, langTag.value),
     fillPct: pt.fillLevelPct,
     isForecast: false,
     cx: xForHistory(idx)
@@ -402,7 +407,7 @@ const onHoverHistory = (event: MouseEvent, idx: number) => {
 const onHoverForecast = (event: MouseEvent) => {
   if (props.data.forecast24hPct === null) return
   hovered.value = {
-    title: `Next 24h · ${formatMilduraShort(props.data.forecastAt)}`,
+    title: `${t('forecastUi.chart.next24h')} · ${formatMilduraShort(props.data.forecastAt, langTag.value)}`,
     fillPct: props.data.forecast24hPct,
     isForecast: true,
     cx: FORECAST_X

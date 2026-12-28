@@ -124,7 +124,7 @@
                 </div>
               </div>
               <div class="hstat">
-                <div class="hstat-lbl">{{ isMockMode ? '24h forecast' : t('driverModePage.stats.volume') }}</div>
+                <div class="hstat-lbl">{{ isMockMode ? t('forecastUi.fields.forecast24h') : t('driverModePage.stats.volume') }}</div>
                 <div class="hstat-val tabular-nums">
                   <template v-if="isMockMode">
                     {{ currentStopForecastLabel }}

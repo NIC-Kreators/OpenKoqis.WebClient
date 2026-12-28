@@ -9,8 +9,10 @@
       <div v-else-if="isMockMode" key="m-metrics-ready" class="metrics-page">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Metrics</h1>
-            <p class="page-subtitle">Mildura collection overview · 5 sites · 7 bins</p>
+            <h1 class="page-title">{{ t('metricsPage.title') }}</h1>
+            <p class="page-subtitle">
+              {{ t('forecastUi.metrics.subtitle', { sites: 5, bins: mildura.summary.value.totalBins }) }}
+            </p>
           </div>
         </div>
 
@@ -18,44 +20,44 @@
         <section class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-head">
-              <span class="kpi-label">Total bins</span>
+              <span class="kpi-label">{{ t('forecastUi.kpi.totalBins') }}</span>
             </div>
             <div class="kpi-val tabular-nums">{{ mildura.summary.value.totalBins }}</div>
-            <div class="kpi-sub">Across 5 Mildura RRC sites</div>
+            <div class="kpi-sub">{{ t('forecastUi.metrics.acrossSites', { sites: 5 }) }}</div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-head">
-              <span class="kpi-label">Collect today</span>
+              <span class="kpi-label">{{ t('forecastUi.kpi.collectToday') }}</span>
               <span class="trend" :class="mildura.summary.value.collectTodayCount > 0 ? 'warn' : 'good'">
-                {{ mildura.hygieneRuleEnabled.value ? 'Forecast + 72h' : 'Next 24h' }}
+                {{ mildura.hygieneRuleEnabled.value ? t('forecastUi.metrics.trendForecastHygiene') : t('forecastUi.metrics.trendNext24h') }}
               </span>
             </div>
             <div class="kpi-val tabular-nums">{{ mildura.summary.value.collectTodayCount }}</div>
-            <div class="kpi-sub">Bins flagged for pickup</div>
+            <div class="kpi-sub">{{ t('forecastUi.metrics.flaggedForPickup') }}</div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-head">
-              <span class="kpi-label">Average fill</span>
+              <span class="kpi-label">{{ t('forecastUi.kpi.averageFill') }}</span>
             </div>
             <div class="kpi-val tabular-nums">
               {{ mildura.summary.value.averageFillPct !== null ? `${mildura.summary.value.averageFillPct}%` : '—' }}
             </div>
-            <div class="kpi-sub">{{ mildura.summary.value.reportingCount }} reporting bins</div>
+            <div class="kpi-sub">{{ t('forecastUi.metrics.reportingCount', { count: mildura.summary.value.reportingCount }) }}</div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-head">
-              <span class="kpi-label">Highest 24h forecast</span>
+              <span class="kpi-label">{{ t('forecastUi.kpi.highestForecast') }}</span>
               <span class="trend" :class="(mildura.summary.value.highestForecast24hPct ?? 0) >= 60 ? 'warn' : 'good'">
-                Next 24h
+                {{ t('forecastUi.metrics.trendNext24h') }}
               </span>
             </div>
             <div class="kpi-val tabular-nums">
               {{ mildura.summary.value.highestForecast24hPct !== null ? `${mildura.summary.value.highestForecast24hPct}%` : '—' }}
             </div>
-            <div class="kpi-sub">Peak expected fill level</div>
+            <div class="kpi-sub">{{ t('forecastUi.metrics.peakExpected') }}</div>
           </div>
         </section>
 
@@ -64,13 +66,13 @@
           <div class="panel">
             <div class="panel-head">
               <div>
-                <h2 class="panel-title">Average fill level (last 7 days)</h2>
-                <p class="panel-sub">Fleet average across reporting Mildura bins</p>
+                <h2 class="panel-title">{{ t('forecastUi.metrics.fleetChartTitle') }}</h2>
+                <p class="panel-sub">{{ t('forecastUi.metrics.fleetChartSub') }}</p>
               </div>
               <div class="legend">
                 <span class="legend-item">
                   <span class="legend-dot is-blue" />
-                  <span>Avg fill %</span>
+                  <span>{{ t('forecastUi.metrics.fleetAvgLegend') }}</span>
                 </span>
               </div>
             </div>
@@ -149,7 +151,7 @@
                   font-weight="600"
                   fill="var(--text-3)"
                 >
-                  Now
+                  {{ t('forecastUi.chart.now') }}
                 </text>
               </svg>
             </div>
@@ -158,8 +160,8 @@
           <div class="panel">
             <div class="panel-head">
               <div>
-                <h2 class="panel-title">Sites overview</h2>
-                <p class="panel-sub">Average fill and peak 24h forecast per site</p>
+                <h2 class="panel-title">{{ t('forecastUi.metrics.sitesTitle') }}</h2>
+                <p class="panel-sub">{{ t('forecastUi.metrics.sitesSub') }}</p>
               </div>
             </div>
 
@@ -173,9 +175,9 @@
                   <span class="dist-name">{{ site.siteLabel }}</span>
                   <span class="dist-meta tabular-nums">
                     <strong>{{ site.avgFillPct !== null ? `${site.avgFillPct}%` : '—' }}</strong>
-                    <span> · {{ site.bins.length }} {{ site.bins.length === 1 ? 'bin' : 'bins' }}</span>
+                    <span> · {{ site.bins.length === 1 ? t('forecastUi.bins.singleBin') : t('forecastUi.bins.multiBins', { count: site.bins.length }) }}</span>
                     <template v-if="site.maxForecast24hPct !== null">
-                      <span> · 24h peak {{ site.maxForecast24hPct }}%</span>
+                      <span> · {{ t('forecastUi.bins.peak24h', { pct: site.maxForecast24hPct }) }}</span>
                     </template>
                   </span>
                 </div>
@@ -197,10 +199,10 @@
         <section class="panel">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">24h collection forecast</h2>
-              <p class="panel-sub">Click any bin to open its fill history &amp; forecast chart</p>
+              <h2 class="panel-title">{{ t('forecastUi.metrics.forecastTitle') }}</h2>
+              <p class="panel-sub">{{ t('forecastUi.metrics.forecastSub') }}</p>
             </div>
-            <span class="pill muted">Target: 60%</span>
+            <span class="pill muted">{{ t('forecastUi.metrics.targetPill', { pct: 60 }) }}</span>
           </div>
 
           <div class="forecast-list">
@@ -212,7 +214,7 @@
             >
               <div class="fc-main">
                 <div class="fc-addr">{{ bin.binId }}</div>
-                <div class="fc-dist">{{ bin.siteLabel }} · Last emptied {{ bin.lastEmptiedLabel }}</div>
+                <div class="fc-dist">{{ bin.siteLabel }} · {{ t('forecastUi.metrics.lastEmptiedMeta', { ago: bin.lastEmptiedLabel }) }}</div>
               </div>
               <div class="fc-nums tabular-nums">
                 <template v-if="bin.hasReading">
@@ -222,12 +224,12 @@
                       {{ bin.forecast24hPct }}%
                     </strong>
                   </div>
-                  <div class="fc-range">Current → 24h forecast</div>
+                  <div class="fc-range">{{ t('forecastUi.metrics.currentToForecast') }}</div>
                 </template>
-                <div v-else class="fc-range">No recent reading</div>
+                <div v-else class="fc-range">{{ t('forecastUi.status.noReading') }}</div>
               </div>
               <div>
-                <span class="pill" :class="bin.statusLabel === 'Collect today' ? 'amber' : bin.statusLabel === 'OK' ? 'green' : 'muted'">
+                <span class="pill" :class="bin.statusKey === 'collect' ? 'amber' : bin.statusKey === 'ok' ? 'green' : 'muted'">
                   {{ bin.statusLabel }}
                 </span>
               </div>

@@ -1015,5 +1015,134 @@
     "uptimeMins": "{m} min",
     "uptimeSecs": "{s} s",
     "smokeBadgeShort": "Smoke!"
+  },
+  "forecastUi": {
+    "credit": "Mildura RRC sensor data (CC BY 3.0 AU)",
+    "status": {
+      "collect": "Collect today",
+      "ok": "OK",
+      "noReading": "No recent reading"
+    },
+    "fields": {
+      "currentFill": "Current fill",
+      "forecast24h": "24h forecast",
+      "lastEmptied": "Last emptied",
+      "status": "Status",
+      "bin": "Bin",
+      "site": "Site",
+      "time": "Time",
+      "fill": "Fill",
+      "avgShort": "Avg",
+      "noReadingShort": "No reading"
+    },
+    "timeAgo": {
+      "lessThanHour": "<1h ago",
+      "hours": "{h}h ago",
+      "days": "{d}d ago",
+      "daysHours": "{d}d {h}h ago"
+    },
+    "kpi": {
+      "totalBins": "Total bins",
+      "totalBinsHint": "{sites} sites · Mildura RRC",
+      "collectToday": "Collect today",
+      "collectHintForecast": "24h forecast ≥ 50%",
+      "collectHintHygiene": "Forecast ≥ 50% or 72h+ since emptied",
+      "averageFill": "Average fill",
+      "reportingHint": "Across {count} reporting bins",
+      "highestForecast": "Highest 24h forecast",
+      "highestForecastHint": "Peak expected in next 24h"
+    },
+    "home": {
+      "subtitle": "Mildura waste collection overview · {sites} sites across Mildura RRC",
+      "allBins": "All bins",
+      "openBin": "Open bin",
+      "noRecentBinNote": "No recent reading for this bin right now.",
+      "recentTitle": "Recent readings & forecast",
+      "emptiedMeta": "Emptied {ago}",
+      "priorityTitle": "Bins by priority",
+      "priorityMeta": "Fill {fill}% → 24h forecast {fc}% · Emptied {ago}",
+      "tableHint": "Click a bin to view its 7-day fill history & 24h forecast"
+    },
+    "chart": {
+      "title": "Fill history & 24h forecast",
+      "subtitle": "{count} readings · last 7 days",
+      "legendFill": "Fill level",
+      "legendForecast": "24h forecast",
+      "legendTarget": "{pct}% target",
+      "now": "Now",
+      "plus24h": "+24h",
+      "next24h": "Next 24h",
+      "next24hForecastRow": "Next 24h (Forecast)",
+      "projectedPeak": "Projected peak",
+      "tooltipFill": "Fill level:",
+      "tooltipForecast": "24h forecast:",
+      "ariaLabel": "7-day fill history and 24-hour forecast for {bin}"
+    },
+    "map": {
+      "legendAria": "Bin status legend",
+      "fitAllBins": "Fit all bins"
+    },
+    "bins": {
+      "subtitle": "{sites} sites · {bins} bins across Mildura RRC",
+      "searchPlaceholder": "Search site or bin ID…",
+      "filterAll": "All ({count})",
+      "filterCollect": "Collect today ({count})",
+      "singleBin": "1 bin",
+      "multiBins": "{count} bins",
+      "peak24h": "24h peak {pct}%",
+      "emptyTitle": "No matching bins",
+      "emptyDesc": "Try adjusting your search or filter.",
+      "depthMeta": "Mildura RRC · depth {mm} mm",
+      "noRecentForBin": "No recent reading for {bin}.",
+      "historyTableTitle": "Recent readings & next 24h forecast"
+    },
+    "metrics": {
+      "subtitle": "Mildura collection overview · {sites} sites · {bins} bins",
+      "acrossSites": "Across {sites} Mildura RRC sites",
+      "trendForecastHygiene": "Forecast + 72h",
+      "trendNext24h": "Next 24h",
+      "flaggedForPickup": "Bins flagged for pickup",
+      "reportingCount": "{count} reporting bins",
+      "peakExpected": "Peak expected fill level",
+      "fleetChartTitle": "Average fill level (last 7 days)",
+      "fleetChartSub": "Fleet average across reporting Mildura bins",
+      "fleetAvgLegend": "Avg fill %",
+      "sitesTitle": "Sites overview",
+      "sitesSub": "Average fill and peak 24h forecast per site",
+      "forecastTitle": "24h collection forecast",
+      "forecastSub": "Click any bin to open its fill history & forecast chart",
+      "targetPill": "Target: {pct}%",
+      "lastEmptiedMeta": "Last emptied {ago}",
+      "currentToForecast": "Current → 24h forecast"
+    },
+    "devices": {
+      "cadenceTag": "{h}h cadence",
+      "capDepth": "Bin depth",
+      "capCadence": "Reporting cadence",
+      "capCadenceVal": "Every {h}h",
+      "capCurrentFill": "Current fill",
+      "capForecast24h": "24h forecast",
+      "capLastEmptied": "Last emptied",
+      "daysHoursAgo": "{d}d {h}h ago"
+    },
+    "drivers": {
+      "detourMeta": "{site} · Fill {fill}% · 24h forecast {fc}%",
+      "detourNoReading": "{site} · No recent reading",
+      "stopHint": "Current fill {fill}% · 24h forecast {fc}% · Last emptied {ago}",
+      "forecastHint": "24h forecast {fc}%"
+    },
+    "demoTime": {
+      "badge": "DEV · DEMO",
+      "badgeTitle": "Demo time machine — development and presentation only",
+      "groupAria": "Demo date and time",
+      "prevTitle": "Previous reading (-6h)",
+      "nextTitle": "Next reading (+6h)",
+      "play": "Play",
+      "pause": "Pause",
+      "sliderAria": "Select date and time",
+      "localTimeTitle": "Mildura local time (Australia/Melbourne)",
+      "hygiene": "72h hygiene",
+      "hygieneTitle": "Also flag bins not emptied for 72h+"
+    }
   }
 }

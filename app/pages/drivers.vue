@@ -349,8 +349,14 @@ const availableDetourBins = computed(() => {
 
 const detourBinMeta = (bin: BinDto) => {
   const state = mildura.bins.value.find(b => b.binId === bin.id)
-  if (!state || !state.hasReading) return `${bin.address} · No recent reading`
-  return `${bin.address} · Fill ${state.currentFillPct}% · 24h forecast ${state.forecast24hPct}%`
+  if (!state || !state.hasReading) {
+    return t('forecastUi.drivers.detourNoReading', { site: bin.address })
+  }
+  return t('forecastUi.drivers.detourMeta', {
+    site: bin.address,
+    fill: state.currentFillPct,
+    fc: state.forecast24hPct
+  })
 }
 
 const avatarStyle = (name: string) => {
@@ -392,7 +398,7 @@ const stopBadge = (stop: DriverRouteStopDto) => {
     return { label: t('driversPage.stopStatus.Detour'), cls: 'amber' }
   }
   if (isMockMode) {
-    return { label: 'Collect today', cls: 'amber' }
+    return { label: t('forecastUi.status.collect'), cls: 'amber' }
   }
   return { label: `${Math.round(stop.fillLevelPct)}%`, cls: 'danger' }
 }

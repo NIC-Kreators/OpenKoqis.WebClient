@@ -561,7 +561,7 @@ const formatLastSeen = (iso: string) => {
   const hours = Math.floor(mins / 60)
   if (hours < 24) return t('devicesPage.timeAgo.hours', { count: hours })
   const days = Math.floor(hours / 24)
-  return `${days}d ${hours % 24}h ago`
+  return t('forecastUi.devices.daysHoursAgo', { d: days, h: hours % 24 })
 }
 
 const syncMilduraDevices = () => {
